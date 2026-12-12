@@ -1,23 +1,31 @@
-2026-11-12 14:15:24,252 INFO floodtwin.geo.pipeline: audited primary: 163 features
-2026-11-12 14:15:24,457 INFO floodtwin.geo.pipeline: audited secondary: 870 features
-2026-11-12 14:15:32,080 INFO floodtwin.geo.pipeline: audited tertiary: 5806 features
-2026-11-12 14:15:33,560 WARNING floodtwin.geo.network: swd_all_2022: OBJECTID not unique; using kml_index for ids
-2026-11-12 14:15:40,066 INFO floodtwin.geo.pipeline: audited all: 6839 features
-2026-11-12 14:16:47,023 INFO floodtwin.geo.pipeline: finished stage_terrain
-2026-11-12 14:16:47,395 WARNING floodtwin.geo.observations: 1 flood-location record(s) without usable coordinates: bbmp_low_lying_areas:82 KARAMCHAND LAYOUT NEAR KARIYANNA PALYA
-2026-11-12 14:16:48,226 INFO pyogrio._io: Created 398 records
-2026-11-12 14:16:48,278 INFO pyogrio._io: Created 185 records
-2026-11-12 14:16:48,654 INFO floodtwin.geo.pipeline: finished stage_observations
-2026-11-12 14:16:52,107 INFO pyogrio._io: Created 1,379 records
-2026-11-12 14:16:52,147 INFO pyogrio._io: Created 1,299 records
-2026-11-12 14:16:52,181 INFO pyogrio._io: Created 7 records
-2026-11-12 14:16:52,330 INFO pyogrio._io: Created 5,815 records
-2026-11-12 14:16:52,416 INFO floodtwin.geo.pipeline: finished stage_network
-2026-11-12 14:17:00,128 INFO pyogrio._io: Created 75 records
-2026-11-12 14:17:00,160 INFO floodtwin.geo.pipeline: finished stage_catchments
-2026-11-12 14:17:00,190 INFO pyogrio._io: Created 66 records
-2026-11-12 14:17:00,214 INFO pyogrio._io: Created 59 records
-2026-11-12 14:17:00,245 INFO pyogrio._io: Created 1 records
-2026-11-12 14:17:00,280 INFO pyogrio._io: Created 1 records
-2026-11-12 14:17:00,653 INFO pyogrio._io: Created 31 records
-2026-11-12 14:17:08,389 INFO floodtwin.geo.pipeline: done in 104 s; exported domlur_a25_b13
+2026-12-11 10:44:19,762 INFO floodtwin.geo.pipeline: audited primary: 163 features
+2026-12-11 10:44:19,903 INFO floodtwin.geo.pipeline: audited secondary: 870 features
+2026-12-11 10:44:26,686 INFO floodtwin.geo.pipeline: audited tertiary: 5806 features
+2026-12-11 10:44:28,096 WARNING floodtwin.geo.network: swd_all_2022: OBJECTID not unique; using kml_index for ids
+2026-12-11 10:44:33,818 INFO floodtwin.geo.pipeline: audited all: 6839 features
+2026-12-11 10:45:27,780 INFO floodtwin.geo.pipeline: finished stage_terrain
+2026-12-11 10:45:28,103 WARNING floodtwin.geo.observations: 1 flood-location record(s) without usable coordinates: bbmp_low_lying_areas:82 KARAMCHAND LAYOUT NEAR KARIYANNA PALYA
+2026-12-11 10:45:28,301 INFO pyogrio._io: Created 398 records
+2026-12-11 10:45:28,344 INFO pyogrio._io: Created 185 records
+2026-12-11 10:45:28,431 INFO floodtwin.geo.pipeline: finished stage_observations
+2026-12-11 10:45:31,591 INFO pyogrio._io: Created 1,379 records
+2026-12-11 10:45:31,640 INFO pyogrio._io: Created 1,299 records
+2026-12-11 10:45:31,684 INFO pyogrio._io: Created 7 records
+2026-12-11 10:45:31,861 INFO pyogrio._io: Created 5,815 records
+2026-12-11 10:45:31,919 INFO floodtwin.geo.pipeline: finished stage_network
+2026-12-11 10:45:39,288 INFO pyogrio._io: Created 75 records
+2026-12-11 10:45:39,328 INFO floodtwin.geo.pipeline: finished stage_catchments
+2026-12-11 10:45:39,350 INFO pyogrio._io: Created 66 records
+2026-12-11 10:45:39,374 INFO pyogrio._io: Created 59 records
+2026-12-11 10:45:39,412 INFO pyogrio._io: Created 1 records
+2026-12-11 10:45:39,449 INFO pyogrio._io: Created 1 records
+2026-12-11 10:45:39,761 INFO pyogrio._io: Created 31 records
+2026-12-11 10:45:40,607 INFO pyogrio._io: Created 69 records
+2026-12-11 10:45:40,638 INFO pyogrio._io: Created 62 records
+2026-12-11 10:45:40,673 INFO pyogrio._io: Created 1 records
+2026-12-11 10:45:40,710 INFO pyogrio._io: Created 1 records
+2026-12-11 10:45:40,748 INFO pyogrio._io: Created 5 records
+2026-12-11 10:45:40,798 INFO pyogrio._io: Created 62 records
+2026-12-11 10:45:41,834 INFO floodtwin.geo.pipeline: network_v2: 69 nodes, 62 links, 5 connectors, checks passed=True
+2026-12-11 10:45:41,834 INFO floodtwin.geo.pipeline: finished stage_handoff_v2
+2026-12-11 10:45:46,671 INFO floodtwin.geo.pipeline: done in 87 s; exported domlur_a25_b13

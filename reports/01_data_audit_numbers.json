@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-12T08:45:24+00:00",
+ "generated_utc": "2026-12-11T05:14:19+00:00",
  "audit": {
   "primary": {
    "source_id": "swd_primary_2022",
@@ -711,7 +711,7 @@
     "n_nodes": 1381,
     "n_links": 1293,
     "n_components": 104,
-    "largest_component_length_frac": 0.3253554021063132,
+    "largest_component_length_frac": 0.3253554021063135,
     "n_dangling_nodes": 785,
     "n_junction_nodes": 589
    },
@@ -726,7 +726,7 @@
     "n_nodes": 1381,
     "n_links": 1294,
     "n_components": 104,
-    "largest_component_length_frac": 0.32535502053430226,
+    "largest_component_length_frac": 0.32535502053430254,
     "n_dangling_nodes": 784,
     "n_junction_nodes": 590
    },
@@ -741,7 +741,7 @@
     "n_nodes": 1379,
     "n_links": 1299,
     "n_components": 100,
-    "largest_component_length_frac": 0.32534445236876597,
+    "largest_component_length_frac": 0.32534445236876636,
     "n_dangling_nodes": 775,
     "n_junction_nodes": 595
    },
@@ -756,7 +756,7 @@
     "n_nodes": 1369,
     "n_links": 1294,
     "n_components": 95,
-    "largest_component_length_frac": 0.32529407706381347,
+    "largest_component_length_frac": 0.3252940770638138,
     "n_dangling_nodes": 766,
     "n_junction_nodes": 591
    },
@@ -771,7 +771,7 @@
     "n_nodes": 1351,
     "n_links": 1285,
     "n_components": 90,
-    "largest_component_length_frac": 0.3255238386643403,
+    "largest_component_length_frac": 0.32552383866434065,
     "n_dangling_nodes": 745,
     "n_junction_nodes": 587
    },
@@ -786,7 +786,7 @@
     "n_nodes": 1277,
     "n_links": 1249,
     "n_components": 73,
-    "largest_component_length_frac": 0.32512649056254667,
+    "largest_component_length_frac": 0.325126490562547,
     "n_dangling_nodes": 666,
     "n_junction_nodes": 566
    }
@@ -803,7 +803,7 @@
     "n_nodes": 11548,
     "n_links": 8649,
     "n_components": 2983,
-    "largest_component_length_frac": 0.1347320321503503,
+    "largest_component_length_frac": 0.1347320321503504,
     "n_dangling_nodes": 8279,
     "n_junction_nodes": 2401
    },
@@ -818,7 +818,7 @@
     "n_nodes": 11475,
     "n_links": 8706,
     "n_components": 2870,
-    "largest_component_length_frac": 0.14311053808126217,
+    "largest_component_length_frac": 0.1431105380812623,
     "n_dangling_nodes": 8097,
     "n_junction_nodes": 2463
    },
@@ -833,7 +833,7 @@
     "n_nodes": 11296,
     "n_links": 8825,
     "n_components": 2628,
-    "largest_component_length_frac": 0.16388105368526965,
+    "largest_component_length_frac": 0.16388105368526987,
     "n_dangling_nodes": 7741,
     "n_junction_nodes": 2631
    },
@@ -848,7 +848,7 @@
     "n_nodes": 10890,
     "n_links": 8969,
     "n_components": 2207,
-    "largest_component_length_frac": 0.18829767553234616,
+    "largest_component_length_frac": 0.1882976755323457,
     "n_dangling_nodes": 7088,
     "n_junction_nodes": 2904
    }
@@ -957,8 +957,8 @@
   "flood_location_records_inside_bbmp": 396,
   "rain_gauges_bengaluru_urban": 185,
   "rain_gauges_inside_bbmp": 99,
-  "event_reports": 27,
-  "event_reports_geocoded": 23,
+  "event_reports": 29,
+  "event_reports_geocoded": 25,
   "events": [
    {
     "event_id": "20170815_bengaluru",
@@ -967,8 +967,8 @@
    },
    {
     "event_id": "20220905_bengaluru",
-    "n_reports": 10,
-    "n_geocoded": 8
+    "n_reports": 11,
+    "n_geocoded": 9
    },
    {
     "event_id": "20241021_bengaluru",
@@ -979,6 +979,11 @@
     "event_id": "20250518_bengaluru",
     "n_reports": 9,
     "n_geocoded": 8
+   },
+   {
+    "event_id": "20261005_bengaluru",
+    "n_reports": 1,
+    "n_geocoded": 1
    }
   ],
   "sentinel1": [
@@ -1041,8 +1046,83 @@
     "window_end_utc": "2025-05-21T12:30:00+00:00",
     "timing": NaN,
     "verdict": "NO_ACQUISITION_IN_WINDOW"
+   },
+   {
+    "event_ref": "20261005",
+    "granule": NaN,
+    "platform": NaN,
+    "acq_start_utc": NaN,
+    "lag_h_from_nominal_start": NaN,
+    "flight_direction": NaN,
+    "path": NaN,
+    "frame": NaN,
+    "beam_mode": NaN,
+    "window_start_utc": "2026-10-04T09:30:00+00:00",
+    "window_end_utc": "2026-10-08T09:30:00+00:00",
+    "timing": NaN,
+    "verdict": "NO_ACQUISITION_IN_WINDOW"
+   }
+  ],
+  "imd_event_month_context": [
+   {
+    "event_ref": "20170815",
+    "month": "2017-Aug",
+    "imd_month_total_mm": 351.8,
+    "lpa_1991_2020_mm": 160.2,
+    "ratio_to_normal": 2.2
+   },
+   {
+    "event_ref": "20220905",
+    "month": "2022-Sept",
+    "imd_month_total_mm": 353.0,
+    "lpa_1991_2020_mm": 198.4,
+    "ratio_to_normal": 1.78
+   },
+   {
+    "event_ref": "20241021",
+    "month": "2024-Oct",
+    "imd_month_total_mm": 306.2,
+    "lpa_1991_2020_mm": 180.7,
+    "ratio_to_normal": 1.69
+   },
+   {
+    "event_ref": "20250518",
+    "month": "2025-May",
+    "imd_month_total_mm": 315.0,
+    "lpa_1991_2020_mm": 133.0,
+    "ratio_to_normal": 2.37
+   },
+   {
+    "event_ref": "20261005",
+    "month": "2026-Oct",
+    "imd_month_total_mm": NaN,
+    "lpa_1991_2020_mm": 180.7,
+    "ratio_to_normal": NaN
    }
   ]
+ },
+ "terrain_vs_imagery": {
+  "crosstab": {
+   "CONTRADICTED": {
+    "terrain_agrees": 5,
+    "terrain_disagrees": 3,
+    "terrain_inconclusive": 1
+   },
+   "UNCLEAR_or_unreviewed": {
+    "terrain_agrees": 708,
+    "terrain_disagrees": 224,
+    "terrain_inconclusive": 340
+   },
+   "VISIBLE": {
+    "terrain_agrees": 11,
+    "terrain_disagrees": 4,
+    "terrain_inconclusive": 3
+   }
+  },
+  "n_links_with_imagery_label": 27,
+  "n_with_decisive_terrain_and_imagery_label": 23,
+  "agreement_rate": 0.6086956521739131,
+  "note": "agreement rate between two independent, imperfect sources; not accuracy against ground truth"
  },
  "network_city": {
   "input_parts": 1033,
@@ -1054,7 +1134,7 @@
   "n_nodes": 1379,
   "n_links": 1299,
   "n_components": 100,
-  "largest_component_length_frac": 0.32534445236876597,
+  "largest_component_length_frac": 0.32534445236876636,
   "n_dangling_nodes": 775,
   "n_junction_nodes": 595,
   "direction_basis": {
@@ -1067,20 +1147,20 @@
    "outfall": 240
   },
   "status_counts": {
-   "SUPPORTED": 724,
-   "UNVERIFIED": 344,
-   "DISPUTED": 231
+   "SUPPORTED": 722,
+   "UNVERIFIED": 340,
+   "DISPUTED": 237
   },
   "status_counts_by_hierarchy": {
    "primary": {
     "DISPUTED": 45,
-    "SUPPORTED": 273,
-    "UNVERIFIED": 110
+    "SUPPORTED": 276,
+    "UNVERIFIED": 107
    },
    "secondary": {
-    "DISPUTED": 186,
-    "SUPPORTED": 451,
-    "UNVERIFIED": 234
+    "DISPUTED": 192,
+    "SUPPORTED": 446,
+    "UNVERIFIED": 233
    }
   },
   "indicator_means": {
@@ -1100,153 +1180,162 @@
     "variant": "baseline",
     "frac_status_changed": 0.0,
     "n_links": 1299,
-    "n_SUPPORTED": 724,
-    "n_DISPUTED": 231,
-    "n_UNVERIFIED": 344,
+    "n_SUPPORTED": 722,
+    "n_DISPUTED": 237,
+    "n_UNVERIFIED": 340,
     "n_VERIFIED": 0
    },
    {
     "variant": "weight terrain_alignment +20%",
-    "frac_status_changed": 0.12548113933795227,
+    "frac_status_changed": 0.12471131639722864,
     "n_links": 1299,
-    "n_SUPPORTED": 590,
-    "n_DISPUTED": 238,
-    "n_UNVERIFIED": 471,
+    "n_SUPPORTED": 589,
+    "n_DISPUTED": 244,
+    "n_UNVERIFIED": 466,
     "n_VERIFIED": 0
    },
    {
     "variant": "weight terrain_alignment -20%",
-    "frac_status_changed": 0.11855273287143957,
+    "frac_status_changed": 0.1170130869899923,
     "n_links": 1299,
-    "n_SUPPORTED": 712,
-    "n_DISPUTED": 99,
-    "n_UNVERIFIED": 488,
+    "n_SUPPORTED": 711,
+    "n_DISPUTED": 107,
+    "n_UNVERIFIED": 481,
     "n_VERIFIED": 0
    },
    {
     "variant": "weight terminal_plausibility +20%",
-    "frac_status_changed": 0.09314857582755966,
+    "frac_status_changed": 0.09237875288683603,
     "n_links": 1299,
-    "n_SUPPORTED": 740,
-    "n_DISPUTED": 130,
-    "n_UNVERIFIED": 429,
+    "n_SUPPORTED": 739,
+    "n_DISPUTED": 137,
+    "n_UNVERIFIED": 423,
     "n_VERIFIED": 0
    },
    {
     "variant": "weight terminal_plausibility -20%",
-    "frac_status_changed": 0.1578137028483449,
+    "frac_status_changed": 0.1562740569668976,
     "n_links": 1299,
-    "n_SUPPORTED": 583,
-    "n_DISPUTED": 229,
-    "n_UNVERIFIED": 487,
+    "n_SUPPORTED": 581,
+    "n_DISPUTED": 236,
+    "n_UNVERIFIED": 482,
     "n_VERIFIED": 0
    },
    {
     "variant": "weight connectivity_consistency +20%",
-    "frac_status_changed": 0.06004618937644342,
+    "frac_status_changed": 0.059276366435719784,
     "n_links": 1299,
-    "n_SUPPORTED": 694,
-    "n_DISPUTED": 211,
-    "n_UNVERIFIED": 394,
+    "n_SUPPORTED": 692,
+    "n_DISPUTED": 218,
+    "n_UNVERIFIED": 389,
     "n_VERIFIED": 0
    },
    {
     "variant": "weight connectivity_consistency -20%",
-    "frac_status_changed": 0.20092378752886836,
+    "frac_status_changed": 0.1993841416474211,
     "n_links": 1299,
     "n_SUPPORTED": 637,
-    "n_DISPUTED": 123,
-    "n_UNVERIFIED": 539,
+    "n_DISPUTED": 130,
+    "n_UNVERIFIED": 532,
     "n_VERIFIED": 0
    },
    {
     "variant": "terrain_agree_min +0.1",
-    "frac_status_changed": 0.18090839107005388,
+    "frac_status_changed": 0.17782909930715934,
     "n_links": 1299,
-    "n_SUPPORTED": 489,
-    "n_DISPUTED": 231,
-    "n_UNVERIFIED": 579,
+    "n_SUPPORTED": 491,
+    "n_DISPUTED": 237,
+    "n_UNVERIFIED": 571,
     "n_VERIFIED": 0
    },
    {
     "variant": "terrain_agree_min -0.1",
-    "frac_status_changed": 0.07852193995381063,
+    "frac_status_changed": 0.07775211701308699,
     "n_links": 1299,
-    "n_SUPPORTED": 826,
-    "n_DISPUTED": 231,
-    "n_UNVERIFIED": 242,
+    "n_SUPPORTED": 823,
+    "n_DISPUTED": 237,
+    "n_UNVERIFIED": 239,
     "n_VERIFIED": 0
    },
    {
     "variant": "terrain_disagree_max +0.1",
     "frac_status_changed": 0.08852963818321787,
     "n_links": 1299,
-    "n_SUPPORTED": 724,
-    "n_DISPUTED": 346,
-    "n_UNVERIFIED": 229,
+    "n_SUPPORTED": 721,
+    "n_DISPUTED": 352,
+    "n_UNVERIFIED": 226,
     "n_VERIFIED": 0
    },
    {
     "variant": "terrain_disagree_max -0.1",
-    "frac_status_changed": 0.11778290993071594,
+    "frac_status_changed": 0.11624326404926867,
     "n_links": 1299,
-    "n_SUPPORTED": 724,
-    "n_DISPUTED": 78,
-    "n_UNVERIFIED": 497,
+    "n_SUPPORTED": 723,
+    "n_DISPUTED": 86,
+    "n_UNVERIFIED": 490,
     "n_VERIFIED": 0
    },
    {
     "variant": "official map not counted as a source",
-    "frac_status_changed": 0.5573518090839107,
+    "frac_status_changed": 0.5473441108545035,
     "n_links": 1299,
-    "n_SUPPORTED": 0,
-    "n_DISPUTED": 231,
-    "n_UNVERIFIED": 1068,
+    "n_SUPPORTED": 11,
+    "n_DISPUTED": 237,
+    "n_UNVERIFIED": 1051,
     "n_VERIFIED": 0
    },
    {
     "variant": "terrain decisive for primary only",
-    "frac_status_changed": 0.49037721324095457,
+    "frac_status_changed": 0.4819091608929946,
     "n_links": 1299,
-    "n_SUPPORTED": 273,
-    "n_DISPUTED": 45,
-    "n_UNVERIFIED": 981,
+    "n_SUPPORTED": 283,
+    "n_DISPUTED": 54,
+    "n_UNVERIFIED": 962,
+    "n_VERIFIED": 0
+   },
+   {
+    "variant": "imagery evidence not used",
+    "frac_status_changed": 0.006928406466512702,
+    "n_links": 1299,
+    "n_SUPPORTED": 724,
+    "n_DISPUTED": 231,
+    "n_UNVERIFIED": 344,
     "n_VERIFIED": 0
    },
    {
     "variant": "corridor buffer 30 m",
     "frac_status_changed": 0.053117782909930716,
     "n_links": 1299,
-    "n_SUPPORTED": 682,
-    "n_DISPUTED": 258,
-    "n_UNVERIFIED": 359,
+    "n_SUPPORTED": 680,
+    "n_DISPUTED": 264,
+    "n_UNVERIFIED": 355,
     "n_VERIFIED": 0
    },
    {
     "variant": "corridor buffer 60 m",
     "frac_status_changed": 0.05003849114703618,
     "n_links": 1299,
-    "n_SUPPORTED": 761,
-    "n_DISPUTED": 201,
-    "n_UNVERIFIED": 337,
+    "n_SUPPORTED": 759,
+    "n_DISPUTED": 207,
+    "n_UNVERIFIED": 333,
     "n_VERIFIED": 0
    },
    {
     "variant": "stream threshold 0.1 km2",
-    "frac_status_changed": 0.06543494996150885,
+    "frac_status_changed": 0.06389530408006158,
     "n_links": 1299,
-    "n_SUPPORTED": 761,
-    "n_DISPUTED": 171,
-    "n_UNVERIFIED": 367,
+    "n_SUPPORTED": 758,
+    "n_DISPUTED": 179,
+    "n_UNVERIFIED": 362,
     "n_VERIFIED": 0
    },
    {
     "variant": "stream threshold 1.0 km2",
     "frac_status_changed": 0.10469591993841416,
     "n_links": 1299,
-    "n_SUPPORTED": 684,
-    "n_DISPUTED": 342,
-    "n_UNVERIFIED": 273,
+    "n_SUPPORTED": 682,
+    "n_DISPUTED": 348,
+    "n_UNVERIFIED": 269,
     "n_VERIFIED": 0
    }
   ]
@@ -1284,15 +1373,15 @@
     "gauge_names_within_2km": "East Banaswadi; East Dommalur; East Manorayanapalya; Rajamahal Guttahalli; Sampangiramanagar; Sampangiramanagar-2; Vannarpet; Pulakeshinagar; Hal Airport; Benniganahalli; Hoysala Nagar; Kushalnagar; Kammanahalli",
     "flood_location_records": 25,
     "flood_location_clusters": 25,
-    "event_obs_inside": 2,
-    "events_with_obs": 2,
-    "event_ids_inside": "20220905_bengaluru; 20250518_bengaluru",
+    "event_obs_inside": 4,
+    "events_with_obs": 3,
+    "event_ids_inside": "20220905_bengaluru; 20250518_bengaluru; 20261005_bengaluru",
     "dem_void_cells": 0,
     "cop_srtm_mad_m": 1.78204345703125,
     "s1_post_event_available": true,
-    "n_SUPPORTED": 30,
-    "n_DISPUTED": 14,
-    "n_UNVERIFIED": 15,
+    "n_SUPPORTED": 27,
+    "n_DISPUTED": 18,
+    "n_UNVERIFIED": 14,
     "drainage": 3,
     "rainfall_gauges": 2,
     "flood_observations": 2,
@@ -1398,8 +1487,8 @@
     "dem_void_cells": 0,
     "cop_srtm_mad_m": 1.64520263671875,
     "s1_post_event_available": false,
-    "n_SUPPORTED": 23,
-    "n_DISPUTED": 5,
+    "n_SUPPORTED": 22,
+    "n_DISPUTED": 6,
     "n_UNVERIFIED": 4,
     "drainage": 3,
     "rainfall_gauges": 2,
@@ -1638,14 +1727,133 @@
   "rejected": 1,
   "outfalls": 12,
   "status": {
-   "SUPPORTED": 30,
-   "UNVERIFIED": 15,
-   "DISPUTED": 14
+   "SUPPORTED": 27,
+   "DISPUTED": 18,
+   "UNVERIFIED": 14
   },
-  "flood_observations_within_500m": 2,
+  "flood_observations_within_500m": 4,
   "flood_locations_within_500m": 31,
-  "network_version": "3216f260ee12d4ee",
+  "network_version": "60466023aaac0ce1",
   "area_km2": 27.4887
  },
- "runtime_s": 104.3
+ "handoff_v2": {
+  "network_version": "686ff654f522c87f",
+  "derived_from": "60466023aaac0ce1",
+  "main_outlet": "N786783_1434008",
+  "pieces": 7,
+  "piece_outcomes": [
+   {
+    "piece_outlet": "N784451_1437708",
+    "piece_nodes": 2,
+    "outcome": "connector_proposed",
+    "conn_id": "C01_N784451_1437708",
+    "target_link": "P35_0.8",
+    "connector_m": 1016.8
+   },
+   {
+    "piece_outlet": "N784515_1439015",
+    "piece_nodes": 2,
+    "outcome": "connector_proposed",
+    "conn_id": "C02_N784515_1439015",
+    "target_link": "S540_0",
+    "connector_m": 204.0
+   },
+   {
+    "piece_outlet": "N785411_1438075",
+    "piece_nodes": 8,
+    "outcome": "connector_proposed",
+    "conn_id": "C03_N785411_1438075",
+    "target_link": "P35_0.8",
+    "connector_m": 2212.9
+   },
+   {
+    "piece_outlet": "N786216_1435596",
+    "piece_nodes": 2,
+    "outcome": "connector_proposed",
+    "conn_id": "C04_N786216_1435596",
+    "target_link": "P35_0.7",
+    "connector_m": 601.5
+   },
+   {
+    "piece_outlet": "N786564_1438449",
+    "piece_nodes": 2,
+    "outcome": "connector_proposed",
+    "conn_id": "C05_N786564_1438449",
+    "target_link": "S447_0",
+    "connector_m": 673.6
+   },
+   {
+    "piece_outlet": "N787697_1436924",
+    "piece_nodes": 2,
+    "outcome": "outside_catchment"
+   }
+  ],
+  "links": 62,
+  "nodes": 69,
+  "connectors": 5,
+  "split_links": [
+   "P35_0.7",
+   "P35_0.8",
+   "S447_0"
+  ],
+  "directions_changed_vs_v1": 9,
+  "dem_agreement": {
+   "agrees": 49,
+   "flat": 8,
+   "conflicts": 5
+  },
+  "evidence_status_v1": {
+   "SUPPORTED": 29,
+   "DISPUTED": 18,
+   "UNVERIFIED": 15
+  },
+  "imagery_labels": {
+   "visible": 10,
+   "contradicted": 7,
+   "unclear_or_not_reviewed": 45
+  },
+  "candidate_factor_rows": {
+   "capacity_factor": 62,
+   "blockage": 18,
+   "invert_slope_direction": 5,
+   "connection": 5
+  },
+  "conflicting_links": [
+   {
+    "link_id": "P35_0.5",
+    "dz_m": -1.03
+   },
+   {
+    "link_id": "S356_0",
+    "dz_m": -1.43
+   },
+   {
+    "link_id": "S359_0",
+    "dz_m": -3.86
+   },
+   {
+    "link_id": "S364_0",
+    "dz_m": -2.14
+   },
+   {
+    "link_id": "S477_0",
+    "dz_m": -1.22
+   }
+  ],
+  "outfalls_mapped_only": [
+   "N784451_1437708",
+   "N784515_1439015",
+   "N785411_1438075",
+   "N786216_1435596",
+   "N786564_1438449",
+   "N786783_1434008",
+   "N787697_1436924"
+  ],
+  "outfalls_if_connected": [
+   "N786783_1434008",
+   "N787697_1436924"
+  ],
+  "all_checks_passed": true
+ },
+ "runtime_s": 87.0
 }

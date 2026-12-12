@@ -5,6 +5,8 @@
 # flooded spot -> confidence "low" by default.
 # timestamp: article publication time (IST) = upper bound on observation time; or date only.
 # depth_m_reported: converted from the article's units; "up to" values are maxima, not means.
+# Change log: 2026-12-11 depth notes for Kendriya Vihar and Vidyaranyapura re-checked against the
+# article text (speaker and referent confirmed); no place, value or URL changed.
 events:
   - event_ref: "20170815"
     nominal_start_ist: "2017-08-14T18:00"   # ASSUMED: articles say "overnight"/"night of"; 18:00 IST chosen as nominal start for the Sentinel-1 window only
@@ -23,6 +25,11 @@ events:
     description: Night of 18-19 May 2025 flooding
     rainfall_notes: "Cited article: IMD city 105.5 mm to 08:30 19 May; KSNDMC Kengeri 132 mm, GEO Campus 125.8 mm, Somashettihalli 119.5 mm, Madanayakanahalli 116.5 mm, Yelahanka Chowdeshwari 103.5 mm"
 
+  - event_ref: "20261005"
+    nominal_start_ist: "2026-10-05T15:00"   # article: rain "arrived around 3 pm" on Monday 5 Oct 2026
+    description: Afternoon of 5 Oct 2026, central and north-east Bengaluru
+    rainfall_notes: "Cited article gives no mm values"
+
 reports:
   # --- 2017-08-15 -----------------------------------------------------------------
   - {event_ref: "20170815", place: "S.T. Bed Layout, Koramangala", query: "ST Bed Layout, Bengaluru", depth_m_reported: 0.30, depth_note: "at least one foot on the main road into the layout", timestamp_ist: "2017-08-15", source_url: "https://citizenmatters.in/august-2017-rain-bangalore-floods/", observation_type: news}
@@ -38,8 +45,8 @@ reports:
   - {event_ref: "20220905", place: "DivyaSree Technopolis", query: "Divyasree Technopolis, Bengaluru", timestamp_ist: "2022-09-05T04:28", source_url: "https://www.thenewsminute.com/article/bengaluru-flooded-again-after-rains-marathahalli-orr-under-water-167535", observation_type: news}
   - {event_ref: "20220905", place: "Doddakanneli", query: "Doddakannelli, Bengaluru", timestamp_ist: "2022-09-05T04:28", source_url: "https://www.thenewsminute.com/article/bengaluru-flooded-again-after-rains-marathahalli-orr-under-water-167535", observation_type: news}
   # --- 2024-10-21/22 (article published 2024-10-22 08:29 IST) ----------------------
-  - {event_ref: "20241021", place: "Kendriya Vihar, Yelahanka", query: "Kendriya Vihar, Yelahanka, Bengaluru", depth_m_reported: 1.83, depth_note: "up to 6 ft (BBMP Chief Commissioner, quoted)", timestamp_ist: "2024-10-22T08:29", source_url: "https://www.thenewsminute.com/karnataka/bengalurus-kendriya-vihar-apartments-in-yelahanka-flood-for-the-third-time-in-a-month", observation_type: news}
-  - {event_ref: "20241021", place: "Vidyaranyapura", query: "Vidyaranyapura, Bengaluru", depth_m_reported: 1.22, depth_note: "up to 4 ft inside homes", timestamp_ist: "2024-10-22T08:29", source_url: "https://www.thenewsminute.com/karnataka/bengalurus-kendriya-vihar-apartments-in-yelahanka-flood-for-the-third-time-in-a-month", observation_type: news}
+  - {event_ref: "20241021", place: "Kendriya Vihar, Yelahanka", query: "Kendriya Vihar, Yelahanka, Bengaluru", depth_m_reported: 1.83, depth_note: "up to 6 ft; quote attributed in the article to BBMP Chief Commissioner Tushar Giri Nath (re-checked 2026-12-11)", timestamp_ist: "2024-10-22T08:29", source_url: "https://www.thenewsminute.com/karnataka/bengalurus-kendriya-vihar-apartments-in-yelahanka-flood-for-the-third-time-in-a-month", observation_type: news}
+  - {event_ref: "20241021", place: "Vidyaranyapura", query: "Vidyaranyapura, Bengaluru", depth_m_reported: 1.22, depth_note: "up to 4 ft inside homes; the article sentence ties 4 ft to Vidyaranyapura with where (re-checked 2026-12-11)", timestamp_ist: "2024-10-22T08:29", source_url: "https://www.thenewsminute.com/karnataka/bengalurus-kendriya-vihar-apartments-in-yelahanka-flood-for-the-third-time-in-a-month", observation_type: news}
   - {event_ref: "20241021", place: "Kuvempu Nagar", query: "Kuvempu Nagar, Yelahanka, Bengaluru", timestamp_ist: "2024-10-22T08:29", source_url: "https://www.thenewsminute.com/karnataka/bengalurus-kendriya-vihar-apartments-in-yelahanka-flood-for-the-third-time-in-a-month", observation_type: news}
   - {event_ref: "20241021", place: "Tatanagar", query: "Tatanagar, Bengaluru", depth_note: "up to 6 ft at some locations in Tatanagar/Bhadrappa Layout/Kodigehalli/Hebbal Sarovara (not location-specific)", timestamp_ist: "2024-10-22T08:29", source_url: "https://www.thenewsminute.com/karnataka/bengalurus-kendriya-vihar-apartments-in-yelahanka-flood-for-the-third-time-in-a-month", observation_type: news}
   - {event_ref: "20241021", place: "Bhadrappa Layout", query: "Bhadrappa Layout, Bengaluru", timestamp_ist: "2024-10-22T08:29", source_url: "https://www.thenewsminute.com/karnataka/bengalurus-kendriya-vihar-apartments-in-yelahanka-flood-for-the-third-time-in-a-month", observation_type: news}
@@ -55,3 +62,6 @@ reports:
   - {event_ref: "20250518", place: "Byrasandra layout", query: "Byrasandra, Bengaluru", timestamp_ist: "2025-05-19T19:58", source_url: "https://www.newsonair.gov.in/bengaluru-several-areas-inundated-by-overnight-rainfall", observation_type: news}
   - {event_ref: "20250518", place: "Kamaraj Nagar", query: null, geocode_note: "ambiguous name; OSM returns Kamaraj Road (different place)", timestamp_ist: "2025-05-19T19:58", source_url: "https://www.newsonair.gov.in/bengaluru-several-areas-inundated-by-overnight-rainfall", observation_type: news}
   - {event_ref: "20250518", place: "Mahadevapura", query: "Mahadevapura, Bengaluru", timestamp_ist: "2025-05-19T19:58", source_url: "https://www.newsonair.gov.in/bengaluru-several-areas-inundated-by-overnight-rainfall", observation_type: news}
+  # --- additions 2026-12-11 (articles read in full; blocked pages were not used) -----
+  - {event_ref: "20220905", place: "Indiranagar", query: "Indiranagar, Bengaluru", depth_note: "unnamed resident quoted: 4-5 feet water since last night; refers to basement parking, not a street depth, so depth_m left empty", timestamp_ist: "2022-09-06T03:54", source_url: "https://www.tribuneindia.com/news/nation/rain-havoc-in-bengaluru-brings-it-hub-to-its-knees-428870", observation_type: news}
+  - {event_ref: "20261005", place: "parts of Halasuru", query: "Halasuru, Bengaluru", depth_note: "article: traffic affected on waterlogged roads in parts of Halasuru; no depth", timestamp_ist: "2026-10-05T17:18", source_url: "https://www.oneindia.com/bengaluru/bengaluru-rains-heavy-downpour-floods-roads-traffic-disrupted-yellow-alert-issued-8225347.html", observation_type: news}

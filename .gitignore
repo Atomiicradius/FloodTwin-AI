@@ -1,0 +1,28 @@
+# Added by Role A so the work can be committed without data files (code-standards: "Data files
+# are never committed"). Role D owns repo scaffolding and may replace this file.
+
+# data: only the manifest, lock, curated inputs and READMEs are tracked
+data/raw/
+data/interim/*
+# frozen external-service responses are inputs (hashes are in the run manifest): keep them
+!data/interim/geocode_cache.json
+!data/interim/sentinel1_availability.csv
+data/processed/**
+!data/processed/**/
+!data/processed/**/README.md
+!data/processed/**/manifest.json
+!data/processed/**/network_v2_validation.json
+*.part
+
+# results are regenerated; reports/ (markdown, figures, tables, evidence json) is tracked
+results/
+
+# python / tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.venv/
+venv/

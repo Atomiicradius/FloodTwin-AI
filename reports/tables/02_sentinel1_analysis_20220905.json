@@ -1,0 +1,107 @@
+{
+  "scenes": {
+    "event_20220905": "S1A_IW_GRDH_1SDV_20220905T004028_20220905T004053_044862_055BB0_rtc",
+    "pre_20220812": "S1A_IW_GRDH_1SDV_20220812T004026_20220812T004051_044512_054FD9_rtc",
+    "dry_20230220": "S1A_IW_GRDH_1SDV_20230220T004024_20230220T004049_047312_05ADAE_rtc"
+  },
+  "orbit": "relative orbit 165, descending",
+  "source": "Microsoft Planetary Computer sentinel-1-rtc",
+  "thresholds": {
+    "water_vv_db": -18.0,
+    "darkening_db": 3.0,
+    "near_m": 100.0
+  },
+  "bbmp": {
+    "valid_px": 7169544,
+    "water_event_km2": 1.918,
+    "water_dry_km2": 3.497,
+    "new_water_km2": 0.46,
+    "new_water_share_pct": 0.064,
+    "brightening_ge3db_share_pct": 27.7
+  },
+  "catchment_domlur_a25_b13": {
+    "valid_px": 276036,
+    "water_event_km2": 0.02,
+    "water_dry_km2": 0.107,
+    "new_water_km2": 0.004,
+    "new_water_share_pct": 0.013,
+    "brightening_ge3db_share_pct": 24.35
+  },
+  "event_reports_20220905": [
+    {
+      "obs_id": "news_20220905_001",
+      "source": "Marathahalli",
+      "new_water_px_within_100m": 0
+    },
+    {
+      "obs_id": "news_20220905_003",
+      "source": "Silk Board",
+      "new_water_px_within_100m": 0
+    },
+    {
+      "obs_id": "news_20220905_004",
+      "source": "HSR Layout",
+      "new_water_px_within_100m": 0
+    },
+    {
+      "obs_id": "news_20220905_005",
+      "source": "Varthur",
+      "new_water_px_within_100m": 0
+    },
+    {
+      "obs_id": "news_20220905_006",
+      "source": "Eco Space, Bellandur",
+      "new_water_px_within_100m": 0
+    },
+    {
+      "obs_id": "news_20220905_007",
+      "source": "Balagere Panathur",
+      "new_water_px_within_100m": 0
+    },
+    {
+      "obs_id": "news_20220905_008",
+      "source": "Indiranagar",
+      "new_water_px_within_100m": 0
+    },
+    {
+      "obs_id": "news_20220905_010",
+      "source": "Doddakanneli",
+      "new_water_px_within_100m": 5
+    },
+    {
+      "obs_id": "news_20220905_027",
+      "source": "Indiranagar",
+      "new_water_px_within_100m": 0
+    }
+  ],
+  "event_reports_with_new_water_nearby": 1,
+  "event_reports_total": 9,
+  "official_flood_locations_with_new_water_nearby": 4,
+  "official_flood_locations_total": 398,
+  "verdict": "NOT_USABLE_FOR_STREET_FLOOD_VALIDATION",
+  "verdict_rule": "usable only if >= 50 % of located 2022-09-05 reports have SAR new water within 100 m",
+  "speckle_robustness_check": {
+    "method": "boxcar mean in linear power, k x k pixels; whole analysis grid",
+    "results": {
+      "1x1": {
+        "brightening_ge3db_pct": 25.76,
+        "darkening_le-3db_pct": 3.5,
+        "new_water_km2_whole_grid": 1.477,
+        "median_diff_db": 1.47
+      },
+      "3x3": {
+        "brightening_ge3db_pct": 21.73,
+        "darkening_le-3db_pct": 1.78,
+        "new_water_km2_whole_grid": 0.821,
+        "median_diff_db": 1.48
+      },
+      "5x5": {
+        "brightening_ge3db_pct": 18.21,
+        "darkening_le-3db_pct": 1.05,
+        "new_water_km2_whole_grid": 0.433,
+        "median_diff_db": 1.49
+      }
+    },
+    "reading": "Brightening persists after filtering and the whole scene is ~1.5 dB brighter (median) than the pre-event pass: a scene-wide shift consistent with wetter soil/surfaces after rain, which cannot be attributed to flooding or separated from urban double-bounce with these data. New-water area stays small and shrinks with filtering. Verdict unchanged: not usable for street-flood validation."
+  }
+}

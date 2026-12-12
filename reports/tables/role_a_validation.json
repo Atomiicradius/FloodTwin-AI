@@ -1,0 +1,450 @@
+{
+ "checks": [
+  {
+   "group": "raw",
+   "check": "swd_primary_2022 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "swd_secondary_2022 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "swd_tertiary_2022 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "swd_all_2022 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "dem_cop30_n12e077 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "dem_srtm_n12e077 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "dem_cop30_n13e077 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "dem_srtm_n13e077 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "flood_vulnerable_locations sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "flood_prone_locations sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "bbmp_low_lying_areas sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "ksndmc_trg_bengaluru_urban sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "ksndmc_aws_bengaluru_list sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "bbmp_zones_2022 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "bbmp_wards_2022 sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "osm_waterways_snapshot sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "raw",
+   "check": "imd_bengaluru_monthly_rain sha256 matches lock",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "nodes: contract columns present",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "nodes: CRS is EPSG:32643",
+   "passed": true,
+   "detail": "EPSG:32643"
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "links: contract columns present",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "links: CRS is EPSG:32643",
+   "passed": true,
+   "detail": "EPSG:32643"
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "catchment: CRS",
+   "passed": true,
+   "detail": "EPSG:32643"
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "node_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "link_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "every link end is a node",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "no zero-length links",
+   "passed": true,
+   "detail": "min 44.22 m"
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "evidence_status in enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "node_type in enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "geometry matches from/to nodes",
+   "passed": true,
+   "detail": "link start/end within 0.01 m of its nodes"
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "no directed cycles",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "every node drains to an outfall",
+   "passed": true,
+   "detail": "0 stranded"
+  },
+  {
+   "group": "network_v2 (mapped only)",
+   "check": "outfalls have no outgoing link",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "nodes: contract columns present",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "nodes: CRS is EPSG:32643",
+   "passed": true,
+   "detail": "EPSG:32643"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "links: contract columns present",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "links: CRS is EPSG:32643",
+   "passed": true,
+   "detail": "EPSG:32643"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "catchment: CRS",
+   "passed": true,
+   "detail": "EPSG:32643"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "node_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "link_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "every link end is a node",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "no zero-length links",
+   "passed": true,
+   "detail": "min 44.22 m"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "evidence_status in enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "node_type_if_connected in enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "geometry matches from/to nodes",
+   "passed": true,
+   "detail": "link start/end within 0.01 m of its nodes"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "no directed cycles",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "every node drains to an outfall",
+   "passed": true,
+   "detail": "0 stranded"
+  },
+  {
+   "group": "network_v2 (with connectors)",
+   "check": "outfalls have no outgoing link",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "group": "network_v2",
+   "check": "connectors are INFERRED/PROPOSED",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2",
+   "check": "direction_provenance INFERRED",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "network_v2",
+   "check": "provenance_elev valid",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (bengaluru)",
+   "check": "contract columns present",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "group": "observations (bengaluru)",
+   "check": "CRS is EPSG:32643",
+   "passed": true,
+   "detail": "32643"
+  },
+  {
+   "group": "observations (bengaluru)",
+   "check": "obs_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (bengaluru)",
+   "check": "observation_type enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (bengaluru)",
+   "check": "confidence enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (bengaluru)",
+   "check": "timestamps are UTC-aware",
+   "passed": true,
+   "detail": "UTC"
+  },
+  {
+   "group": "observations (bengaluru)",
+   "check": "every row cites a source URL",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (domlur_a25_b13)",
+   "check": "contract columns present",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "group": "observations (domlur_a25_b13)",
+   "check": "CRS is EPSG:32643",
+   "passed": true,
+   "detail": "32643"
+  },
+  {
+   "group": "observations (domlur_a25_b13)",
+   "check": "obs_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (domlur_a25_b13)",
+   "check": "observation_type enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (domlur_a25_b13)",
+   "check": "confidence enum",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "observations (domlur_a25_b13)",
+   "check": "timestamps are UTC-aware",
+   "passed": true,
+   "detail": "UTC"
+  },
+  {
+   "group": "observations (domlur_a25_b13)",
+   "check": "every row cites a source URL",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "flood_locations.gpkg",
+   "check": "CRS is EPSG:32643",
+   "passed": true,
+   "detail": "32643"
+  },
+  {
+   "group": "flood_locations.gpkg",
+   "check": "loc_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "flood_locations.gpkg",
+   "check": "no empty geometry",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "rain_stations.gpkg",
+   "check": "CRS is EPSG:32643",
+   "passed": true,
+   "detail": "32643"
+  },
+  {
+   "group": "rain_stations.gpkg",
+   "check": "station_id unique",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "rain_stations.gpkg",
+   "check": "no empty geometry",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "candidate_factors",
+   "check": "targets exist",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "gnn_features",
+   "check": "node ids match network_v2",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "gnn_features",
+   "check": "edge ids = links + connectors",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "group": "gnn_features",
+   "check": "edge ends are nodes",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "passed": 74,
+ "total": 74
+}

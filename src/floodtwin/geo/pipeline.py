@@ -198,9 +198,10 @@ def stage_observations(ctx: Ctx, t: dict) -> dict:
     bbmp_wgs = gpd.GeoSeries([t["bbmp"]], crs=ctx.crs).to_crs("EPSG:4326").iloc[0]
     aoi_wkt = shapely.box(*bbmp_wgs.bounds).wkt
     s1_path = ctx.interim / "sentinel1_availability.csv"
-    if s1_path.exists():
-        s1 = pd.read_csv(s1_path, dtype={"event_ref": str})
-    else:
+    cached = pd.read_csv(s1_path, dtype={"event_ref": str}) if s1_path.exists() else None
+    if cached is not None and set(cached["event_ref"]) >= {e["event_ref"] for e in cur["events"]}:
+        s1 = cached
+    else:  # (re)query when an event has no cached answer yet
         s1 = obs.sentinel1_availability(cur, aoi_wkt, ctx.g["sentinel1"])
         s1.to_csv(s1_path, index=False)
     loc.to_file(ctx.city / "flood_locations.gpkg", layer="flood_locations", driver="GPKG")
@@ -213,6 +214,18 @@ def stage_observations(ctx: Ctx, t: dict) -> dict:
     geocoded = fo[~fo.geometry.is_empty]
     ev["n_geocoded"] = ev["event_id"].map(geocoded["event_id"].value_counts()).fillna(0).astype(int)
     ev["role"] = "candidate (split is Role B's decision in configs/events.yaml)"
+    # IMD monthly city totals for each event month vs the 1991-2020 normal (context only, never forcing)
+    imd = pd.read_csv(raw_path("imd_bengaluru_monthly_rain"), encoding="utf-8-sig").set_index("Year")
+    months = {1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "June", 7: "July", 8: "Aug", 9: "Sept",
+              10: "Oct", 11: "Nov", 12: "Dec"}
+    ctx_rows = []
+    for e in cur["events"]:
+        y, mth = e["event_ref"][:4], months[int(e["event_ref"][4:6])]
+        val = float(imd.loc[y, mth]) if y in imd.index else float("nan")
+        lpa = float(imd.loc["LPA (1991-2020)", mth])
+        ctx_rows.append({"event_ref": e["event_ref"], "month": f"{y}-{mth}", "imd_month_total_mm": val,
+                         "lpa_1991_2020_mm": lpa, "ratio_to_normal": round(val / lpa, 2)})
+    ev = ev.merge(pd.DataFrame(ctx_rows), on="event_ref", how="left")
     ev.to_csv(ctx.city / "event_candidates.csv", index=False)
     inside_bbmp = loc.within(t["bbmp"])
     ctx.numbers["observations"] = {
@@ -227,11 +240,26 @@ def stage_observations(ctx: Ctx, t: dict) -> dict:
         "event_reports_geocoded": int((~fo.geometry.is_empty).sum()),
         "events": ev[["event_id", "n_reports", "n_geocoded"]].to_dict("records"),
         "sentinel1": s1.to_dict("records"),
+        "imd_event_month_context": ctx_rows,
     }
     return {"loc": loc, "stations": st, "fo": fo, "s1": s1, "events": ev}
 
 
 # --------------------------------------------------------------------------- network + evidence
+def imagery_values(link_ids) -> np.ndarray:
+    """imagery_evidence per link from data/curated/imagery_review.csv (NaN where not reviewed).
+
+    A label recorded for a pre-split id also applies to its split children ("X" -> "X.0", "X.a");
+    a parent link inherits its children's labels when they agree (VISIBLE beats UNCLEAR,
+    CONTRADICTED beats UNCLEAR, VISIBLE vs CONTRADICTED -> NaN).
+    """
+    from floodtwin.evidence.imagery import load_labels, values_for_ids
+    path = REPO_ROOT / "data/curated/imagery_review.csv"
+    if not path.exists():
+        return np.full(len(link_ids), np.nan)
+    return values_for_ids(list(link_ids), load_labels(path))
+
+
 def compute_indicators(links: gpd.GeoDataFrame, nodes: gpd.GeoDataFrame, ta: dict, loc_xy: np.ndarray,
                        ecfg: dict, gcfg: dict, extent_edge: shapely.Geometry,
                        stream_km2: float | None = None, buffer_m: float | None = None) -> pd.DataFrame:
@@ -260,7 +288,7 @@ def compute_indicators(links: gpd.GeoDataFrame, nodes: gpd.GeoDataFrame, ta: dic
     he = icfg["historical_evidence"]
     df["historical_evidence"], df["historical_count"] = ind.historical_evidence(
         links.geometry.values, loc_xy, he["buffer_m"], he["saturation_count"])
-    df["imagery_evidence"] = np.nan
+    df["imagery_evidence"] = imagery_values(df["link_id"])
     df["observation_evidence"] = np.nan
     df["to_is_terminal"] = is_term
     return df
@@ -306,6 +334,24 @@ def stage_network(ctx: Ctx, segs: dict, t: dict, ta: dict, ob: dict) -> dict:
         if s != ctx.g["terrain"]["stream_threshold_km2"]:
             variants[f"stream threshold {s} km2"] = compute_indicators(links, nodes, ta, loc_xy, ctx.e, ctx.g, edge, stream_km2=s)
     sens = run_sensitivity(df, ctx.e, variants)
+    # agreement between the terrain verdict and the (independent) imagery labels, technical-specs §5.3 (ii)
+    rule = ctx.e["status_rule"]
+    ti = scored["terrain_index"]
+    dec = scored["hierarchy"].isin(rule["terrain_decisive_hierarchies"])
+    verdict = np.select([~dec, ti >= rule["terrain_agree_min"], ti <= rule["terrain_disagree_max"]],
+                        ["not_decisive", "terrain_agrees", "terrain_disagrees"], "terrain_inconclusive")
+    img = scored["imagery_evidence"]
+    imglab = np.where(img == 1, "VISIBLE", np.where(img == 0, "CONTRADICTED", "UNCLEAR_or_unreviewed"))
+    reviewed = pd.Series(imagery_values(scored["link_id"])).notna() | pd.Series(img).notna()
+    xt = pd.crosstab(pd.Series(verdict, name="terrain"), pd.Series(imglab, name="imagery"))
+    xt.to_csv(ctx.tables / "01_terrain_vs_imagery.csv")
+    both = (img.notna()) & np.isin(verdict, ["terrain_agrees", "terrain_disagrees"])
+    agree = ((verdict == "terrain_agrees") & (img == 1)) | ((verdict == "terrain_disagrees") & (img == 0))
+    ctx.numbers["terrain_vs_imagery"] = {
+        "crosstab": xt.to_dict(), "n_links_with_imagery_label": int(img.notna().sum()),
+        "n_with_decisive_terrain_and_imagery_label": int(both.sum()),
+        "agreement_rate": float(agree[both].mean()) if both.any() else None,
+        "note": "agreement rate between two independent, imperfect sources; not accuracy against ground truth"}
     sens.to_csv(ctx.tables / "01_evidence_sensitivity_city.csv", index=False)
     rejected = net.rejected.rename(columns={"seg_id": "link_id"})
     city_gpkg = ctx.city / "network_city_v1.gpkg"
@@ -496,6 +542,8 @@ def stage_export(ctx: Ctx, cand: gpd.GeoDataFrame, cid: str, t: dict, ta: dict, 
         "config_hash": hashlib.sha256((REPO_ROOT / "configs/geo.yaml").read_bytes() + (REPO_ROOT / "configs/evidence.yaml").read_bytes()).hexdigest()[:16],
         "input_file_hashes": {p.parent.name: sha256_file(p) for p in sorted((REPO_ROOT / "data/raw").glob("*/*")) if p.is_file() and not p.name.endswith(".part")},
         "curated_file_hash": sha256_file(REPO_ROOT / "data/curated/news_flood_reports.yaml"),
+        "frozen_service_responses": {p: sha256_file(REPO_ROOT / p) for p in (
+            "data/interim/geocode_cache.json", "data/interim/sentinel1_availability.csv") if (REPO_ROOT / p).exists()},
         "seed": ctx.g["audit"]["spot_check_seed"],
         "software_versions": {"python": sys.version.split()[0], "geopandas": gpd.__version__, "rasterio": rasterio.__version__,
                               "shapely": shapely.__version__, "numpy": np.__version__},
@@ -508,7 +556,140 @@ def stage_export(ctx: Ctx, cand: gpd.GeoDataFrame, cid: str, t: dict, ta: dict, 
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=_json_default), encoding="utf-8")
     ctx.numbers["export"] = {"catchment_id": catch_id, "dir": str(out_dir.relative_to(REPO_ROOT)), **manifest["counts"],
                              "network_version": netv, "area_km2": float(row["area_km2"])}
-    return {"dir": out_dir, "catchment_id": catch_id, "nodes": N, "links": L, "poly": poly, "fo": fo_in, "loc": loc_in}
+    return {"dir": out_dir, "catchment_id": catch_id, "nodes": N, "links": L, "poly": poly, "fo": fo_in, "loc": loc_in,
+            "rejected": R, "catchment": C, "manifest": manifest}
+
+
+def _figure_v2(ctx: Ctx, exp: dict, N, L, conns) -> None:
+    """Map of network_v2: directions, DEM agreement, outfalls, proposed connectors."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(9, 8))
+    gpd.GeoSeries([exp["poly"]], crs=ctx.crs).boundary.plot(ax=ax, color="k", lw=1)
+    colors = {"agrees": "#1b7837", "flat": "#8c8c8c", "conflicts": "#c51b7d"}
+    for k, c in colors.items():
+        sub = L[L["dem_agreement"] == k]
+        if len(sub):
+            sub.plot(ax=ax, color=c, lw=2, label=f"mapped drain, direction {k} with DEM (n={len(sub)})")
+    for r in L.itertuples():  # arrow at mid-link showing flow direction
+        g = r.geometry
+        p0, p1 = g.interpolate(0.45, normalized=True), g.interpolate(0.55, normalized=True)
+        ax.annotate("", xy=(p1.x, p1.y), xytext=(p0.x, p0.y), arrowprops=dict(arrowstyle="->", color="k", lw=0.8))
+    if len(conns):
+        conns.plot(ax=ax, color="#2166ac", lw=1.5, ls="--", label=f"inferred connector, PROPOSED (n={len(conns)})")
+    main = N[N["node_type_note"].str.startswith("catchment outlet")]
+    dead = N[(N["node_type"] == "outfall") & ~N.index.isin(main.index)]
+    dead.plot(ax=ax, color="orange", marker="v", markersize=40, label="outfall only if connectors unused")
+    main.plot(ax=ax, color="red", marker="*", markersize=220, label="catchment outlet (outfall)")
+    ax.legend(fontsize=7, loc="lower left")
+    ax.set_title(f"{exp['catchment_id']} network_v2 (class C data product; directions INFERRED)")
+    ax.set_axis_off()
+    fig.savefig(ctx.fig / "01_network_v2.png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
+def stage_handoff_v2(ctx: Ctx, exp: dict, ta: dict) -> dict:
+    """Build network_v2: outlet-consistent directions, proposed connectors, validation."""
+    from floodtwin.geo import handoff
+    h = ctx.g["handoff"]
+    poly, out_dir = exp["poly"], exp["dir"]
+    N1 = exp["nodes"].reset_index(drop=True)
+    L1 = exp["links"].reset_index(drop=True)
+    pos = N1.set_index("node_id").geometry
+    pour = shapely.Point(exp["catchment"]["outlet_x"].iloc[0], exp["catchment"]["outlet_y"].iloc[0])
+    # main piece = the piece holding the node nearest the basin pour point. If the mapped drains of
+    # that piece continue outside the basin, water leaves the catchment there: the outside node
+    # nearest the pour point is forced to be the outlet (rather than a lowest node chosen on a
+    # ~1 m DSM difference, which can reverse a primary drain).
+    ug = nx.Graph()
+    ug.add_edges_from(zip(L1["from_node"], L1["to_node"]))
+    near = min(pos.index, key=lambda n: pos[n].distance(pour))
+    main_piece = nx.node_connected_component(ug, near)
+    outside = [n for n in main_piece if not pos[n].within(poly)]
+    forced = {min(sorted(outside), key=lambda n: pos[n].distance(pour))} if outside else set()
+    L2, outlet_of = handoff.orient_to_outlets(L1, N1, flat_m=h["flat_m"], forced_outlets=forced)
+    main_outlet = outlet_of[near]
+    outlets = sorted(set(outlet_of.values()))
+    conns, outcomes = handoff.propose_connections(
+        L2, N1, outlet_of, main_outlet, poly, ta["flowdir_d8"], ta["transform"], h["connector_reach_m"],
+        h["snap_to_node_m"], h["max_trace_m"], ctx.g["dem"]["resolution_m"])
+    L3, new_nodes, id_map = handoff.split_links(L2, conns)
+    N2 = N1.copy()
+    if new_nodes:
+        nn = gpd.GeoDataFrame(new_nodes, geometry="geometry", crs=ctx.crs)
+        xy = shapely.get_coordinates(nn.geometry.values)
+        nn["elev_m"] = ind.sample_raster(ta["dem_conditioned"], ta["transform"], xy[:, 0], xy[:, 1])
+        nn["provenance_elev"] = "ESTIMATED"
+        nn["elev_note"] = "conditioned DSM surface elevation; node created by splitting a drain for a proposed connector"
+        N2 = gpd.GeoDataFrame(pd.concat([N2, nn.drop(columns=["created_by", "on_link"])], ignore_index=True),
+                              geometry="geometry", crs=ctx.crs)
+        N2["created_by"] = N2["node_id"].map({r["node_id"]: r["created_by"] for r in new_nodes}).fillna("v1")
+    else:
+        N2["created_by"] = "v1"
+    L3 = handoff.refresh_dem_agreement(L3, N2, h["flat_m"])
+    # evidence v1 on the v2 link ids themselves (imagery labels were recorded per v2 link)
+    L3["imagery_evidence"] = imagery_values(L3["link_id"])
+    rescored = assign_status(pd.DataFrame(L3.drop(columns="geometry")), ctx.e)
+    for c in ("terrain_index", "evidence_score", "evidence_status", "evidence_notes"):
+        L3[c] = rescored[c].to_numpy()
+    N2 = handoff.classify_nodes(N2, L3, conns, main_outlet, poly)
+    deg = pd.concat([L3["from_node"], L3["to_node"]]).value_counts()
+    N2["degree"] = N2["node_id"].map(deg).fillna(0).astype(int)
+    N2["piece_outlet"] = N2["node_id"].map(outlet_of).fillna(main_outlet)
+    conns_out = conns.drop(columns=["split_xy"], errors="ignore")
+    checks_mapped = handoff.validate_network(N2, L3, exp["catchment"], ctx.crs, None, "node_type")
+    checks_conn = handoff.validate_network(N2, L3, exp["catchment"], ctx.crs, conns_out, "node_type_if_connected")
+    gpkg = out_dir / "network_v2.gpkg"
+    if gpkg.exists():
+        gpkg.unlink()
+    n_cols = ["node_id", "elev_m", "node_type", "node_type_if_connected", "provenance_elev", "degree",
+              "piece_outlet", "created_by", "elev_note", "node_type_note", "geometry"]
+    l_cols = ["link_id", "from_node", "to_node", "hierarchy", "length_m", "evidence_score", "evidence_status",
+              "direction_provenance", "evidence_notes", "direction_basis", "dem_agreement", "dz_m",
+              "terrain_alignment", "terminal_plausibility", "connectivity_consistency", "historical_evidence",
+              "historical_count", "imagery_evidence", "observation_evidence", "terrain_index", "snap_shift_m",
+              "source_id", "src_objectid", "geometry"]
+    N2[n_cols].to_file(gpkg, layer="nodes", driver="GPKG")
+    L3[l_cols].to_file(gpkg, layer="links", driver="GPKG")
+    gpd.GeoDataFrame(exp["rejected"], geometry="geometry", crs=ctx.crs).to_file(gpkg, layer="rejected", driver="GPKG")
+    exp["catchment"].to_file(gpkg, layer="catchment", driver="GPKG")
+    conns_out.to_file(gpkg, layer="inferred_connections", driver="GPKG")
+    gpd.GeoDataFrame(pd.DataFrame(id_map), geometry=None).to_file(gpkg, layer="id_map", driver="GPKG")
+    # Phase 4 / Phase 5 deliverables
+    from floodtwin.geo import deliverables
+    cf = deliverables.candidate_factors(L3, conns_out)
+    cf.to_csv(out_dir / "candidate_factors.csv", index=False)
+    nf, ef = deliverables.gnn_features(N2, L3, conns_out, ta["acc_d8_km2"], ta["sink_depth"], ta["transform"])
+    nf.to_parquet(out_dir / "gnn_node_features.parquet", index=False)
+    ef.to_parquet(out_dir / "gnn_edge_features.parquet", index=False)
+    netv2 = content_hash([N2[n_cols], L3[l_cols]] + ([conns_out] if len(conns_out) else []))
+    report = {
+        "network_version": netv2, "derived_from": exp["manifest"]["network_version"],
+        "main_outlet": main_outlet, "pieces": len(outlets),
+        "piece_outcomes": outcomes,
+        "links": int(len(L3)), "nodes": int(len(N2)), "connectors": int(len(conns_out)),
+        "split_links": sorted({r["v1_link_id"] for r in id_map if r["change"] != "unchanged"}),
+        "directions_changed_vs_v1": int(sum(a != b for a, b in zip(
+            L1.set_index("link_id").loc[L2["link_id"], "from_node"], L2["from_node"]))),
+        "dem_agreement": L3["dem_agreement"].value_counts().to_dict(),
+        "evidence_status_v1": L3["evidence_status"].value_counts().to_dict(),
+        "imagery_labels": {"visible": int((L3["imagery_evidence"] == 1).sum()),
+                           "contradicted": int((L3["imagery_evidence"] == 0).sum()),
+                           "unclear_or_not_reviewed": int(L3["imagery_evidence"].isna().sum())},
+        "candidate_factor_rows": cf["factor"].value_counts().to_dict(),
+        "conflicting_links": L3.loc[L3["dem_agreement"] == "conflicts", ["link_id", "dz_m"]].round(2).to_dict("records"),
+        "outfalls_mapped_only": N2.loc[N2["node_type"] == "outfall", "node_id"].tolist(),
+        "outfalls_if_connected": N2.loc[N2["node_type_if_connected"] == "outfall", "node_id"].tolist(),
+        "validation_mapped_only": checks_mapped, "validation_with_connectors": checks_conn,
+        "all_checks_passed": all(c["passed"] for c in checks_mapped + checks_conn),
+    }
+    (out_dir / "network_v2_validation.json").write_text(json.dumps(report, indent=2, default=_json_default), encoding="utf-8")
+    ctx.numbers["handoff_v2"] = {k: v for k, v in report.items() if not k.startswith("validation")}
+    _figure_v2(ctx, exp, N2, L3, conns_out)
+    log.info("network_v2: %d nodes, %d links, %d connectors, checks passed=%s", len(N2), len(L3),
+             len(conns_out), report["all_checks_passed"])
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -531,6 +712,8 @@ def main(argv: list[str] | None = None) -> int:
     log.info("finished %s", "stage_catchments")
     cid = args.catchment or cand.iloc[0]["cand_id"]
     exp = stage_export(ctx, cand, cid, t, ta, netw, ob)
+    stage_handoff_v2(ctx, exp, ta)
+    log.info("finished %s", "stage_handoff_v2")
     if not args.no_figures:
         from floodtwin.geo import figures
         figures.make_all(ctx, segs, t, ta, ob, netw, cand, exp)

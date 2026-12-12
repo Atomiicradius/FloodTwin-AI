@@ -53,7 +53,10 @@ def assign_status(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
         if c not in out:
             out[c] = np.nan
     out["terrain_index"] = weighted_index(out, weights, TERRAIN)
-    out["evidence_score"] = weighted_index(out, weights, ALL_INDICATORS)
+    scored = out.copy()
+    if not rule.get("use_imagery", True):
+        scored["imagery_evidence"] = np.nan
+    out["evidence_score"] = weighted_index(scored, weights, ALL_INDICATORS)
 
     decisive = out["hierarchy"].isin(rule["terrain_decisive_hierarchies"]).to_numpy()
     ti = out["terrain_index"].to_numpy()
@@ -61,6 +64,8 @@ def assign_status(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
     terrain_disagrees = decisive & (ti <= rule["terrain_disagree_max"])
     obs = out["observation_evidence"].to_numpy(dtype=float)
     img = out["imagery_evidence"].to_numpy(dtype=float)
+    if not rule.get("use_imagery", True):
+        img = np.full(len(out), np.nan)
     obs_pos = np.isfinite(obs) & (obs >= 0.5)
     obs_neg = np.isfinite(obs) & (obs < 0.5)
     img_pos = np.isfinite(img) & (img >= 0.5)
@@ -94,7 +99,11 @@ def assign_status(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
         else:
             parts.append(f"terrain inconclusive (terrain_index={ti[i]:.2f})")
         if np.isnan(img[i]):
-            parts.append("imagery not assessed")
+            parts.append("imagery not assessed or unclear")
+        elif img[i] >= 0.5:
+            parts.append("open channel visible on imagery (AI-assisted, not field-verified)")
+        else:
+            parts.append("imagery shows no corridor along the mapped line (could be built over or mis-mapped; not proof of absence)")
         if np.isnan(obs[i]):
             parts.append("no field/citizen observation")
         hc = out["historical_count"].iat[i] if "historical_count" in out else 0

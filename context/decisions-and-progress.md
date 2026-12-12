@@ -13,7 +13,7 @@
 
 | Role | Owner | Current focus | Blockers |
 |---|---|---|---|
-| A — GIS & Data | TBD | Audit, network_v1 + evidence v0 for provisional catchment domlur_a25_b13 | No KSNDMC 15-min series; too few event observations |
+| A — GIS & Data | TBD | Role A deliverables complete (reports 01–03): network_v2, evidence v1, observations, Sentinel-1 verdict, Phase 4/5 handoffs | No open KSNDMC 15-min series; too few event observations for Gate 1; imagery labels await human re-check |
 | B — Hydraulic Modelling | TBD | | |
 | C — ML, Uncertainty & Experiments | TBD | | |
 | D — Platform & Dashboard | TBD | | |
@@ -54,3 +54,26 @@ Decision (proposed): links add `direction_basis`, `dz_m`, the six indicator colu
 Reason: P2 (provenance) and reproducibility. No existing column changes meaning.
 Impact on scope/claims: none. Role D to fold into data-and-contracts.md if accepted.
 Reversible? Y
+
+### D-004: network_v2 handoff for Role B (outlet-consistent directions, proposed connectors) — PROPOSED by Role A, needs Role B + D review   (2026-11-27, Role A)
+Context: network_v1 (domlur_a25_b13) met the column contract but was not SWMM-ready. Links were oriented one at a time, so on flat ground the main network had 4 internal dead ends and no path to the catchment outlet; 6 more mapped pieces ended inside the basin.
+Options considered: (a) hand-edit v1 (forbidden, hard rule 11); (b) snap gaps with a large tolerance (invents connections silently); (c) regenerate as v2 with network-level orientation and separately labelled terrain-traced connectors that Role B can switch on or off.
+Decision (proposed): (c), implemented in src/floodtwin/geo/handoff.py and run by the pipeline.
+- Each mapped piece (all are trees) is oriented toward its outlet. The main outlet is where primary drain P35 leaves the basin (N786783_1434008), not the lowest node, which would have reversed P35 on a ~1 m DSM difference.
+- 5 dead-end pieces get D8-traced connectors (provenance INFERRED, status PROPOSED) in layer `inferred_connections`. 3 mapped drains are split where connectors meet them (layer `id_map`).
+- Nodes carry `node_type` (mapped only) and `node_type_if_connected`.
+- 5 links conflict with the DSM by >= 1 m and are flagged in `dem_agreement`.
+- All 30 validation checks pass. network_version 555afa9e3f4681a1, deterministic.
+Reason: Role B needs one outlet and a path from every node to an outfall. Whether unmapped connections exist is uncertain, so it is exposed as a switch (technical-specs §5.5 "connection"), not assumed.
+Impact on scope/claims: contract additions for Role D to fold into data-and-contracts.md §6.1: layers `inferred_connections` and `id_map`; columns `node_type_if_connected`, `piece_outlet`, `created_by`, `dem_agreement`. No existing column changes meaning. Connectors must never be described as mapped or verified drains.
+Reversible? Y
+
+### D-005: Evidence layer v1 (imagery indicator), Sentinel-1 verdict, new event — PROPOSED by Role A, needs team review   (2026-12-11, Role A)
+Context: Evidence v0 had terrain only; imagery and observations were null. Sentinel-1 had a timing check only.
+Decision (proposed):
+- Add `imagery_evidence` from AI-assisted visual interpretation of Esri World Imagery (0.5 m WorldView-2, Jan 2026), labels VISIBLE / UNCLEAR / CONTRADICTED in data/curated/imagery_review.csv (91 links), counted as one independent source in the status rule (configs/evidence.yaml, weight 0.5 in the index).
+- Record the Sentinel-1 verdict for 2022-09-05: NOT USABLE for street-flood validation (1 of 9 located reports near SAR new water; rule fixed before the run).
+- Add event 20261005_bengaluru (one cited report, Halasuru) and a second source for Indiranagar 2022-09-05.
+Reason: technical-specs §5.3 allows manual/assisted imagery checks; P14 requires a per-event SAR verdict.
+Impact on scope/claims: imagery labels are not field verification; VERIFIED stays 0; CONTRADICTED is never reported as "drain absent". Gate 1 remains unmet.
+Reversible? Y (set status_rule.use_imagery: false)

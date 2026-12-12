@@ -56,7 +56,7 @@ sources:
     kind: dem
     notes: Digital SURFACE model (includes buildings/trees). Candidate 1.
   - id: dem_srtm_n12e077
-    title: SRTM GL1 tile N12E077 (.hgt, 1 arc-second) from Mapzen/AWS terrain tiles (skadi)
+    title: SRTM-derived void-filled 1 arc-second tile N12E077 (Mapzen "skadi" product, AWS Terrain Tiles)
     publisher: NASA/USGS SRTM, redistributed by AWS Open Data Terrain Tiles
     dataset_page: https://registry.opendata.aws/terrain-tiles/
     url: https://s3.amazonaws.com/elevation-tiles-prod/skadi/N12/N12E077.hgt.gz
@@ -64,7 +64,7 @@ sources:
     licence: SRTM public domain (NASA/USGS); terrain-tiles attribution per https://github.com/tilezen/joerd/blob/master/docs/attribution.md
     crs: EPSG:4326 (horizontal), EGM96 (vertical)
     kind: dem
-    notes: Acquired February 2000, so it pre-dates much of Bengaluru's urban growth. Candidate 2.
+    notes: SRTM acquired February 2000 (pre-dates much of Bengaluru's urban growth). Void-filled by Mapzen, so not raw SRTM GL1; verified against the AWS server checksum only (reports/02). Comparison use only.
   - id: dem_cop30_n13e077
     title: Copernicus DEM GLO-30 tile N13 E077 (DSM, 1 arc-second)
     publisher: ESA / Copernicus, distributed via AWS Open Data (copernicus-dem-30m)
@@ -76,7 +76,7 @@ sources:
     kind: dem
     notes: Northern Bengaluru (lat > 13.0) lies in this tile.
   - id: dem_srtm_n13e077
-    title: SRTM GL1 tile N13E077 (.hgt, 1 arc-second) from AWS terrain tiles (skadi)
+    title: SRTM-derived void-filled 1 arc-second tile N13E077 (Mapzen "skadi" product, AWS Terrain Tiles)
     publisher: NASA/USGS SRTM, redistributed by AWS Open Data Terrain Tiles
     dataset_page: https://registry.opendata.aws/terrain-tiles/
     url: https://s3.amazonaws.com/elevation-tiles-prod/skadi/N13/N13E077.hgt.gz
@@ -121,7 +121,7 @@ sources:
     crs: EPSG:4326
     kind: rain_stations
   - id: ksndmc_aws_bengaluru_list
-    title: List of AWS in Bengaluru Urban and Rural Districts
+    title: List of telemetric rain gauges, Bengaluru Urban and Rural (published by OpenCity as "List of AWS in Bengaluru Urban and Rural Districts")
     publisher: OpenCity (data.opencity.in), originally KSNDMC
     dataset_page: https://data.opencity.in/dataset/list-of-automated-weater-stations-aws-in-bengaluru-urban-rural-districts
     url: https://data.opencity.in/dataset/2b1fe5d6-933b-43a7-a0bd-8b2e7e624c82/resource/f7df68b1-2621-4786-8e3b-bfe81efa03ab/download/f782dd0d-7e10-4c34-ab8e-a1addbd22321.csv
@@ -129,6 +129,7 @@ sources:
     licence: Other (Public Domain) per OpenCity catalogue (license_id other-pd)
     crs: EPSG:4326
     kind: rain_stations
+    notes: The file header reads "List of Telemetric Rain guages installed" (197 rows, no coordinates). Not used by the pipeline.
   - id: bbmp_zones_2022
     title: BBMP Zone Boundaries - 2022
     publisher: OpenCity (data.opencity.in)

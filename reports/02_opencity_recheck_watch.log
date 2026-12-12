@@ -1,0 +1,15 @@
+2026-11-12T10:52:05+00:00 watching data.opencity.in for 12 files; max 48.0 h, every 10.0 min
+2026-11-12T15:55:14+00:00 SITE_UP: starting re-download
+2026-11-12T15:55:32+00:00 swd_primary_2022: status=200 match=True
+2026-11-12T15:55:33+00:00 swd_secondary_2022: status=200 match=True
+2026-11-12T15:55:46+00:00 swd_tertiary_2022: status=200 match=True
+2026-11-12T15:56:00+00:00 swd_all_2022: status=200 match=True
+2026-11-12T15:56:00+00:00 flood_vulnerable_locations: status=200 match=True
+2026-11-12T15:56:01+00:00 flood_prone_locations: status=200 match=True
+2026-11-12T15:56:01+00:00 bbmp_low_lying_areas: status=200 match=True
+2026-11-12T15:56:01+00:00 ksndmc_trg_bengaluru_urban: status=200 match=True
+2026-11-12T15:56:02+00:00 ksndmc_aws_bengaluru_list: status=200 match=True
+2026-11-12T15:56:02+00:00 bbmp_zones_2022: status=200 match=True
+2026-11-12T15:56:04+00:00 bbmp_wards_2022: status=200 match=True
+2026-11-12T15:56:05+00:00 imd_bengaluru_monthly_rain: status=200 match=True
+2026-11-12T15:56:05+00:00 DONE: 12/12 files byte-identical to the locked copies

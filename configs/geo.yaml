@@ -32,6 +32,12 @@ network:
   min_segment_length_m: 1.0       # shorter parts are rejected (reason ZERO_LENGTH)
   catchment_link_rule: midpoint_inside   # a link belongs to a catchment if its midpoint lies inside
 
+handoff:                          # network_v2 for Role B (floodtwin.geo.handoff)
+  flat_m: 1.0                     # |node elevation drop| below this = flat ground (direction not checkable)
+  connector_reach_m: 45           # ASSUMED: a traced terrain path within 1.5 cells of a mapped drain meets it
+  snap_to_node_m: 30              # ASSUMED: meeting point within 1 cell of a node connects to that node (no split)
+  max_trace_m: 6000               # stop tracing after this distance
+
 dem:
   candidates:
     cop30: [dem_cop30_n12e077, dem_cop30_n13e077]

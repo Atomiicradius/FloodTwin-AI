@@ -38,6 +38,9 @@ def rule_variants(cfg: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     c = copy.deepcopy(cfg)
     c["status_rule"]["terrain_decisive_hierarchies"] = ["primary"]
     out.append(("terrain decisive for primary only", c))
+    c = copy.deepcopy(cfg)
+    c["status_rule"]["use_imagery"] = False
+    out.append(("imagery evidence not used", c))
     return out
 
 

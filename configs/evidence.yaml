@@ -19,7 +19,9 @@ indicators:
     buffer_m: 250                 # ASSUMED: flood location within 250 m of a segment
     saturation_count: 3
   imagery_evidence:
-    group: imagery                # not assessed yet (no imagery review done) -> null
+    group: imagery                # data/curated/imagery_review.csv: VISIBLE=1, CONTRADICTED=0, UNCLEAR=null
+    source: Esri World Imagery (0.5 m, dates per window in data/interim/imagery_review/panel_metadata.csv)
+    assessor: AI-assisted visual interpretation (not field-verified); a person should spot-check
   observation_evidence:
     group: observation            # no verified field/citizen drain audits available -> null
 
@@ -28,7 +30,7 @@ weights:                          # ASSUMED, equal within terrain group; renorma
   terminal_plausibility: 0.3
   connectivity_consistency: 0.3
   historical_evidence: 0.0        # behavioural hint only: flooding near a drain neither confirms nor refutes the drain
-  imagery_evidence: 0.0
+  imagery_evidence: 0.5           # ASSUMED: imagery weighs half as much as the whole terrain group in the index
   observation_evidence: 0.0
 
 status_rule:

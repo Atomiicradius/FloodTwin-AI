@@ -1,0 +1,20 @@
+# Exact versions used to produce all Role A outputs (Python 3.10.11, Windows 11).
+# Role D owns the project-wide pinned environment; fold these in there.
+geopandas==1.1.4
+pyogrio==0.13.0
+shapely==2.1.2
+pyproj==3.7.1
+rasterio==1.4.4
+pysheds==0.5
+numba==0.68.1
+numpy==2.2.6
+pandas==2.3.3
+pyarrow==24.0.0
+scipy==1.15.3
+networkx==3.4.2
+matplotlib==3.10.9
+pillow==12.2.0
+PyYAML==6.0.3
+requests==2.34.2
+pytest==9.2.0
+pytest-cov==7.1.0

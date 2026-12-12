@@ -4,7 +4,8 @@ Usage:
     python -m floodtwin.geo.fetch            # download missing files, verify hashes
     python -m floodtwin.geo.fetch --verify   # verify only (no network)
 
-On first download the SHA-256, byte size and UTC access date are written to
+On first download the SHA-256, byte size, UTC access date, HTTP status and the server's
+Content-Length / Content-Type / ETag / Last-Modified headers are written to
 `data/MANIFEST.lock.yaml` (kept separate so the hand-written manifest stays readable).
 Later runs refuse to proceed if a hash changes (the upstream file was modified): that is a
 data-version event and must be logged in the Decision Log, not silently accepted.
@@ -39,7 +40,11 @@ def _load_lock() -> dict:
     return {}
 
 
-def _download(url: str, dest: Path, timeout_s: int = 600, attempts: int = 4) -> None:
+RESPONSE_HEADERS = ("Content-Length", "Content-Type", "ETag", "Last-Modified")
+
+
+def _download(url: str, dest: Path, timeout_s: int = 600, attempts: int = 4) -> dict:
+    """Download `url` to `dest` atomically. Returns HTTP status, final URL and key headers."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     for k in range(attempts):
@@ -47,13 +52,15 @@ def _download(url: str, dest: Path, timeout_s: int = 600, attempts: int = 4) -> 
             with requests.get(url, stream=True, timeout=timeout_s, headers={"User-Agent": USER_AGENT}) as r:
                 r.raise_for_status()
                 expected = r.headers.get("Content-Length")
+                info = {"http_status": r.status_code, "final_url": r.url,
+                        "headers": {h: r.headers.get(h) for h in RESPONSE_HEADERS if r.headers.get(h)}}
                 with open(tmp, "wb") as fh:
                     for block in r.iter_content(1 << 20):
                         fh.write(block)
             if expected is not None and tmp.stat().st_size != int(expected):
                 raise OSError(f"short read: {tmp.stat().st_size} of {expected} bytes")
             tmp.replace(dest)
-            return
+            return info
         except (requests.RequestException, OSError) as exc:
             log.warning("download attempt %d/%d failed for %s: %s", k + 1, attempts, url, exc)
             time.sleep(10 * (k + 1))
@@ -70,10 +77,10 @@ def fetch_all(verify_only: bool = False) -> dict:
             if verify_only:
                 raise FileNotFoundError(f"{sid}: {dest} missing (run without --verify)")
             log.info("downloading %s", sid)
-            _download(src["url"], dest)
-            lock.setdefault(sid, {})["accessed_utc"] = dt.datetime.now(dt.timezone.utc).isoformat(
-                timespec="seconds"
-            )
+            info = _download(src["url"], dest)
+            entry = lock.setdefault(sid, {})
+            entry["accessed_utc"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+            entry["download_response"] = info  # evidence of what the server returned
         digest = sha256_file(dest)
         entry = lock.setdefault(sid, {})
         if "sha256" in entry and entry["sha256"] != digest:

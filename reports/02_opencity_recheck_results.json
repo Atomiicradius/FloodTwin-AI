@@ -1,0 +1,302 @@
+[
+ {
+  "id": "swd_primary_2022",
+  "url": "https://data.opencity.in/dataset/fc97e05c-c54b-44e9-8d98-7663ee887922/resource/114758e9-c356-46e0-afdb-e1d52f972863/download/03eea514-d4bf-4cd9-8c7b-f904b1ea83f2.kml",
+  "checked_utc": "2026-11-12T15:55:14+00:00",
+  "locked_sha256": "43063312663ee6080817bda73166ee3cb88e78a37b48869504a8751093388004",
+  "catalogue": {
+   "name": "Bengaluru Primary Stormwater Drains Map - 2022",
+   "size": 494239,
+   "hash": "",
+   "last_modified": "2025-11-25T12:19:21.413872",
+   "created": "2025-11-25T12:19:21.480196",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "494239",
+   "ETag": "\"1764073161.5933945-494239-985077113\"",
+   "Last-Modified": "Tue, 25 Nov 2025 12:19:21 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 494239,
+  "redownload_sha256": "43063312663ee6080817bda73166ee3cb88e78a37b48869504a8751093388004",
+  "sha256_match": true
+ },
+ {
+  "id": "swd_secondary_2022",
+  "url": "https://data.opencity.in/dataset/fc97e05c-c54b-44e9-8d98-7663ee887922/resource/4b26cd1b-7956-418d-92e4-35275caf547a/download/7033efa5-2382-4e4a-8884-5715698eac71.kml",
+  "checked_utc": "2026-11-12T15:55:32+00:00",
+  "locked_sha256": "57bbe5346eb2e482e8e611a2f4a0411468921dfe5c05dbe247c1e6a9a16550c1",
+  "catalogue": {
+   "name": "Bengaluru Secondary Stormwater Drains Map - 2022",
+   "size": 1262361,
+   "hash": "",
+   "last_modified": "2025-11-25T12:19:22.107613",
+   "created": "2025-11-25T12:19:22.158166",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "1262361",
+   "ETag": "\"1764073162.2904012-1262361-1029248371\"",
+   "Last-Modified": "Tue, 25 Nov 2025 12:19:22 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 1262361,
+  "redownload_sha256": "57bbe5346eb2e482e8e611a2f4a0411468921dfe5c05dbe247c1e6a9a16550c1",
+  "sha256_match": true
+ },
+ {
+  "id": "swd_tertiary_2022",
+  "url": "https://data.opencity.in/dataset/fc97e05c-c54b-44e9-8d98-7663ee887922/resource/aa20362c-9769-46dc-9a88-c100504f6d4e/download/79494624-2682-4f31-a0e5-2fa26b867304.kml",
+  "checked_utc": "2026-11-12T15:55:33+00:00",
+  "locked_sha256": "6cc55e74b965b4543adb2489c31dbd0160e4af2161323833babfae5c9bb9e2f3",
+  "catalogue": {
+   "name": "Bengaluru Tertiary Stormwater Drains Map 2022",
+   "size": 24737864,
+   "hash": "",
+   "last_modified": "2025-11-25T12:19:22.997493",
+   "created": "2025-11-25T12:19:23.062142",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "24737864",
+   "ETag": "\"1764073163.1964102-24737864-1005524332\"",
+   "Last-Modified": "Tue, 25 Nov 2025 12:19:23 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 24737864,
+  "redownload_sha256": "6cc55e74b965b4543adb2489c31dbd0160e4af2161323833babfae5c9bb9e2f3",
+  "sha256_match": true
+ },
+ {
+  "id": "swd_all_2022",
+  "url": "https://data.opencity.in/dataset/fc97e05c-c54b-44e9-8d98-7663ee887922/resource/801779e6-ed81-457d-bd2a-7e3cc95ad1ee/download/e42be0cb-1bf4-4a7b-9c78-0c0dbdae3237.kml",
+  "checked_utc": "2026-11-12T15:55:46+00:00",
+  "locked_sha256": "f6d58112c467e6efd55a4a74e6225c68ac3d15457fa989d40faf1cc1c230865e",
+  "catalogue": {
+   "name": "Bengaluru Stormwater Drains Map 2022",
+   "size": 27465279,
+   "hash": "",
+   "last_modified": "2025-11-25T12:19:23.760612",
+   "created": "2025-11-25T12:19:23.814932",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "27465279",
+   "ETag": "\"1764073163.9484177-27465279-1064572471\"",
+   "Last-Modified": "Tue, 25 Nov 2025 12:19:23 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 27465279,
+  "redownload_sha256": "f6d58112c467e6efd55a4a74e6225c68ac3d15457fa989d40faf1cc1c230865e",
+  "sha256_match": true
+ },
+ {
+  "id": "flood_vulnerable_locations",
+  "url": "https://data.opencity.in/dataset/b03218ea-4b7c-4fa9-ab67-b9054d7ecc4c/resource/a7d8a01f-1fbc-41e1-85f0-f15ea16b2d27/download/6b3c63b0-f461-4e9c-a2c2-006f734c5b41.kml",
+  "checked_utc": "2026-11-12T15:56:00+00:00",
+  "locked_sha256": "a10ee4c2b647f61b5a373f3eba2ba9dbf2f8a43cb79dd39853da9b11b8d10e5e",
+  "catalogue": {
+   "name": "Map of Locations Vulnerable to Flooding in Bengaluru Urban",
+   "size": 106139,
+   "hash": "",
+   "last_modified": "2025-11-25T14:01:18.779660",
+   "created": "2025-11-25T14:01:18.814611",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "106139",
+   "ETag": "\"1764079278.8917198-106139-1312560666\"",
+   "Last-Modified": "Tue, 25 Nov 2025 14:01:18 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 106139,
+  "redownload_sha256": "a10ee4c2b647f61b5a373f3eba2ba9dbf2f8a43cb79dd39853da9b11b8d10e5e",
+  "sha256_match": true
+ },
+ {
+  "id": "flood_prone_locations",
+  "url": "https://data.opencity.in/dataset/b03218ea-4b7c-4fa9-ab67-b9054d7ecc4c/resource/d90fe768-caba-4c6e-b6b5-a75acd5e88a9/download/00fb1229-dcfd-4f59-813f-885e0c629add.kml",
+  "checked_utc": "2026-11-12T15:56:00+00:00",
+  "locked_sha256": "b9a2df47c412401b811dacd895cb2abc05603fbbe3a915ce97064521309c8207",
+  "catalogue": {
+   "name": "Flood Prone Locations Map",
+   "size": 22370,
+   "hash": "",
+   "last_modified": "2025-11-25T14:01:19.087230",
+   "created": "2025-11-25T14:01:19.123916",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "22370",
+   "ETag": "\"1764079279.192723-22370-1469978312\"",
+   "Last-Modified": "Tue, 25 Nov 2025 14:01:19 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 22370,
+  "redownload_sha256": "b9a2df47c412401b811dacd895cb2abc05603fbbe3a915ce97064521309c8207",
+  "sha256_match": true
+ },
+ {
+  "id": "bbmp_low_lying_areas",
+  "url": "https://data.opencity.in/dataset/b03218ea-4b7c-4fa9-ab67-b9054d7ecc4c/resource/62ceac3b-f6e2-4dd1-ae9f-be80b1f2fda8/download/8e87a2fc-e014-4c6e-81f1-d5cb4db57a46.kml",
+  "checked_utc": "2026-11-12T15:56:01+00:00",
+  "locked_sha256": "72e0cea9febaca1e849a14b62f52682c0112ab839675fe443650092e656feab0",
+  "catalogue": {
+   "name": "BBMP Low Lying Areas",
+   "size": 40900,
+   "hash": "",
+   "last_modified": "2025-11-25T14:01:19.475827",
+   "created": "2025-11-25T14:01:19.521252",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "40900",
+   "ETag": "\"1764079279.593727-40900-1533155093\"",
+   "Last-Modified": "Tue, 25 Nov 2025 14:01:19 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 40900,
+  "redownload_sha256": "72e0cea9febaca1e849a14b62f52682c0112ab839675fe443650092e656feab0",
+  "sha256_match": true
+ },
+ {
+  "id": "ksndmc_trg_bengaluru_urban",
+  "url": "https://data.opencity.in/dataset/2b1fe5d6-933b-43a7-a0bd-8b2e7e624c82/resource/525d8f3c-67a5-4a00-a072-65b96635cb89/download/c5ca0f85-617e-47f4-925f-d14cb01ed242.kml",
+  "checked_utc": "2026-11-12T15:56:01+00:00",
+  "locked_sha256": "ca32979be4f677e79e08850049b9d0efa23d91f1d638c3d0ed4964a262078c54",
+  "catalogue": {
+   "name": "Bengaluru Urban - Telemetric Rain Guage Locations",
+   "size": 145024,
+   "hash": "",
+   "last_modified": "2025-11-25T15:06:13.491200",
+   "created": "2025-11-25T15:06:13.530408",
+   "format": "KML"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "145024",
+   "ETag": "\"1764083173.6098235-145024-992875840\"",
+   "Last-Modified": "Tue, 25 Nov 2025 15:06:13 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 145024,
+  "redownload_sha256": "ca32979be4f677e79e08850049b9d0efa23d91f1d638c3d0ed4964a262078c54",
+  "sha256_match": true
+ },
+ {
+  "id": "ksndmc_aws_bengaluru_list",
+  "url": "https://data.opencity.in/dataset/2b1fe5d6-933b-43a7-a0bd-8b2e7e624c82/resource/f7df68b1-2621-4786-8e3b-bfe81efa03ab/download/f782dd0d-7e10-4c34-ab8e-a1addbd22321.csv",
+  "checked_utc": "2026-11-12T15:56:01+00:00",
+  "locked_sha256": "f62be0a4dda534e21a76e158329b073ccaf996ef1247fce07e701029bd47e5f7",
+  "catalogue": {
+   "name": "List of AWS in Bengaluru Urban and Rural Districts",
+   "size": 13661,
+   "hash": "1f356412a6ad350e48145cf562a45472",
+   "last_modified": "2025-11-25T15:06:13.166355",
+   "created": "2025-11-25T15:06:13.198534",
+   "format": "CSV"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "13661",
+   "ETag": "\"1764083173.2668285-13661-1167201840\"",
+   "Last-Modified": "Tue, 25 Nov 2025 15:06:13 GMT",
+   "Content-Type": "text/csv"
+  },
+  "redownload_bytes": 13661,
+  "redownload_sha256": "f62be0a4dda534e21a76e158329b073ccaf996ef1247fce07e701029bd47e5f7",
+  "sha256_match": true
+ },
+ {
+  "id": "bbmp_zones_2022",
+  "url": "https://data.opencity.in/dataset/87b978d1-352e-4b90-aa2c-9991e55d3425/resource/4723f667-b02b-45e5-a8fc-2bc6ee7bd8b9/download/41480104-eb34-44d3-936d-47b9a2ff4042.kml",
+  "checked_utc": "2026-11-12T15:56:02+00:00",
+  "locked_sha256": "a4cb73bd5785b8c7bbe38c3b506934d0a76038976e244d369e4bb06424c7be21",
+  "catalogue": {
+   "name": "BBMP Zone Boundaries - 2022",
+   "size": 351558,
+   "hash": "",
+   "last_modified": "2025-11-25T11:34:56.970679",
+   "created": "2025-11-25T11:34:57.045869",
+   "format": "KML"
+  },
+  "catalogue_license": null,
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "351558",
+   "ETag": "\"1764070497.126958-351558-1069946421\"",
+   "Last-Modified": "Tue, 25 Nov 2025 11:34:57 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 351558,
+  "redownload_sha256": "a4cb73bd5785b8c7bbe38c3b506934d0a76038976e244d369e4bb06424c7be21",
+  "sha256_match": true
+ },
+ {
+  "id": "bbmp_wards_2022",
+  "url": "https://data.opencity.in/dataset/87b978d1-352e-4b90-aa2c-9991e55d3425/resource/9423dbca-db2b-47df-823e-8546f4fb8f2a/download/53418b48-c08d-43bd-be0e-31b46cd0f798.kml",
+  "checked_utc": "2026-11-12T15:56:02+00:00",
+  "locked_sha256": "8ee0268d9956a61a671c732e670649386cf09b6ddd1fee74526768d7cbfc6971",
+  "catalogue": {
+   "name": "BBMP Ward Map - 2022",
+   "size": 2093582,
+   "hash": "",
+   "last_modified": "2025-11-25T11:34:56.561357",
+   "created": "2025-11-25T11:34:56.612168",
+   "format": "KML"
+  },
+  "catalogue_license": null,
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "2093582",
+   "ETag": "\"1764070496.6969488-2093582-1314133601\"",
+   "Last-Modified": "Tue, 25 Nov 2025 11:34:56 GMT",
+   "Content-Type": "application/vnd.google-earth.kml+xml"
+  },
+  "redownload_bytes": 2093582,
+  "redownload_sha256": "8ee0268d9956a61a671c732e670649386cf09b6ddd1fee74526768d7cbfc6971",
+  "sha256_match": true
+ },
+ {
+  "id": "imd_bengaluru_monthly_rain",
+  "url": "https://data.opencity.in/dataset/a7385a69-21c9-4d49-b066-a96dd86a24f6/resource/580edb55-4384-46c6-aeb8-2c21f3425d72/download/580edb55-4384-46c6-aeb8-2c21f3425d72.csv",
+  "checked_utc": "2026-11-12T15:56:04+00:00",
+  "locked_sha256": "dab8758dc9df613c1c89597fef2e735a19edc65c334881ecdfb30de82cdbb0cd",
+  "catalogue": {
+   "name": "Bengaluru Monthly Rainfall Data (1900-2025)",
+   "size": 9155,
+   "hash": "24d941c39c40be287a70fdbfd63ce4e9",
+   "last_modified": "2026-05-19T04:28:22.281211",
+   "created": "2025-11-25T12:16:55.093667",
+   "format": "CSV"
+  },
+  "catalogue_license": "other-pd",
+  "http_status": 200,
+  "headers": {
+   "Content-Length": "9155",
+   "ETag": "\"1779164902.383563-9155-1045304683\"",
+   "Last-Modified": "Tue, 19 May 2026 04:28:22 GMT",
+   "Content-Type": "text/csv"
+  },
+  "redownload_bytes": 9155,
+  "redownload_sha256": "dab8758dc9df613c1c89597fef2e735a19edc65c334881ecdfb30de82cdbb0cd",
+  "sha256_match": true
+ }
+]
