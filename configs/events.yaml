@@ -1,0 +1,89 @@
+# FloodTwin-AI — Rainfall Events & Calibration / Held-Out Split
+# Owner: Role B (with Role A input on event curation and Gate 1 status).
+# Cross-role review rule: changes to historical calibration/heldout splits require
+# Decision Log entry and consumer review (code-standards.md §7.7).
+#
+# IMPORTANT (Gate 1 status as of 2026-12-13):
+#   Gate 1 is NOT MET for domlur_a25_b13:
+#   - KSNDMC 15-min rainfall time series are not yet acquired.
+#   - Openly readable flood observations inside domlur_a25_b13 total 4 locality-level
+#     low-confidence reports across 3 events (below Gate 1's >=5 per event threshold).
+#   Therefore, historical events below are recorded as provisional splits ONLY;
+#   no Class C historical calibration or held-out validation may be claimed until
+#   KSNDMC rainfall and Gate 1 approval exist.
+#   Synthetic events (role: synthetic, exp_class: B_synthetic) are provided solely
+#   for pipeline verification and software testing (P11).
+
+_meta:
+  version: "0.1.0-provisional"
+  gate1_status: "NOT_MET"
+  catchment_id: "domlur_a25_b13"
+  timezone: "UTC"
+  note: >-
+    Historical splits are frozen in advance (P6) before viewing any model outputs
+    on held-out events, but cannot be executed as Class C until 15-min rainfall
+    data are acquired.
+
+events:
+  # --- Synthetic events (Class B_synthetic only; NEVER used for validation claims) ---
+  - event_id: "20260101_domlur_syn_mod"
+    catchment_id: "domlur_a25_b13"
+    exp_class: "B_synthetic"
+    role: "synthetic"
+    start_utc: "2026-01-01T00:00:00Z"
+    end_utc: "2026-01-01T06:00:00Z"
+    interval_min: 15
+    rainfall_source: "synthetic_chicago_design_storm"
+    total_rain_mm: 80.0
+    peak_intensity_mm_hr: 65.0
+    notes: "Class B synthetic moderate storm for pipeline and calibration harness verification."
+
+  - event_id: "20260102_domlur_syn_ext"
+    catchment_id: "domlur_a25_b13"
+    exp_class: "B_synthetic"
+    role: "synthetic"
+    start_utc: "2026-01-02T00:00:00Z"
+    end_utc: "2026-01-02T06:00:00Z"
+    interval_min: 15
+    rainfall_source: "synthetic_chicago_design_storm"
+    total_rain_mm: 130.0
+    peak_intensity_mm_hr: 95.0
+    notes: "Class B synthetic extreme storm for counterfactual and held-out harness testing."
+
+  # --- Historical candidate events (Gate 1 NOT MET; rainfall series pending KSNDMC) ---
+  - event_id: "20220905_bengaluru"
+    catchment_id: "domlur_a25_b13"
+    exp_class: "C_historical"
+    role: "calibration"
+    rainfall_available: false
+    start_utc: "2022-09-04T12:30:00Z"
+    end_utc: "2022-09-05T06:00:00Z"
+    interval_min: 15
+    notes: >-
+      Night of 4-5 Sep 2022 (IST 18:00+). 2 low-confidence news reports in catchment
+      (Indiranagar). Sentinel-1 (+12 h) ruled NOT USABLE (P14). Awaiting KSNDMC 15-min series.
+
+  - event_id: "20250518_bengaluru"
+    catchment_id: "domlur_a25_b13"
+    exp_class: "C_historical"
+    role: "calibration"
+    rainfall_available: false
+    start_utc: "2025-05-18T12:30:00Z"
+    end_utc: "2025-05-19T06:00:00Z"
+    interval_min: 15
+    notes: >-
+      Night of 18-19 May 2025 (IST 18:00+). 1 low-confidence news report in catchment
+      (Indiranagar). No Sentinel-1 pass. Awaiting KSNDMC 15-min series.
+
+  - event_id: "20261005_bengaluru"
+    catchment_id: "domlur_a25_b13"
+    exp_class: "C_historical"
+    role: "heldout"
+    rainfall_available: false
+    start_utc: "2026-10-05T09:30:00Z"
+    end_utc: "2026-10-05T21:00:00Z"
+    interval_min: 15
+    notes: >-
+      Afternoon of 5 Oct 2026 (IST 15:00+). 1 low-confidence news report in catchment
+      (Halasuru). Frozen as provisional held-out event (P6); no tuning allowed.
+      Awaiting KSNDMC 15-min series.

@@ -1,21 +1,24 @@
-# DRAFT — Role B Phase 1 parameter ranges.
-# Not frozen. Role C must review before these ranges are used for ensembles,
-# and Role D may add a schema validator. See reports/b_phase1_parameter_ranges.md.
+# Role B parameter ranges (v1.0-provisional, updated after Role A domlur_a25_b13 network_v2 audit).
+# Cross-role review rule: Role C must review before ensembles, and Role D may add a schema validator.
+# See reports/b_phase1_parameter_ranges.md and reports/b_phase1_hydraulic_feasibility_checklist.md.
 
 _meta:
-  status: DRAFT
-  version: "0.1.0-draft"
+  status: PROVISIONAL_V1
+  version: "1.0.0-provisional"
   owner: Role B (Hydraulic Modelling)
   created: "2026-11-11"
+  updated: "2026-12-13"
+  catchment_context: "domlur_a25_b13 (network_v2, version 686ff654f522c87f)"
   schema: "context/reference/technical-specs.md §5.5"
   provenance_vocabulary: "context/data-and-contracts.md §7.5"
   review_required:
     - "Role C: review sampling ranges and interaction with ScenarioSpec"
     - "Role D: adopt or strip _meta when the ranges schema validator lands"
   note: >-
-    Draft ranges only. Every group carries a provenance tag and a source note.
-    ASSUMED groups are placeholders that must be replaced once Role A's audit,
-    DEM products or field evidence exist. No range is a calibrated posterior.
+    Provisional v1 ranges updated after Role A's data audit confirmed that public
+    KMLs contain zero hydraulic attributes and nodes.elev_m is conditioned Copernicus
+    GLO-30 DSM surface elevation (ESTIMATED), not invert elevation. Every group
+    carries a provenance tag and a source note. No range is a calibrated posterior.
 
 conduit_diameter_m:
   unit: "m"
@@ -37,10 +40,24 @@ invert_elevation_offset_m:
   distribution: uniform
   provenance: ASSUMED
   source_note: >-
-    Invert elevations are absent from the public network and will be inferred
-    from DEM-derived node elevations. Offset covers DEM vertical error and
-    unknown burial depth / pipe cover. Replace with surveyed inverts where
-    available and tag those MEASURED.
+    Invert elevations are absent from the public network; Role A's nodes.elev_m
+    is conditioned Copernicus GLO-30 DSM surface elevation (ESTIMATED). Offset
+    covers DEM vertical error and local invert variation around the assumed
+    burial depth. Replace with surveyed inverts where available and tag MEASURED.
+  scope: all_nodes
+
+burial_depth_m:
+  unit: "m"
+  min: 1.00
+  max: 3.50
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Depth from DSM surface elevation (nodes.elev_m) to conduit invert (and node
+    maximum depth before surface flooding). Role A's audit confirmed zero depth
+    or invert attributes in KSRSAC/OpenCity KMLs; range spans shallow roadside/
+    secondary channels (1.0 m) to deeper primary drains (3.5 m). Replace with
+    surveyed cross-sections and tag MEASURED when available.
   scope: all_nodes
 
 conduit_manning_n:
@@ -152,8 +169,7 @@ status_capacity_factor:
   distribution: uniform
   provenance: ASSUMED
   source_note: >-
-    Schema-only placeholder for DISPUTED or UNVERIFIED links: a capacity
-    multiplier applied conditional on evidence_status. No real segment is
-    listed here; Role A's audit must supply targets. Use equal weights or
-    scenario-frequency reporting; do not claim a probability.
+    Capacity multiplier applied conditional on evidence_status (18 DISPUTED and
+    15 UNVERIFIED links in domlur_a25_b13 network_v2; Role A evidence layer v1).
+    Use equal weights or scenario-frequency reporting; do not claim a probability.
   scope: disputed_links

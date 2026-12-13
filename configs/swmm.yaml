@@ -1,0 +1,95 @@
+# Role B — Hydraulic Modelling, Surface Spreading, Calibration & Counterfactual Configuration
+# All thresholds and defaults live here (code-standards.md: no magic numbers in code).
+# Units: SI (m, m3, s, m3/s, mm). CRS: EPSG:32643. Time: UTC.
+
+project:
+  crs_metric: "EPSG:32643"
+  crs_web: "EPSG:4326"
+  default_catchment: "domlur_a25_b13"
+  data_processed_dir: "data/processed"
+  ranges_config: "configs/params/ranges.yaml"
+  events_config: "configs/events.yaml"
+  results_dir: "results"
+
+swmm:
+  flow_units: "CMS"
+  infiltration_model: "GREEN_AMPT"
+  flow_routing: "DYNWAVE"
+  link_offsets: "DEPTH"
+  allow_ponding: "NO"
+  routing_step_sec: 10
+  wet_step: "00:01:00"
+  dry_step: "00:15:00"
+  report_step: "00:05:00"
+  start_time_pad_min: 0
+  end_time_pad_min: 60
+  # Continuity error guardrail (team-plan.md §4 Role B #9)
+  max_continuity_error_pct: 5.0
+  # Geometry defaults when translating Role A's DSM surface elev_m to SWMM inverts
+  default_burial_depth_m: 2.0
+  min_conduit_diameter_m: 0.15
+  # Minimum slope fallback (m/m) only if a link has zero length or exact tie;
+  # DYNWAVE handles adverse slopes natively without altering DSM-conflicting links.
+  min_conduit_length_m: 1.0
+  # Subcatchment defaults (SI)
+  subcatchment:
+    n_imperv: 0.015
+    n_perv: 0.15
+    dstore_imperv_mm: 1.5
+    dstore_perv_mm: 5.0
+    pct_zero_imperv: 25.0
+    min_slope_pct: 0.5
+    max_slope_pct: 15.0
+    width_factor: 1.0
+    min_area_ha: 0.5
+  # Connector handling for Role A's network_v2 inferred_connections layer
+  default_use_connectors: false
+  connector_diameter_m: 1.0
+  connector_manning_n: 0.030
+  # Outfall defaults
+  default_outfall_type: "FREE"
+  # Evidence status handling
+  apply_status_capacity_to:
+    - "DISPUTED"
+    - "UNVERIFIED"
+
+surface:
+  # Volume-fill / priority-flood parameters (technical-specs.md §5.4)
+  connectivity: 8
+  nodata_value: -9999.0
+  min_flood_depth_m: 0.01
+  max_volume_rel_error: 0.01
+  max_snap_search_cells: 5
+  dem_resolution_note: >-
+    Copernicus GLO-30 (~30 m) DSM. Quasi-static volume-fill approximation
+    (no momentum, no overland flow routing). Cannot resolve street-scale
+    curbs, roadside drains, or micro-topography.
+
+calibration:
+  # Calibration protocol defaults (technical-specs.md §5.6)
+  default_budget_n: 24
+  acceptance_quantile: 0.25
+  flood_depth_threshold_m: 0.05
+  objective_weights:
+    csi_weight: 0.6
+    depth_mae_weight: 0.3
+    volume_rel_weight: 0.1
+  # Identifiability thresholds (technical-specs.md §5.7)
+  identifiability:
+    strongly_constrained_ratio: 0.40
+    weakly_constrained_ratio: 0.75
+    min_spearman_abs: 0.30
+
+counterfactual:
+  # Single-factor counterfactual defaults (technical-specs.md §5.8)
+  allowed_modification_kinds:
+    - "capacity_factor"
+    - "blockage"
+    - "roughness"
+    - "rainfall_scale"
+    - "infiltration"
+    - "imperviousness"
+    - "connection"
+    - "invert_slope_direction"
+  downstream_report_max_hops: 50
+  non_monotonic_tolerance_m3: 1.0
