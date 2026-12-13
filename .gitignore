@@ -26,3 +26,8 @@ htmlcov/
 *.egg-info/
 .venv/
 venv/
+
+# web dashboard (web/)
+node_modules/
+dist/
+.claude/
