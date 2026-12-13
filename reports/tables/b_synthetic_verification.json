@@ -11,11 +11,12 @@
       "median_delta_total_flood_m3": 917761.6045,
       "member_results": [
         {
-          "baseline_run_id": "20261213T063634Z_c3face93",
+          "baseline_run_id": "20261213T070754Z_c3face93",
           "baseline_total_flood_m3": 3331242.2204,
-          "counterfactual_run_id": "20261213T063635Z_844591f7",
+          "counterfactual_run_id": "20261213T070755Z_844591f7",
           "counterfactual_total_flood_m3": 2400007.8798,
           "delta_downstream_flood_m3": 0.0,
+          "delta_flooded_area_m2": null,
           "delta_target_flood_m3": 931234.3406,
           "delta_total_flood_m3": 931234.3406,
           "downstream_nodes": [],
@@ -101,11 +102,12 @@
           ]
         },
         {
-          "baseline_run_id": "20261213T063637Z_9a45b5dc",
+          "baseline_run_id": "20261213T070756Z_9a45b5dc",
           "baseline_total_flood_m3": 2809674.92,
-          "counterfactual_run_id": "20261213T063638Z_6c681fc3",
+          "counterfactual_run_id": "20261213T070757Z_6c681fc3",
           "counterfactual_total_flood_m3": 2089564.0532,
           "delta_downstream_flood_m3": 0.0,
+          "delta_flooded_area_m2": null,
           "delta_target_flood_m3": 720110.8668,
           "delta_total_flood_m3": 720110.8668,
           "downstream_nodes": [],
@@ -191,11 +193,12 @@
           ]
         },
         {
-          "baseline_run_id": "20261213T063639Z_08281c14",
+          "baseline_run_id": "20261213T070758Z_08281c14",
           "baseline_total_flood_m3": 2825483.2758,
-          "counterfactual_run_id": "20261213T063640Z_53fadf3f",
+          "counterfactual_run_id": "20261213T070759Z_53fadf3f",
           "counterfactual_total_flood_m3": 1907721.6713,
           "delta_downstream_flood_m3": 0.0,
+          "delta_flooded_area_m2": null,
           "delta_target_flood_m3": 917761.6045,
           "delta_total_flood_m3": 917761.6045,
           "downstream_nodes": [],
@@ -299,11 +302,12 @@
       "median_delta_total_flood_m3": 5787.1576,
       "member_results": [
         {
-          "baseline_run_id": "20261213T063625Z_c3face93",
+          "baseline_run_id": "20261213T070747Z_c3face93",
           "baseline_total_flood_m3": 3331242.2204,
-          "counterfactual_run_id": "20261213T063627Z_c3a795c9",
+          "counterfactual_run_id": "20261213T070747Z_c3a795c9",
           "counterfactual_total_flood_m3": 3322015.3558,
           "delta_downstream_flood_m3": -5448.7001,
+          "delta_flooded_area_m2": null,
           "delta_target_flood_m3": 14719.8442,
           "delta_total_flood_m3": 9226.8646,
           "downstream_nodes": [
@@ -373,11 +377,12 @@
           ]
         },
         {
-          "baseline_run_id": "20261213T063628Z_9a45b5dc",
+          "baseline_run_id": "20261213T070748Z_9a45b5dc",
           "baseline_total_flood_m3": 2809674.92,
-          "counterfactual_run_id": "20261213T063629Z_0ec78971",
+          "counterfactual_run_id": "20261213T070749Z_0ec78971",
           "counterfactual_total_flood_m3": 2806284.6441,
           "delta_downstream_flood_m3": -6605.2565,
+          "delta_flooded_area_m2": null,
           "delta_target_flood_m3": 10012.7427,
           "delta_total_flood_m3": 3390.2759,
           "downstream_nodes": [
@@ -449,11 +454,12 @@
           ]
         },
         {
-          "baseline_run_id": "20261213T063630Z_08281c14",
+          "baseline_run_id": "20261213T070750Z_08281c14",
           "baseline_total_flood_m3": 2825483.2758,
-          "counterfactual_run_id": "20261213T063631Z_febdf04a",
+          "counterfactual_run_id": "20261213T070751Z_febdf04a",
           "counterfactual_total_flood_m3": 2819696.1182,
           "delta_downstream_flood_m3": -7980.0328,
+          "delta_flooded_area_m2": null,
           "delta_target_flood_m3": 13856.7713,
           "delta_total_flood_m3": 5787.1576,
           "downstream_nodes": [
@@ -536,11 +542,12 @@
       "p95_delta_total_flood_m3": 8882.8939
     },
     "restore_single_disputed_link": {
-      "baseline_run_id": "20261213T063632Z_c3face93",
+      "baseline_run_id": "20261213T070752Z_c3face93",
       "baseline_total_flood_m3": 3331242.2204,
-      "counterfactual_run_id": "20261213T063633Z_353009f0",
+      "counterfactual_run_id": "20261213T070753Z_353009f0",
       "counterfactual_total_flood_m3": 3331220.4196,
       "delta_downstream_flood_m3": -1.4919,
+      "delta_flooded_area_m2": null,
       "delta_target_flood_m3": 2.5787,
       "delta_total_flood_m3": 21.8008,
       "downstream_nodes": [
@@ -781,7 +788,7 @@
         "nodes_missing_in_inp": []
       },
       "model_hash": "e91232326378d259ef5741199126781917b278a8891b9568f1a908d3c1e4fdf6",
-      "runtime_s": 6.159,
+      "runtime_s": 5.726,
       "status": "ok",
       "surface_spreading": {
         "assumptions": {
@@ -796,6 +803,8 @@
         "max_depth_m": 2.908,
         "method": "priority_flood_volume_fill_quasi_static",
         "out_depth_path": "results\\b_synthetic_verification\\slice_mapped\\inundation.tif",
+        "out_extent_path": "results\\b_synthetic_verification\\slice_mapped\\extent_mask.tif",
+        "per_node_spread_summary_path": "results\\b_synthetic_verification\\slice_mapped\\per_node_spread_summary.parquet",
         "total_input_volume_m3": 1346723.5952,
         "total_spread_volume_m3": 1346723.5952,
         "volume_rel_error": 0.0
@@ -823,7 +832,7 @@
         "nodes_missing_in_inp": []
       },
       "model_hash": "1217b13e76408314fc6182a90be6b99a3c4573b98b83324d50725441bd828a18",
-      "runtime_s": 2.661,
+      "runtime_s": 2.529,
       "status": "ok",
       "surface_spreading": {
         "assumptions": {
@@ -838,6 +847,8 @@
         "max_depth_m": 3.0062,
         "method": "priority_flood_volume_fill_quasi_static",
         "out_depth_path": "results\\b_synthetic_verification\\slice_connected\\inundation.tif",
+        "out_extent_path": "results\\b_synthetic_verification\\slice_connected\\extent_mask.tif",
+        "per_node_spread_summary_path": "results\\b_synthetic_verification\\slice_connected\\per_node_spread_summary.parquet",
         "total_input_volume_m3": 1425369.2303,
         "total_spread_volume_m3": 1425369.2303,
         "volume_rel_error": 0.0
