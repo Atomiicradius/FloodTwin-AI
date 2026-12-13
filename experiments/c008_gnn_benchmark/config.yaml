@@ -1,0 +1,35 @@
+# c008: GNN surrogate benchmark (Phase 5, technical-specs §5.9). B_synthetic.
+# Run after c007 (training data) and c009 (screening pool + clean SWMM timing).
+#   $env:PYTHONPATH="src"; python -m floodtwin.gnn.run --config experiments/c008_gnn_benchmark/config.yaml
+gnn:
+  exp_id: c008_gnn_benchmark
+  dataset_dir: results/c007_gnn_dataset
+  swmm_timing_dir: results/c009_gnn_screen_pool
+  catchment_dir: data/processed/domlur_a25_b13
+  split_seed: 20261221
+  n_test: 200
+  n_val: 200
+  learning_curve_sizes: [200, 500, 1000, 1600]
+  train:
+    hidden: 64
+    n_layers: 4
+    lr: 0.002
+    batch_size: 32
+    max_epochs: 300
+    patience: 30
+    seed: 20261222
+    threads: 12
+  loss:
+    surcharge: 0.5
+  physics_weights:          # added on top of `loss` for the physics-guided variant
+    consistency: 1.0
+    monotone_rain: 1.0
+  extrapolation:
+    heldout_event: 20260102_domlur_syn_ext   # train on the moderate storm only
+    rainfall_scale_above: 1.2                # train on rainfall_scale <= 1.2 only
+  verify_fraction: 0.02     # share of GNN-screened scenarios re-run in SWMM
+  verify_min: 20
+  screening:
+    pool_dir: results/c009_gnn_screen_pool
+    top_k: 20
+    variant: physics

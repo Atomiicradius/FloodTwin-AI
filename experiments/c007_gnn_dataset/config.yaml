@@ -1,0 +1,20 @@
+# c007: SWMM training/test data for the GNN surrogate (Phase 5). B_synthetic.
+# Fixed topology (mapped_only: connectors off, no topology modifications), all 12 parameters sampled.
+# Its wall-clock time is T_training_data in the break-even benchmark (technical-specs §5.9).
+generator:
+  exp_id: c007_gnn_dataset
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f   # network_v2 (Role A, network_v2_validation.json)
+  event_ids: [20260101_domlur_syn_mod, 20260102_domlur_syn_ext]
+  method: lhs
+  n_samples: 1000                   # x 2 storms = 2000 SWMM runs
+  seed: 20261219
+  fixed_topology: true
+runner:
+  use_connectors: false
+  apply_evidence_status: true
+analysis:
+  type: envelope
+  n_workers: 12

@@ -14,8 +14,12 @@ All runs use `domlur_a25_b13` `network_v2` (version `686ff654f522c87f`), Role B 
 | `c004_sweep_rainfall` | B_synthetic | 3 | Monotonicity test: `rainfall_scale` 0.70→1.30 in 5 steps around 8 base samples × 2 storms | 80 |
 | `c005_factorial` | B_synthetic | 4 | 2^5 factorial interactions of 5 **provisional** factors on 8 members, moderate storm | 256 |
 | `c006_sobol` | B_synthetic | 3 | Sobol indices (S1, ST, S2) for the 6 parameters Morris ranked influential; Saltelli base N = 64, moderate storm | 896 |
+| `c007_gnn_dataset` | B_synthetic | 5 | GNN training/test data: LHS of all 12 parameters, fixed topology (connectors off), 1,000 × 2 storms | 2,000 |
+| `c009_gnn_screen_pool` | B_synthetic | 5 | Independent screening pool (moderate storm) and clean SWMM timing for the benchmark | 400 |
+| `c008_gnn_benchmark` | B_synthetic | 5 | GNN learning curves (baseline vs physics-guided), extrapolation tests, break-even, screening check. No SWMM runs of its own; run with `python -m floodtwin.gnn.run` | 0 |
 
-Findings are written up in `reports/c_phase3_uncertainty_synthetic.md`.
+Findings are written up in `reports/c_phase3_uncertainty_synthetic.md` (c002–c006) and
+`reports/c_phase5_gnn_synthetic.md` (c007–c009).
 
 ## Re-run
 ```powershell
