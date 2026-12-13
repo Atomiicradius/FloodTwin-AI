@@ -1,0 +1,22 @@
+# c001: scenario-generator smoke test (Role C, Phase 1)
+# Class B_synthetic: a software check only, not a result (P11).
+# Run:  $env:PYTHONPATH="src"; python -m floodtwin.uncertainty.generate --config experiments/c001_generator_smoke/config.yaml
+
+generator:
+  exp_id: c001_generator_smoke
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  event_ids:
+    - 20260101_domlur_syn_mod   # synthetic moderate storm (configs/events.yaml)
+    - 20260102_domlur_syn_ext   # synthetic extreme storm
+  method: sobol
+  n_samples: 32                 # power of two for Sobol
+  seed: 20261213
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f   # network_v2 version recorded by Role A (network_v2_validation.json)
+  # empty `vary` = sample every parameter in configs/params/ranges.yaml
+  vary: []
+  fixed: {}
+  modifications: []
+  fixed_topology: true
+  allow_heldout: false
