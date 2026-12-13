@@ -11,7 +11,10 @@ SWMM before anyone reads the result.
 | `model.py` | `FloodGNN`: edge-conditioned message passing in plain PyTorch on the fixed graph; softplus volume head (so volume can never be negative) and a surcharge head. `loss_terms` adds optional physics terms. |
 | `train.py` | Seeded training with early stopping; `predict` (timed inference); `evaluate` (errors, sizes, physics-violation rates). |
 | `benchmark.py` | Cost model and exact break-even scenario count N*, verification runs included. |
-| `run.py` | Phase 5 driver: learning curves, extrapolation tests, break-even, SWMM re-verification of screened scenarios. |
+| `run.py` | Phase 5 driver: learning curves, extrapolation tests (optional), break-even, SWMM re-verification of screened scenarios. |
+| `ablation.py` | Ablations over repeated seeds: each named run changes one loss term or removes message passing (`n_layers: 0`). |
+| `provenance.py` | Manifest fields shared by both drivers (git, versions, input-file hashes, hardware, peak memory) and `resolve_dir`. |
+| `figures.py` | Report figures: learning curve, extrapolation, cost curves with break-even, screening scatter, ablation. |
 
 ## Physics terms (physics-guided variant only)
 
@@ -37,8 +40,13 @@ Each term is justified by this model's behaviour, not by general hydraulics:
 $env:PYTHONPATH="src"
 python -m floodtwin.uncertainty.experiment --config experiments/c007_gnn_dataset/config.yaml
 python -m floodtwin.uncertainty.experiment --config experiments/c009_gnn_screen_pool/config.yaml
-python -m floodtwin.gnn.run --config experiments/c008_gnn_benchmark/config.yaml
+python -m floodtwin.gnn.run --config experiments/c008_gnn_benchmark/config.yaml --data-root <dir>
+python -m floodtwin.gnn.ablation --config experiments/c010_gnn_ablation/config.yaml --data-root <dir>
+python -m floodtwin.gnn.figures --exp-dir results/c008_gnn_benchmark
 ```
+
+`--data-root <dir>` reads every config path `results/<exp>` from `<dir>/<exp>`, so the committed
+configs work unchanged when the large ensembles live outside the repository.
 
 Run c009 with nothing else on the machine: its run timestamps are SWMM's cost per run in the
 benchmark. Keep `results/` out of OneDrive-synced folders (`--results-dir`), because syncing

@@ -246,3 +246,25 @@ def test_factor_validation() -> None:
         Factor("x", "roughness", "global", normalize_param="conduit_manning_n")
     with pytest.raises(ValueError, match="unknown factor keys"):
         Factor.from_dict({"name": "x", "kind": "blockage", "target": "g", "val": 1})
+
+
+def test_envelope_figures_smoke(tmp_path):
+    import json
+
+    import pandas as pd
+
+    from floodtwin.uncertainty.figures import make_figures
+
+    ev = "20260101_domlur_syn_mod"
+    pd.DataFrame({"scenario_id": [f"s{i}" for i in range(10)], "event_id": ev,
+                  "total_flood_volume_m3": [1e6 + 1e5 * i for i in range(10)],
+                  "flooded_nodes": 5, "max_node_depth_m": 1.0}).to_csv(
+        tmp_path / "scenario_totals.csv", index=False)
+    pd.DataFrame({"event_id": ev, "node_id": ["a", "b", "c"], "n_scenarios": 10,
+                  "flood_frequency": [1.0, 0.5, 0.0],
+                  "robustness": ["ROBUST_FLOODED", "UNCERTAIN", "ROBUST_DRY"]}).to_csv(
+        tmp_path / "flood_frequency.csv", index=False)
+    (tmp_path / "experiment_manifest.json").write_text(json.dumps(
+        {"exp_class": "B_synthetic", "config": {"analysis": {"type": "envelope"}}}))
+    paths = make_figures(tmp_path)
+    assert [p.name for p in paths] == ["envelope_total_volume.png", "flood_frequency.png"]

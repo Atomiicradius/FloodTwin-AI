@@ -7,6 +7,7 @@
 - `sensitivity.py`: Morris screening and Sobol indices (SALib), computed in the unit hypercube.
 - `interactions.py`: 2^k factorial counterfactuals with individual, combined, interaction and pairwise effects, exact Shapley values, permutation Shapley for k > 6, and per-node effects to catch downstream worsening.
 - `experiment.py`: runs one whole experiment (generate → run → analyse) from one config file.
+- `figures.py`: report figures for an experiment folder, chosen by its analysis type (`python -m floodtwin.uncertainty.figures --exp-dir results/<exp_id>`); PNGs go to `results/<exp_id>/figures/`.
 
 Thresholds (envelope quantiles, flood threshold, robustness cut-offs, tolerances) live in `configs/uncertainty.yaml`.
 

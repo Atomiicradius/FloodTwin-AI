@@ -160,3 +160,52 @@ def test_cost_curves_table() -> None:
     cc = cost_curves(cm, np.array([10, 100]))
     assert list(cc.columns) == ["n_scenarios", "t_swmm_s", "t_gnn_s"]
     assert cc["t_swmm_s"].tolist() == [20.0, 200.0]
+
+
+# --- provenance, ablation summary, figures --------------------------------------------------
+
+def test_resolve_dir_maps_results_prefix_only(tmp_path: Path) -> None:
+    from floodtwin.gnn.provenance import resolve_dir
+
+    assert resolve_dir("results/c007", tmp_path) == tmp_path / "c007"
+    assert resolve_dir("results/c007", None) == Path("results/c007")
+    assert resolve_dir("data/processed/x", tmp_path) == Path("data/processed/x")
+
+
+def test_ablation_summary_over_seeds() -> None:
+    from floodtwin.gnn.ablation import SUMMARY_METRICS, summarize
+
+    rows = []
+    for name, base in [("baseline", 0.04), ("no_graph", 0.10)]:
+        for k, seed in enumerate([1, 2, 3]):
+            rows.append({"name": name, "seed": seed,
+                         **{m: base + 0.01 * k for m in SUMMARY_METRICS}})
+    s = summarize(pd.DataFrame(rows)).set_index("name")
+    assert s.loc["baseline", "n_seeds"] == 3
+    assert s.loc["baseline", "total_volume_rel_error_median_mean"] == pytest.approx(0.05)
+    assert s.loc["no_graph", "total_volume_rel_error_median_sd"] == pytest.approx(0.01)
+    assert s.loc["no_graph", "train_time_s_max"] == pytest.approx(0.12)
+
+
+def test_gnn_figures_from_minimal_tables(tmp_path: Path) -> None:
+    from floodtwin.gnn.benchmark import CostModel, cost_curves, summary
+    from floodtwin.gnn.figures import make_figures
+
+    metrics = []
+    for split, n in [("random", 200), ("random", 1000), ("heldout_event:ev2", 800)]:
+        for v in ("baseline", "physics"):
+            metrics.append({"split": split, "variant": v, "n_train": n, "n_scenarios": 50,
+                            "node_volume_mae_m3": 1000.0 / n * 200,
+                            "total_volume_rel_error_median": 0.3 if "held" in split else 0.05})
+    pd.DataFrame(metrics).to_csv(tmp_path / "gnn_metrics.csv", index=False)
+    cm = CostModel(t_swmm=0.5, t_inference=1e-4, t_training_data=100.0, t_training=50.0)
+    cc = cost_curves(cm, np.array([10, 100, 1000, 10000]))
+    cc["variant"], cc["n_train"] = "baseline", 1000
+    cc.to_csv(tmp_path / "cost_curves.csv", index=False)
+    pd.DataFrame([{"variant": "baseline", "n_train": 1000,
+                   "total_volume_rel_error_median": 0.05, **summary(cm)}]).to_csv(
+        tmp_path / "break_even.csv", index=False)
+    paths = make_figures(tmp_path)
+    assert {p.name for p in paths} == {"learning_curve.png", "extrapolation.png",
+                                      "cost_curves.png"}
+    assert all(p.stat().st_size > 0 for p in paths)

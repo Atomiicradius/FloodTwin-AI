@@ -3,7 +3,8 @@
 **Date:** 2026-12-13 · **Owner:** Role C · **RQ:** RQ2 (support), RQ4 (support), RQ5
 **Experiment class: B_synthetic for every number in this report.** Storms are Role B's synthetic design storms (`20260101_domlur_syn_mod` 80 mm, `20260102_domlur_syn_ext` 130 mm). Parameter ranges are Role B's provisional v1. **None of this is validation or a statement about real flooding in Domlur (P11).** It shows that the method works end to end and what it reveals about the model.
 **Common setup:** `domlur_a25_b13` `network_v2` (`686ff654f522c87f`), builder `role_b_v1`, reconciled model (`apply_evidence_status: true`), Role A's inferred connectors off unless a factor switches them on. 1,516 SWMM runs in total, all `status: ok` (|continuity error| < 5 %), none failed. Median run time 8–9 s with 12 runs in parallel on a 16-thread laptop.
-**Provenance caveat:** these runs were made from the working tree before the Role C code was committed (`git_dirty: true` in the manifests). The code is unchanged in the commit that follows. A clean re-run (`python -m floodtwin.uncertainty.experiment --config …`) is needed before any number goes into a reported result (code-standards: no reported numbers from a dirty tree).
+**Provenance:** every experiment was re-run from clean commit `b07f330` (`git_dirty: false`) on 2026-12-13, into a fresh results folder with no reused runs. Every output table of c002–c006 matched the first (dirty-tree) runs **bit for bit**, compared file by file. The numbers below are the clean ones.
+**Figures:** `results/<exp_id>/figures/` (`python -m floodtwin.uncertainty.figures --exp-dir results/<exp_id>`): envelope and flood frequency (c002), Morris μ* (c003), rainfall sweeps (c004), factorial ΔFlood with Shapley shares (c005), Sobol indices (c006, c013).
 
 ## 1. What was built — **Model assumption**
 
@@ -99,11 +100,10 @@ Findings:
 - Parameters are sampled independently. Real correlations (soil texture; drain size vs hierarchy) aren't represented.
 - Node flood volume is SWMM's water leaving the system (ponding off). It is not a flood map, and no depth/extent claims are made (P5). `max_depth_m` saturates at burial depth and isn't used.
 - Ensemble sizes are small (8–64 members). Sobol confidence intervals are wide.
-- The runs came from an uncommitted working tree (see the header). Re-run before reporting.
 
 ## 7. Next steps (Role C)
 
 1. Agree the real counterfactual factor set and the target flood locations with Role B (and Role A for candidate factors). Re-run the factorial with ≥ 32 members.
 2. After Role B responds to the ranges review, re-run c002, c003 and c006 on the updated ranges, from a clean tree. Use Sobol base N ≥ 256.
-3. Phase 5: GNN data generation and the benchmark harness. Measured SWMM cost here is ~8–9 s per run under 12-way parallel load (~0.8 s of wall-clock time per run at that throughput: 896 runs in 706 s), which is the baseline the GNN break-even must beat.
+3. Phase 5 is done as a method test; see `reports/05_gnn_benchmark.md`.
 4. When Gate 1 passes, repeat c002/c005 on the frozen calibrated ensemble for the calibration events. The held-out event is used once only (P6).

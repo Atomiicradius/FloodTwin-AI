@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import platform
 import sys
 import time
 from collections.abc import Sequence
@@ -27,14 +26,14 @@ import yaml
 from floodtwin.gnn.benchmark import CostModel, cost_curves, summary
 from floodtwin.gnn.graph import ScenarioArrays, load_fixed_graph, load_scenarios
 from floodtwin.gnn.model import LossWeights
-from floodtwin.gnn.train import TrainConfig, evaluate, predict, train_model
-from floodtwin.uncertainty._role_b import (
-    get_git_info,
-    get_software_versions,
-    load_events_config,
-    load_parameter_ranges,
-    sha256_json,
+from floodtwin.gnn.provenance import (
+    common_manifest,
+    dataset_provenance,
+    n_parameters,
+    resolve_dir,
 )
+from floodtwin.gnn.train import TrainConfig, evaluate, predict, train_model
+from floodtwin.uncertainty._role_b import load_events_config, load_parameter_ranges, sha256_json
 
 log = logging.getLogger(__name__)
 
@@ -75,8 +74,13 @@ def _weights(base: dict, physics: dict | None, param_names: Sequence[str], range
         rain_amount_indices=(n_globals - 2, n_globals - 1), **kw)
 
 
-def run(config_path: Path, results_dir: Path = Path("results")) -> Path:
-    """Execute the Phase 5 benchmark described by ``config_path``."""
+def run(config_path: Path, results_dir: Path = Path("results"),
+        data_root: Path | None = None) -> Path:
+    """Execute the Phase 5 benchmark described by ``config_path``.
+
+    Args:
+        data_root: If given, config paths ``results/<exp>`` are read from ``data_root/<exp>``.
+    """
     start = datetime.now(timezone.utc)
     t0 = time.perf_counter()
     raw = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
@@ -87,7 +91,8 @@ def run(config_path: Path, results_dir: Path = Path("results")) -> Path:
     events = load_events_config()
     param_names = sorted(ranges)
 
-    data_dir = Path(c["dataset_dir"])
+    data_dir = resolve_dir(c["dataset_dir"], data_root)
+    timing_dir = resolve_dir(c.get("swmm_timing_dir", c["dataset_dir"]), data_root)
     node_order = sorted(pd.read_parquet(data_dir / "nodes.parquet", columns=["node_id"])
                         ["node_id"].unique())
     graph = load_fixed_graph(Path(c["catchment_dir"]), node_order)
@@ -95,13 +100,15 @@ def run(config_path: Path, results_dir: Path = Path("results")) -> Path:
     n_glob = data.globals_.shape[1]
     tcfg = TrainConfig(**c.get("train", {}))
     base_w = c.get("loss", {})
-    variants = {"baseline": _weights(base_w, None, param_names, ranges, n_glob),
-                "physics": _weights(base_w, c["physics_weights"], param_names, ranges, n_glob)}
+    all_variants = {
+        "baseline": _weights(base_w, None, param_names, ranges, n_glob),
+        "physics": _weights(base_w, c.get("physics_weights"), param_names, ranges, n_glob)}
+    variants = {k: all_variants[k] for k in c.get("variants", ["baseline", "physics"])}
     cost = _ensemble_cost(data_dir)
     # SWMM cost per run is taken from an ensemble run with nothing else on the machine
     # (config ``swmm_timing_dir``), so contention while building the training set does not
     # make SWMM look slower than it is.
-    timing = _ensemble_cost(Path(c.get("swmm_timing_dir", data_dir)))
+    timing = _ensemble_cost(timing_dir)
     log.info("data: %d scenarios, %d nodes, %d directed edges; SWMM %.2f s/run wall-clock",
              len(data), graph.n_nodes, graph.edge_index.shape[1], timing["wall_s_per_run"])
 
@@ -131,14 +138,17 @@ def run(config_path: Path, results_dir: Path = Path("results")) -> Path:
             models[(variant, n)] = (model, info)
             record("random", variant, n, model, info, test)
 
-    # 2. extrapolation: unseen storm, and unseen rainfall region
-    ext_event = c["extrapolation"]["heldout_event"]
-    rain_cut = float(c["extrapolation"]["rainfall_scale_above"])
-    is_ev = data.event_ids == ext_event
-    for split, train_mask, test_mask in [
-        (f"heldout_event:{ext_event}", ~is_ev, is_ev),
-        (f"rainfall_scale>{rain_cut}", data.rainfall_scale <= rain_cut, data.rainfall_scale > rain_cut),
-    ]:
+    # 2. extrapolation (optional): unseen storm, and unseen rainfall region
+    ext = c.get("extrapolation") or {}
+    splits = []
+    if ext.get("heldout_event"):
+        is_ev = data.event_ids == ext["heldout_event"]
+        splits.append((f"heldout_event:{ext['heldout_event']}", ~is_ev, is_ev))
+    if ext.get("rainfall_scale_above") is not None:
+        cut = float(ext["rainfall_scale_above"])
+        splits.append((f"rainfall_scale>{cut}", data.rainfall_scale <= cut,
+                       data.rainfall_scale > cut))
+    for split, train_mask, test_mask in splits:
         tr = np.array([i for i in pool_i if train_mask[i]])
         va = np.array([i for i in val_i if train_mask[i]])
         te = np.where(test_mask)[0]
@@ -171,9 +181,11 @@ def run(config_path: Path, results_dir: Path = Path("results")) -> Path:
     scr: dict[str, Any] = {}
     if c.get("screening"):
         s_cfg = c["screening"]
-        pool = load_scenarios(Path(s_cfg["pool_dir"]), graph, ranges, events, param_names)
+        pool_dir = resolve_dir(s_cfg["pool_dir"], data_root)
+        pool = load_scenarios(pool_dir, graph, ranges, events, param_names)
         best_n = max(c["learning_curve_sizes"])
         model, _ = models[(s_cfg.get("variant", "physics"), best_n)]
+        torch.save(model.state_dict(), out / "screening_model.pt")
         vol, _, secs = predict(model, graph, pool.globals_)
         pred_tot = vol.sum(1)
         true_tot = np.expm1(pool.y_log_volume).sum(1)
@@ -190,29 +202,34 @@ def run(config_path: Path, results_dir: Path = Path("results")) -> Path:
             "screened_rel_error_median": float(np.median(
                 np.abs(pred_tot[sel] - true_tot[sel]) / np.maximum(true_tot[sel], 1.0))),
             "gnn_screen_seconds": secs,
-            "pool_exp_class": _ensemble_cost(Path(s_cfg["pool_dir"]))["exp_class"],
+            "pool_exp_class": _ensemble_cost(pool_dir)["exp_class"],
         }
         pd.DataFrame({"scenario_id": pool.scenario_ids, "pred_total_m3": pred_tot,
                       "swmm_total_m3": true_tot}).to_csv(out / "screening_pool.csv", index=False)
 
-    git_commit, git_dirty = get_git_info()
+    catch = Path(c["catchment_dir"])
+    inputs = [catch / "gnn_node_features.parquet", catch / "gnn_edge_features.parquet",
+              data_dir / "nodes.parquet", data_dir / "run_specs.csv"]
+    any_model = next(iter(models.values()))[0]
+    prov = dataset_provenance(data_dir)
     manifest = {
-        "exp_id": c["exp_id"], "exp_class": cost["exp_class"],
+        "exp_id": c["exp_id"], "run_id": c["exp_id"], "exp_class": cost["exp_class"],
         "exp_class_note": "B_synthetic: synthetic storms and provisional ranges; tests the method "
                           "only, not validation (P11). GNN numbers never replace SWMM (P9).",
         "config": raw, "config_hash": sha256_json(raw),
-        "git_commit": git_commit, "git_dirty": git_dirty,
+        "network_version": prov["network_version"], "model_version": prov["model_version"],
+        "seed": {"split": int(c["split_seed"]), "train": tcfg.seed},
         "graph": {"nodes": graph.n_nodes, "directed_edges": int(graph.edge_index.shape[1]),
                   "topology": "network_v2 mapped links only (fixed)"},
-        "dataset": {"dir": str(data_dir), "scenarios": len(data), "swmm_cost": cost},
-        "swmm_timing": {"dir": str(c.get("swmm_timing_dir", data_dir)), **timing},
+        "model_parameters": n_parameters(any_model),
+        "dataset": {"dir": str(data_dir), "scenarios": len(data), "swmm_cost": cost,
+                    "provenance": prov},
+        "swmm_timing": {"dir": str(timing_dir), **timing},
         "splits": {"test": n_test, "val": n_val, "pool": len(pool_i),
                    "seed": int(c["split_seed"])},
         "break_even": be.round(4).to_dict("records"),
         "screening": scr,
-        "software_versions": {**get_software_versions(), "torch": torch.__version__},
-        "hardware": {"platform": platform.platform(), "processor": platform.processor(),
-                     "torch_threads": tcfg.threads},
+        **common_manifest(inputs, tcfg.threads),
         "start_time_utc": start.isoformat(),
         "end_time_utc": datetime.now(timezone.utc).isoformat(),
         "runtime_s": round(time.perf_counter() - t0, 1),
@@ -226,9 +243,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Role C Phase 5: GNN surrogate benchmark.")
     ap.add_argument("--config", required=True, type=Path)
     ap.add_argument("--results-dir", type=Path, default=Path("results"))
+    ap.add_argument("--data-root", type=Path, default=None,
+                    help="read config paths results/<exp> from <data-root>/<exp> instead")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    run(args.config, args.results_dir)
+    run(args.config, args.results_dir, args.data_root)
     return 0
 
 
