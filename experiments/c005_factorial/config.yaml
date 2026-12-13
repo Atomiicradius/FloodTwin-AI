@@ -1,0 +1,47 @@
+# c005: 2^5 factorial interaction analysis on 8 ensemble members, moderate storm (B_synthetic).
+# PROVISIONAL factor set for testing the method; the real set is to be agreed with Role B (Suhas)
+# and based on Role A's candidate_factors.csv (blockage on DISPUTED links, connectors).
+generator:
+  exp_id: c005_factorial
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f   # network_v2 (Role A, network_v2_validation.json)
+  event_ids: [20260101_domlur_syn_mod]
+  method: lhs
+  n_samples: 8
+  seed: 20261217
+runner:
+  apply_evidence_status: true
+analysis:
+  type: factorial
+  n_workers: 12
+  factors:
+    - name: unblock_disputed
+      kind: blockage
+      target: disputed
+      value: 0.0
+      note: clear blockage on the 18 DISPUTED links (Role A candidate_factors priority high)
+    - name: restore_disputed_capacity
+      kind: capacity_factor
+      target: disputed
+      normalize_param: status_capacity_factor
+      normalize_to: 1.0
+      note: undo the evidence-status capacity reduction on DISPUTED links (UNVERIFIED keep it)
+    - name: connectors_on
+      kind: connection
+      target: global
+      value: true
+      note: switch on Role A's 5 inferred connectors (PROPOSED, not mapped drains)
+    - name: rain_reference
+      kind: rainfall_scale
+      target: global
+      normalize_param: rainfall_scale
+      normalize_to: 1.0
+      note: bring the sampled rainfall multiplier back to 1.0
+    - name: clean_conduits
+      kind: roughness
+      target: global
+      normalize_param: conduit_manning_n
+      normalize_to: 0.013
+      note: set Manning n to the clean-concrete lower bound

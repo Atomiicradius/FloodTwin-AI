@@ -181,6 +181,20 @@ def varied_names(cfg: GeneratorConfig, ranges: Mapping[str, ParameterRange]) -> 
     return sorted(cfg.vary) if cfg.vary else sorted(set(ranges) - set(cfg.fixed))
 
 
+def unit_samples(
+    cfg: GeneratorConfig, ranges: Mapping[str, ParameterRange]
+) -> tuple[list[str], np.ndarray]:
+    """The unit-hypercube design behind ``cfg`` (needed by Morris/Sobol analysis).
+
+    Returns:
+        ``(varied_names, unit)`` with one row per parameter sample, in scenario order.
+    """
+    varied = varied_names(cfg, ranges)
+    if not varied:
+        raise ValueError("nothing to vary: every parameter is fixed")
+    return varied, unit_design(cfg.method, cfg.n_samples, len(varied), cfg.seed)
+
+
 def sample_parameters(
     cfg: GeneratorConfig, ranges: Mapping[str, ParameterRange]
 ) -> tuple[list[str], list[dict[str, float]]]:
@@ -197,13 +211,9 @@ def sample_parameters(
         raise ValueError(f"parameters not in ranges.yaml: {sorted(unknown)}")
     validate_param_values(dict(cfg.fixed), dict(ranges), strict_bounds=True)
 
-    varied = varied_names(cfg, ranges)
-    if not varied:
-        raise ValueError("nothing to vary: every parameter is fixed")
+    varied, unit = unit_samples(cfg, ranges)
     base = {name: pr.midpoint for name, pr in ranges.items()}
     base.update(cfg.fixed)
-
-    unit = unit_design(cfg.method, cfg.n_samples, len(varied), cfg.seed)
     values = to_parameter_values(unit, varied, dict(ranges))
     samples = []
     for row in values:

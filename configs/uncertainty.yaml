@@ -1,0 +1,23 @@
+# Role C — uncertainty, sensitivity and interaction defaults.
+# Owner: Role C (ML, Uncertainty & Experiments). Thresholds live here, not in code.
+# Units: SI (m, m3). These are reporting conventions, not physical parameters.
+
+ensemble:
+  default_workers: 8              # parallel SWMM processes (each run writes its own folder)
+  include_continuity_warnings: false  # runs with |continuity error| >= 5% are left out of summaries
+  max_failed_fraction: 0.05       # an ensemble with more failed runs than this is reported as unusable
+
+envelope:
+  lower_quantile: 0.05            # "scenario envelope" (P13), not a confidence interval
+  upper_quantile: 0.95
+  flood_volume_threshold_m3: 1.0  # a node counts as flooded in a run above this volume (avoids round-off)
+  robust_flooded_frequency: 0.90  # floods in >= 90% of scenarios -> ROBUST_FLOODED
+  robust_dry_frequency: 0.10      # floods in <= 10% of scenarios -> ROBUST_DRY; otherwise UNCERTAIN
+
+monotonicity:
+  relative_tolerance: 0.01        # changes smaller than 1% of the sequence range count as flat
+  absolute_tolerance_m3: 0.5      # and smaller than this absolute volume
+
+interactions:
+  max_full_factorial_k: 6         # technical-specs §5.8: full 2^k for k <= 6, Shapley sampling above
+  shapley_permutations: 200

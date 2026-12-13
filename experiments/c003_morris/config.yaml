@@ -1,0 +1,16 @@
+# c003: Morris screening of all 12 parameters in ranges.yaml (B_synthetic). Picks what Sobol (c006) needs.
+generator:
+  exp_id: c003_morris
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f   # network_v2 (Role A, network_v2_validation.json)
+  event_ids: [20260101_domlur_syn_mod]
+  method: morris
+  n_samples: 12                    # trajectories r -> r * (d + 1) = 156 runs
+  seed: 20261215
+runner:
+  apply_evidence_status: true
+analysis:
+  type: morris
+  n_workers: 12

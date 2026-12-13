@@ -24,12 +24,18 @@ from floodtwin.uncertainty._role_b import ParameterRange
 
 log = logging.getLogger(__name__)
 
-SAMPLING_METHODS: frozenset[str] = frozenset({"lhs", "sobol", "saltelli", "random"})
+SAMPLING_METHODS: frozenset[str] = frozenset({"lhs", "sobol", "saltelli", "morris", "random"})
 SUPPORTED_DISTRIBUTIONS: frozenset[str] = frozenset({"uniform", "loguniform"})
 
 
 def _is_power_of_two(n: int) -> bool:
     return n >= 1 and (n & (n - 1)) == 0
+
+
+def unit_problem(n_dims: int) -> dict:
+    """SALib problem over the unit hypercube (parameters are mapped to ranges afterwards)."""
+    return {"num_vars": n_dims, "names": [f"x{i}" for i in range(n_dims)],
+            "bounds": [[0.0, 1.0]] * n_dims}
 
 
 def unit_design(method: str, n_samples: int, n_dims: int, seed: int) -> np.ndarray:
@@ -40,13 +46,16 @@ def unit_design(method: str, n_samples: int, n_dims: int, seed: int) -> np.ndarr
             must be a power of two so the sequence keeps its balance properties),
             ``saltelli`` (Saltelli scheme for Sobol sensitivity indices; ``n_samples``
             is the base N, also a power of two, and the result has ``N * (2d + 2)``
-            rows), or ``random`` (plain Monte Carlo).
-        n_samples: Number of samples (base N for ``saltelli``), ``>= 1``.
+            rows), ``morris`` (Morris elementary-effects screening; ``n_samples`` is the
+            number of trajectories r, the result has ``r * (d + 1)`` rows on a 4-level
+            grid that includes 1.0), or ``random`` (plain Monte Carlo).
+        n_samples: Number of samples (base N for ``saltelli``, trajectories for
+            ``morris``), ``>= 1``.
         n_dims: Number of varied parameters, ``>= 1``.
         seed: Explicit integer seed.
 
     Returns:
-        Array of shape ``(rows, n_dims)`` with values in ``[0, 1)``.
+        Array of shape ``(rows, n_dims)`` with values in ``[0, 1)`` (``[0, 1]`` for ``morris``).
 
     Raises:
         ValueError: On an unknown method or invalid sizes.
@@ -62,6 +71,13 @@ def unit_design(method: str, n_samples: int, n_dims: int, seed: int) -> np.ndarr
         return qmc.LatinHypercube(d=n_dims, seed=int(seed)).random(n=n_samples)
     if method == "random":
         return np.random.default_rng(int(seed)).random((n_samples, n_dims))
+    if method == "morris":
+        from SALib.sample import morris as salib_morris
+
+        return np.asarray(
+            salib_morris.sample(unit_problem(n_dims), n_samples, num_levels=4, seed=int(seed)),
+            dtype=float,
+        )
     if not _is_power_of_two(n_samples):
         lower = 2 ** math.floor(math.log2(n_samples))
         raise ValueError(
@@ -74,13 +90,8 @@ def unit_design(method: str, n_samples: int, n_dims: int, seed: int) -> np.ndarr
     # saltelli: unit problem, so SALib's output is already in [0, 1)
     from SALib.sample import sobol as salib_sobol
 
-    problem = {
-        "num_vars": n_dims,
-        "names": [f"x{i}" for i in range(n_dims)],
-        "bounds": [[0.0, 1.0]] * n_dims,
-    }
     return np.asarray(
-        salib_sobol.sample(problem, n_samples, calc_second_order=True, seed=int(seed)),
+        salib_sobol.sample(unit_problem(n_dims), n_samples, calc_second_order=True, seed=int(seed)),
         dtype=float,
     )
 

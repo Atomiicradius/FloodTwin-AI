@@ -1,9 +1,23 @@
-# `floodtwin.uncertainty`: scenario generator (Role C)
+# `floodtwin.uncertainty`: scenarios, ensembles, sensitivity and interactions (Role C)
 
 ## Purpose
-Turns an experiment config into seeded `ScenarioSpec` files (`context/data-and-contracts.md` §6.2) that Role B's runner executes. It samples the uncertain parameters in `configs/params/ranges.yaml`. Later steps (ensemble runner, envelope summaries, sensitivity, interactions) will also live in this package.
+- `generator.py`, `sampling.py`, `generate.py`: turn an experiment config into seeded `ScenarioSpec` files (`context/data-and-contracts.md` §6.2), sampling the uncertain parameters in `configs/params/ranges.yaml`.
+- `ensemble.py`: runs specs in parallel through Role B's `run_scenario`, one process and one folder per run. Resumable; failures are recorded, never dropped.
+- `summary.py`: scenario envelopes (P13 wording), flood frequency, robustness labels, and a monotonicity test based on one-at-a-time sweeps.
+- `sensitivity.py`: Morris screening and Sobol indices (SALib), computed in the unit hypercube.
+- `interactions.py`: 2^k factorial counterfactuals with individual, combined, interaction and pairwise effects, exact Shapley values, permutation Shapley for k > 6, and per-node effects to catch downstream worsening.
+- `experiment.py`: runs one whole experiment (generate → run → analyse) from one config file.
 
-## Usage
+Thresholds (envelope quantiles, flood threshold, robustness cut-offs, tolerances) live in `configs/uncertainty.yaml`.
+
+## Run an experiment
+```powershell
+$env:PYTHONPATH="src"
+python -m floodtwin.uncertainty.experiment --config experiments/c002_envelope/config.yaml
+```
+`analysis.type`: `envelope`, `morris` (generator `method: morris`), `sobol` (`method: saltelli`), `sweep` (`param`, `values`), `factorial` (`factors`). Outputs go to `results/<exp_id>/`: CSV tables, `nodes.parquet`, per-run folders in `runs/`, and `experiment_manifest.json`.
+
+## Generate specs only
 ```powershell
 $env:PYTHONPATH="src"
 python -m floodtwin.uncertainty.generate --config experiments/c001_generator_smoke/config.yaml
@@ -32,6 +46,12 @@ Output, under `results/<exp_id>/scenarios/` (not committed):
 - Held-out events are refused unless `allow_heldout: true`. Set it only for the single frozen-model evaluation.
 - Events without a rainfall series (`rainfall_available: false`) are refused, so historical runs are blocked until Gate 1 passes.
 - A distribution the generator doesn't know raises an error instead of falling back to uniform. Supported: `uniform`, `loguniform`.
+
+## Interpreting results
+- Envelopes and flood frequencies describe spread across Role B's *provisional* ranges. They are not probabilities or confidence intervals.
+- Sensitivity indices describe the model within those ranges, not the real catchment.
+- In factorial tables, Δ > 0 means the factor combination reduced flooding. Before naming a dominant factor, check the `interaction` and `pairwise_interaction` rows (P12).
+- Every number comes from SWMM runs (P9). Until Gate 1 passes, all experiments are `B_synthetic` (P11).
 
 ## Assumptions and limitations
 - Parameters are sampled independently: there are no correlations between them.

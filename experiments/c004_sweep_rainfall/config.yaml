@@ -1,0 +1,18 @@
+# c004: monotonicity test (P13): sweep rainfall_scale around 8 base samples, both storms (B_synthetic).
+generator:
+  exp_id: c004_sweep_rainfall
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f   # network_v2 (Role A, network_v2_validation.json)
+  event_ids: [20260101_domlur_syn_mod, 20260102_domlur_syn_ext]
+  method: lhs
+  n_samples: 8
+  seed: 20261216
+runner:
+  apply_evidence_status: true
+analysis:
+  type: sweep
+  param: rainfall_scale
+  values: [0.70, 0.85, 1.00, 1.15, 1.30]
+  n_workers: 12

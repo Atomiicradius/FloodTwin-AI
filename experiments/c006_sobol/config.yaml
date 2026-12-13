@@ -1,0 +1,26 @@
+# c006: Sobol indices (first-order, total, pairwise) for the 6 parameters Morris (c003) ranked
+# influential for total flood volume or flooded-node count. The other 6 stay at range midpoints.
+# B_synthetic, moderate storm: a method test on provisional ranges, not validation.
+generator:
+  exp_id: c006_sobol
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f   # network_v2 (Role A, network_v2_validation.json)
+  event_ids: [20260101_domlur_syn_mod]
+  method: saltelli
+  n_samples: 64                    # base N -> 64 * (2*6 + 2) = 896 runs
+  seed: 20261218
+  vary:
+    - rainfall_scale
+    - imperviousness
+    - infiltration_green_ampt_conductivity_mm_per_hr
+    - conduit_diameter_m
+    - status_capacity_factor
+    - conduit_manning_n
+runner:
+  apply_evidence_status: true
+analysis:
+  type: sobol
+  outputs: [total_flood_volume_m3, flooded_nodes]
+  n_workers: 12
