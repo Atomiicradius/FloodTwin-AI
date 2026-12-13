@@ -7,14 +7,14 @@
 | Gate | Due | Status | Notes |
 |---|---|---|---|
 | Gate 1 — Data go/no-go | End of week 2 | Audit done; criteria NOT met | See reports/01_data_audit.md §5.3 and D-002 (proposed) |
-| Gate 2 — Vertical slice works | End of week 5 | Not started | |
+| Gate 2 — Vertical slice works | End of week 5 | Synthetic (`B_synthetic`) verified; `C_historical` pending Gate 1 | Role B pipeline runs end-to-end on `domlur_a25_b13` `network_v2` (see `reports/b_role_b_completion.md`) |
 | Gate 3 — Validated physical core | End of week 8 | Not started | |
 | Gate 4 — GNN verdict | End of week 12 | Not started | |
 
 | Role | Owner | Current focus | Blockers |
 |---|---|---|---|
 | A — GIS & Data | TBD | Role A deliverables complete (reports 01–03): network_v2, evidence v1, observations, Sentinel-1 verdict, Phase 4/5 handoffs | No open KSNDMC 15-min series; too few event observations for Gate 1; imagery labels await human re-check |
-| B — Hydraulic Modelling | TBD | | |
+| B — Hydraulic Modelling | Suhas | Role B code & `B_synthetic` verification complete (`swmm/`, `surface/`, `calib/`, `cf/`, `ranges.yaml` v1, `events.yaml`, `reports/b_role_b_completion.md`) | Gate 1 not met (no KSNDMC 15-min rainfall series; too few catchment flood observations for Class C calibration/validation); Role D `common/` pending |
 | C — ML, Uncertainty & Experiments | TBD | | |
 | D — Platform & Dashboard | TBD | | |
 
@@ -77,3 +77,14 @@ Decision (proposed):
 Reason: technical-specs §5.3 allows manual/assisted imagery checks; P14 requires a per-event SAR verdict.
 Impact on scope/claims: imagery labels are not field verification; VERIFIED stays 0; CONTRADICTED is never reported as "drain absent". Gate 1 remains unmet.
 Reversible? Y (set status_rule.use_imagery: false)
+
+### D-006: Role B review of D-002/D-003/D-004, SWMM ERROR 141 virtual outfall handling, and provisional event split   (2026-12-13, Role B / Suhas)
+Context: Role B completed the Phase 1 hydraulic feasibility review of `domlur_a25_b13` (`network_v2`, `reports/b_phase1_hydraulic_feasibility_checklist.md`) and built the SWMM builder, volume-fill surface spreader, calibration/fair-comparison harness, and single-factor counterfactual engine. During testing on `network_v2`, mapped-only dead-end outfall `N785411_1438075` was found to have 3 incoming mapped links (`in_deg = 3`), which triggers EPA SWMM 5 `ERROR 141` (outfalls may have at most 1 inlet link).
+Options considered: (a) drop 2 mapped links (violates no-silent-deletion rule); (b) require `use_connectors=True` always (prevents testing mapped-only official baseline); (c) keep `N785411_1438075` as a `[JUNCTIONS]` node in `mapped_only` mode and attach a short 10 m virtual outlet conduit (`VOUT_L_N785411_1438075`) to a virtual outfall (`VOUT_N785411_1438075`), logging it in `manifest.json` and excluding `VOUT_*` from `node_summary.parquet`.
+Decision:
+- Role B endorses **D-002** (provisional `domlur_a25_b13` for event-independent / `B_synthetic` pipeline development only), **D-003** (additive columns), and **D-004** (`network_v2` with toggleable `inferred_connections`).
+- Adopt option (c) for any outfall with `in_deg > 1` in `mapped_only` mode (`with_all_connectors` needs zero virtual outfalls and passes Role A's `graph_qa` with `match=True`).
+- Record provisional historical event split in `configs/events.yaml` (`20220905_bengaluru`, `20250518_bengaluru` as `calibration`; `20261005_bengaluru` frozen as `heldout` per P6) with `rainfall_available: false`, plus `B_synthetic` test events strictly for pipeline verification (P11).
+Reason: Preserves all mapped drains without altering Role A's topology, keeps `mapped_only` vs. `with_all_connectors` fairly comparable (P8), and locks the held-out event before any Class C runs (P6).
+Impact on scope/claims: None on Class C claims; Gate 1 remains unmet until KSNDMC 15-min rainfall and observation criteria are resolved. Role C/D to review `configs/params/ranges.yaml` v1 and `configs/events.yaml`.
+Reversible? Y
