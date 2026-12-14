@@ -8,7 +8,7 @@
 #   make registry rebuild/refresh the run registry index from results/**/manifest.json
 #   make api      serve the read-only API on :8000 (docs at /docs)
 #   make validate check contracts, configs and any network handoff present
-#   make toy      toy-network contract checks
+#   make toy      toy-network checks: contracts, toy .inp into the registry, run_scenario on a toy GeoPackage
 #   make all      lint + test + validate
 
 PY ?= python
@@ -42,10 +42,12 @@ test:
 validate:
 	$(PY) -m floodtwin.common.validate all
 
-# Toy-network contract checks (<= 10 nodes, seconds). The SWMM-level toy run joins this target once
-# Role B adds a toy .inp fixture and marks tests with @pytest.mark.toy.
+# Toy-network checks (<= 10 nodes, seconds). 1) contract tests on the toy network; 2) tests/fixtures/toy_network.inp
+# through SWMM into the run registry (needs pyswmm; skipped without it); 3) Role B's run_scenario on a toy
+# GeoPackage. run_scenario builds its own .inp from a GeoPackage, so it cannot execute the prebuilt .inp in 2).
 toy:
 	$(PY) -m pytest tests/common -k toy -q
+	$(PY) -m pytest tests/swmm -k run_scenario -q
 
 registry:
 	$(PY) -m floodtwin.common.registry index
