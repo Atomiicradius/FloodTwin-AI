@@ -71,16 +71,19 @@ export function CountUp({ value, decimals = 0, format, duration = 1.6, className
       return
     }
     write()
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: 'top 92%',
-      once: true,
-      onEnter: () => {
+    // IntersectionObserver reads the element's real position. A ScrollTrigger computed its start before the
+    // reveal transform settled and could miss it after a jump (number keys), leaving the figure stuck at 0.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        io.disconnect()
         seen.current = true
         run(0)
       },
-    })
-    return () => st.kill()
+      { rootMargin: '0px 0px -6% 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
   }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
