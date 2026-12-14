@@ -30,10 +30,16 @@ class Provenance(BaseModel):
     """Where a response came from and what it must not be read as."""
 
     source: str = Field(description="Repo-relative path(s) or 'registry' the data were read from")
-    sha256: str | None = Field(default=None, description="SHA-256 of the main source file, if any")
+    sha256: str | None = Field(
+        default=None,
+        description="Raw SHA-256 of the main source file. A file hash only: it varies by machine for regenerated files and is NOT the network identity (use network_version)",
+    )
     producer: str = Field(description="Role or module that produced the data")
     run_ids: list[str] = Field(default_factory=list)
-    network_version: str | None = None
+    network_version: str | None = Field(
+        default=None,
+        description="Semantic network identity (content hash of the network tables), not a file hash",
+    )
     catchment_id: str | None = None
     catchment_status: str | None = Field(default=None, description="e.g. PROPOSED")
     git_commit: str | None = None

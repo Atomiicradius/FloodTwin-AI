@@ -1,0 +1,273 @@
+{
+  "network_version": "686ff654f522c87f",
+  "derived_from": "60466023aaac0ce1",
+  "main_outlet": "N786783_1434008",
+  "pieces": 7,
+  "piece_outcomes": [
+    {
+      "piece_outlet": "N784451_1437708",
+      "piece_nodes": 2,
+      "outcome": "connector_proposed",
+      "conn_id": "C01_N784451_1437708",
+      "target_link": "P35_0.8",
+      "connector_m": 1016.8
+    },
+    {
+      "piece_outlet": "N784515_1439015",
+      "piece_nodes": 2,
+      "outcome": "connector_proposed",
+      "conn_id": "C02_N784515_1439015",
+      "target_link": "S540_0",
+      "connector_m": 204.0
+    },
+    {
+      "piece_outlet": "N785411_1438075",
+      "piece_nodes": 8,
+      "outcome": "connector_proposed",
+      "conn_id": "C03_N785411_1438075",
+      "target_link": "P35_0.8",
+      "connector_m": 2212.9
+    },
+    {
+      "piece_outlet": "N786216_1435596",
+      "piece_nodes": 2,
+      "outcome": "connector_proposed",
+      "conn_id": "C04_N786216_1435596",
+      "target_link": "P35_0.7",
+      "connector_m": 601.5
+    },
+    {
+      "piece_outlet": "N786564_1438449",
+      "piece_nodes": 2,
+      "outcome": "connector_proposed",
+      "conn_id": "C05_N786564_1438449",
+      "target_link": "S447_0",
+      "connector_m": 673.6
+    },
+    {
+      "piece_outlet": "N787697_1436924",
+      "piece_nodes": 2,
+      "outcome": "outside_catchment"
+    }
+  ],
+  "links": 62,
+  "nodes": 69,
+  "connectors": 5,
+  "split_links": [
+    "P35_0.7",
+    "P35_0.8",
+    "S447_0"
+  ],
+  "directions_changed_vs_v1": 9,
+  "dem_agreement": {
+    "agrees": 49,
+    "flat": 8,
+    "conflicts": 5
+  },
+  "evidence_status_v1": {
+    "SUPPORTED": 29,
+    "DISPUTED": 18,
+    "UNVERIFIED": 15
+  },
+  "imagery_labels": {
+    "visible": 10,
+    "contradicted": 7,
+    "unclear_or_not_reviewed": 45
+  },
+  "candidate_factor_rows": {
+    "capacity_factor": 62,
+    "blockage": 18,
+    "invert_slope_direction": 5,
+    "connection": 5
+  },
+  "conflicting_links": [
+    {
+      "link_id": "P35_0.5",
+      "dz_m": -1.03
+    },
+    {
+      "link_id": "S356_0",
+      "dz_m": -1.43
+    },
+    {
+      "link_id": "S359_0",
+      "dz_m": -3.86
+    },
+    {
+      "link_id": "S364_0",
+      "dz_m": -2.14
+    },
+    {
+      "link_id": "S477_0",
+      "dz_m": -1.22
+    }
+  ],
+  "outfalls_mapped_only": [
+    "N784451_1437708",
+    "N784515_1439015",
+    "N785411_1438075",
+    "N786216_1435596",
+    "N786564_1438449",
+    "N786783_1434008",
+    "N787697_1436924"
+  ],
+  "outfalls_if_connected": [
+    "N786783_1434008",
+    "N787697_1436924"
+  ],
+  "validation_mapped_only": [
+    {
+      "check": "nodes: contract columns present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "nodes: CRS is EPSG:32643",
+      "passed": true,
+      "detail": "EPSG:32643"
+    },
+    {
+      "check": "links: contract columns present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "links: CRS is EPSG:32643",
+      "passed": true,
+      "detail": "EPSG:32643"
+    },
+    {
+      "check": "catchment: CRS",
+      "passed": true,
+      "detail": "EPSG:32643"
+    },
+    {
+      "check": "node_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "link_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every link end is a node",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "no zero-length links",
+      "passed": true,
+      "detail": "min 44.22 m"
+    },
+    {
+      "check": "evidence_status in enum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "node_type in enum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "geometry matches from/to nodes",
+      "passed": true,
+      "detail": "link start/end within 0.01 m of its nodes"
+    },
+    {
+      "check": "no directed cycles",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every node drains to an outfall",
+      "passed": true,
+      "detail": "0 stranded"
+    },
+    {
+      "check": "outfalls have no outgoing link",
+      "passed": true,
+      "detail": "[]"
+    }
+  ],
+  "validation_with_connectors": [
+    {
+      "check": "nodes: contract columns present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "nodes: CRS is EPSG:32643",
+      "passed": true,
+      "detail": "EPSG:32643"
+    },
+    {
+      "check": "links: contract columns present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "links: CRS is EPSG:32643",
+      "passed": true,
+      "detail": "EPSG:32643"
+    },
+    {
+      "check": "catchment: CRS",
+      "passed": true,
+      "detail": "EPSG:32643"
+    },
+    {
+      "check": "node_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "link_id unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every link end is a node",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "no zero-length links",
+      "passed": true,
+      "detail": "min 44.22 m"
+    },
+    {
+      "check": "evidence_status in enum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "node_type_if_connected in enum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "geometry matches from/to nodes",
+      "passed": true,
+      "detail": "link start/end within 0.01 m of its nodes"
+    },
+    {
+      "check": "no directed cycles",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every node drains to an outfall",
+      "passed": true,
+      "detail": "0 stranded"
+    },
+    {
+      "check": "outfalls have no outgoing link",
+      "passed": true,
+      "detail": "[]"
+    }
+  ],
+  "all_checks_passed": true
+}

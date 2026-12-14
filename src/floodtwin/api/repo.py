@@ -80,6 +80,21 @@ class Repo:
             raise NotFound(f"catchment {cid!r} has no network_v{v}.gpkg (have {sorted(files)})")
         return files[v]
 
+    def network_version(self, network_path: Path) -> str | None:
+        """Semantic ``network_version`` (content hash of the node/link/connector tables, Role A) read from
+        ``network_v<N>_validation.json`` beside the GeoPackage. This, not the GeoPackage file hash, is the
+        network identity. ``None`` when the validation file is missing: the manifest.json value is not
+        used because it can describe a different network version."""
+        m = NETWORK_RE.match(network_path.name)
+        if not m:
+            return None
+        vf = network_path.with_name(f"network_v{m.group(1)}_validation.json")
+        if not vf.is_file():
+            return None
+        data = json.loads(vf.read_text(encoding="utf-8"))
+        v = data.get("network_version") if isinstance(data, dict) else None
+        return str(v) if v else None
+
     def data_manifest(self, cid: str) -> dict[str, Any] | None:
         mp = self.processed / cid / "manifest.json"
         if not mp.is_file():

@@ -52,7 +52,7 @@ class ScenarioSpec:
         exp_class: Experiment class (``A_unit`` | ``B_synthetic`` | ``C_historical``).
         catchment_id: Lowercase catchment slug (e.g., ``domlur_a25_b13``).
         event_id: Event identifier matching ``configs/events.yaml``.
-        network_version: Content hash of the input network GeoPackage.
+        network_version: Semantic network identity: content hash of the node, link and connector tables (Role A), not the GeoPackage file hash, which varies by machine.
         model_version: Git tag or hash of the SWMM model builder.
         params: Fully sampled hydraulic/hydrologic parameter values (SI units).
         modifications: Ordered list of single-factor modifications.

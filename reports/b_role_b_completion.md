@@ -27,7 +27,7 @@
 
 ## 2. Inputs and Versions — **Observed fact**
 
-- **Network handoff:** `data/processed/domlur_a25_b13/network_v2.gpkg` (69 nodes, 62 mapped links, 5 proposed `inferred_connections`, 27.49 km² basin, `EPSG:32643`, file SHA-256 prefix `f1f79b3d5c8c4a99`).
+- **Network handoff:** `data/processed/domlur_a25_b13/network_v2.gpkg` (69 nodes, 62 mapped links, 5 proposed `inferred_connections`, 27.49 km² basin, `EPSG:32643`, canonical semantic `network_version`: `686ff654f522c87f`).
 - **Terrain rasters:** `data/processed/domlur_a25_b13/terrain/dem_conditioned.tif` and `catchment_mask.tif` (Copernicus GLO-30, 30 m × 30 m = 900 m²/cell, `EPSG:32643`).
 - **Configs:** `configs/swmm.yaml`, `configs/params/ranges.yaml` (`1.0.0-provisional`), `configs/events.yaml` (`0.1.0-provisional`).
 - **Verification script & machine-readable output:** `src/floodtwin/swmm/verify_pipeline.py` → `reports/tables/b_synthetic_verification.json` (seed `20261213`).
