@@ -10,15 +10,18 @@ const fmt = (v, d = 0) => (v == null || Number.isNaN(v) ? '–' : Number(v).toLo
 /* ---- badges: always say what the numbers are (exp_class from the API, never assumed) ---- */
 export function ClassBadges({ envs }) {
   const classes = [...new Set(envs.map((e) => e?.exp_class).filter(Boolean))]
-  const out = []
-  classes.forEach((c) => {
-    out.push(
-      <span key={c} className={`dl-chip ${c === 'B_synthetic' ? 'b' : 'data'}`} title={`exp_class = ${c}`}>
-        {CLASS_LABEL[c] ?? c}
-      </span>,
-    )
-    if (c === 'B_synthetic') out.push(<span key="syn" className="dl-chip syn">Synthetic storm · not validation</span>)
-  })
+  const out = classes
+    .filter((c) => c !== 'B_synthetic')
+    .map((c) => (
+      <span key={c} className="dl-chip data" title={`API exp_class = ${c}. This panel shows an input data layer, not a model result.`}>
+        {c === 'C_historical' ? 'Input data layer · API label C_historical' : (CLASS_LABEL[c] ?? c)}
+      </span>
+    ))
+  // Every panel on this page belongs to the class B synthetic experiment set, whatever its own label.
+  out.push(
+    <span key="B" className="dl-chip b" title="exp_class = B_synthetic">Class B · synthetic</span>,
+    <span key="syn" className="dl-chip syn">Synthetic storm · not validation</span>,
+  )
   return <>{out}</>
 }
 
@@ -191,7 +194,7 @@ export function ScenarioBars({ items }) {
     <svg className="dl-svg" viewBox={`0 0 ${W} ${items.length * 54 + 28}`} width="100%" role="img" aria-label="Total simulated node flooding by scenario">
       {items.map((it, i) => {
         const y = 12 + i * 54
-        const w = (it.value / max) * (W - 190)
+        const w = (it.value / max) * (W - 170 - 120)
         return (
           <g key={it.label}>
             <text x="0" y={y + 14} fontSize="11">{it.label}</text>
@@ -206,31 +209,33 @@ export function ScenarioBars({ items }) {
 }
 
 /* ---- counterfactual envelopes (SWMM only; scenario envelope, not bounds) ---- */
-export function CfRow({ name, cf }) {
+const sgn = (v) => (v >= 0 ? 'reduced' : 'increased')
+
+export function CfRow({ name, cf, lim }) {
   const med = cf.median_delta_total_flood_m3 ?? cf.delta_total_flood_m3
   const lo = cf.p05_delta_total_flood_m3 ?? med
   const hi = cf.p95_delta_total_flood_m3 ?? med
   const n = cf.n_scenarios ?? 1
   const down = cf.median_delta_downstream_flood_m3 ?? cf.delta_downstream_flood_m3
   const worse = cf.fraction_downstream_worsened ?? (cf.non_monotonic_downstream_worsening ? 1 : 0)
-  const lim = Math.max(Math.abs(lo), Math.abs(hi), Math.abs(med), 1) * 1.1
   const W = 420
   const x = (v) => W / 2 + (v / lim) * (W / 2 - 6)
   return (
     <div style={{ padding: '12px 0', borderTop: '1px solid var(--hairline)' }}>
       <div style={{ font: '500 13px var(--font-sans)' }}>{cf.modification?.note ?? name}</div>
-      <svg className="dl-svg" viewBox={`0 0 ${W} 40`} width="100%" role="img"
-        aria-label={`Change in total node flooding, median ${fmt(med)} cubic metres, envelope ${fmt(lo)} to ${fmt(hi)}, ${n} scenarios`}>
-        <line x1={W / 2} y1="4" x2={W / 2} y2="30" stroke="rgba(255,255,255,.3)" />
-        <line x1={x(lo)} y1="17" x2={x(hi)} y2="17" stroke="#fbbf24" strokeWidth="6" strokeLinecap="round" opacity=".55" />
-        <circle cx={x(med)} cy="17" r="5" fill="#fbbf24" />
-        <text x="0" y="38" fontSize="9" style={{ fill: '#6b7a93' }}>worse</text>
-        <text x={W} y="38" fontSize="9" textAnchor="end" style={{ fill: '#6b7a93' }}>flooding reduced</text>
+      <svg className="dl-svg" viewBox={`0 0 ${W} 44`} width="100%" role="img"
+        aria-label={`Total node flooding ${sgn(med)} by ${fmt(Math.abs(med))} cubic metres (median) across ${n} scenarios, envelope ${fmt(lo)} to ${fmt(hi)}`}>
+        <line x1={W / 2} y1="4" x2={W / 2} y2="28" stroke="rgba(255,255,255,.3)" />
+        <line x1={x(lo)} y1="16" x2={x(hi)} y2="16" stroke="#fbbf24" strokeWidth="6" strokeLinecap="round" opacity=".55" />
+        <circle cx={x(med)} cy="16" r="5" fill="#fbbf24" />
+        <text x="2" y="40" fontSize="9" style={{ fill: '#6b7a93' }}>← flooding increased</text>
+        <text x={W} y="40" fontSize="9" textAnchor="end" style={{ fill: '#6b7a93' }}>flooding reduced →</text>
       </svg>
       <div style={{ font: '12px/1.5 var(--font-mono)', color: 'var(--muted-foreground)' }}>
-        Total node flooding changes by <b style={{ color: '#fff' }}>{fmt(med)} m³</b> (median){n > 1 && <> across {n} scenarios, envelope {fmt(lo)} to {fmt(hi)} m³</>}
-        {cf.fraction_decreased != null && <> · decreased in {fmt(cf.fraction_decreased * 100)} % of the {n} scenarios</>}
-        {down != null && <> · downstream nodes {down < 0 ? <b style={{ color: '#fb7185' }}>worse by {fmt(-down)} m³</b> : `change ${fmt(down)} m³`}</>}
+        Total node flooding {sgn(med)} by <b style={{ color: '#fff' }}>{fmt(Math.abs(med))} m³</b> (median)
+        {n > 1 && <> across {n} sampled scenarios, envelope {fmt(lo)} to {fmt(hi)} m³</>}
+        {cf.fraction_decreased_total != null && <> · reduced in {fmt(cf.fraction_decreased_total * 100)} % of scenarios</>}
+        {down != null && <> · downstream nodes {down < 0 ? <b style={{ color: '#fb7185' }}>worse by {fmt(-down)} m³</b> : `change by ${fmt(down)} m³`}</>}
         {worse > 0 && <> · <b style={{ color: '#fb7185' }}>non-monotonic: downstream worsened in {fmt(worse * 100)} % of scenarios</b></>}
       </div>
     </div>
@@ -239,10 +244,12 @@ export function CfRow({ name, cf }) {
 
 /* ---- fair comparison (official vs reconciled), whiskers = p05..p95 across n_ensemble ---- */
 export function FairComparison({ official, reconciled }) {
+  const n = official.csi.n_ensemble
   const rows = [['csi', 'CSI', false], ['f1', 'F1', false], ['depth_mae_m', 'Depth MAE ↓', true]]
   const W = 520
   return (
-    <svg className="dl-svg" viewBox={`0 0 ${W} ${rows.length * 64 + 10}`} width="100%" role="img" aria-label="Held-out synthetic score, official versus reconciled network">
+    <>
+    <svg className="dl-svg" viewBox={`0 0 ${W} ${rows.length * 64}`} width="100%" role="img" aria-label="Held-out synthetic score, official versus reconciled network">
       {rows.map(([key, label, lowerBetter], i) => {
         const y = 6 + i * 64
         const max = lowerBetter ? Math.max(official[key].p95, reconciled[key].p95) * 1.2 : 1
@@ -264,11 +271,13 @@ export function FairComparison({ official, reconciled }) {
           </g>
         )
       })}
-      <g transform={`translate(150 ${rows.length * 64 - 6})`}>
-        <rect width="10" height="10" fill="#94a3b8" /><text x="14" y="9" fontSize="10">official network</text>
-        <rect x="130" width="10" height="10" fill="#38bdf8" /><text x="144" y="9" fontSize="10">reconciled network (median, whisker p05–p95, n = {official.csi.n_ensemble})</text>
-      </g>
     </svg>
+    <div className="dl-legend">
+      <span><i style={{ background: '#94a3b8' }} />Official network</span>
+      <span><i style={{ background: '#38bdf8' }} />Reconciled network</span>
+      <span>bar = median, whisker = p05 to p95 over {n} accepted parameter sets; held-out synthetic storm</span>
+    </div>
+    </>
   )
 }
 
