@@ -69,7 +69,7 @@ where = ["src"]
 line-length = 100
 target-version = ["py310", "py311"]
 # keep in sync with [tool.ruff] extend-exclude (legacy role directories, see comment there)
-force-exclude = "^/(src/floodtwin/(geo|evidence|swmm|surface|calib|cf)|tests/(geo|evidence|swmm|surface|calib|cf)|reports|notebooks)/"
+force-exclude = "^/(src/floodtwin/(geo|evidence|swmm|surface|calib|cf)|tests/(geo|evidence|swmm|surface|calib|cf)|reports|notebooks|web)/"
 
 [tool.ruff]
 # Roles A and B landed before the lint config existed and are not yet ruff/black clean. Each role opts
@@ -79,7 +79,7 @@ extend-exclude = [
     "src/floodtwin/geo", "src/floodtwin/evidence", "src/floodtwin/swmm", "src/floodtwin/surface",
     "src/floodtwin/calib", "src/floodtwin/cf",
     "tests/geo", "tests/evidence", "tests/swmm", "tests/surface", "tests/calib", "tests/cf",
-    "reports", "notebooks",
+    "reports", "notebooks", "web",
 ]
 line-length = 100
 target-version = "py310"
