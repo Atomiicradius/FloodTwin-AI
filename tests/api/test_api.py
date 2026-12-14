@@ -209,3 +209,9 @@ def test_scenarios_link_to_registry_runs(client):
     assert set(runs.values()) <= set(sc["provenance"]["run_ids"])
     m = client.get(f"/v1/runs/{runs['mapped_only']}").json()["data"]["manifest"]
     assert m["connector_mode"] == "mapped_only"
+
+
+def test_scenarios_report_semantic_network_version(client):
+    """b_synthetic_verification.json carries the semantic network_version (686ff654...), not a file hash."""
+    prov = client.get("/v1/scenarios").json()["provenance"]
+    assert prov["network_version"] == "686ff654f522c87f"

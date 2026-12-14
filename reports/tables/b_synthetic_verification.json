@@ -766,7 +766,8 @@
       }
     ]
   },
-  "network_version_sha16": "f1f79b3d5c8c4a99",
+  "network_gpkg_file_sha16": "f1f79b3d5c8c4a99",
+  "network_version": "686ff654f522c87f",
   "seed": 20261213,
   "vertical_slice": {
     "mapped_only": {

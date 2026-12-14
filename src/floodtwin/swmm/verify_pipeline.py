@@ -86,7 +86,12 @@ def run_verification(
     mask_path = catchment_dir / "terrain" / "catchment_mask.tif"
 
     network = load_network_gpkg(net_path)
-    net_hash = sha256_file(net_path)[:16]
+    val_json = catchment_dir / "network_v2_validation.json"
+    if val_json.exists():
+        net_hash = str(json.loads(val_json.read_text(encoding="utf-8"))["network_version"])
+    else:
+        net_hash = sha256_file(net_path)[:16]
+    net_file_sha256 = sha256_file(net_path)
     ranges = load_parameter_ranges()
     events = load_events_config()
 
@@ -312,7 +317,8 @@ def run_verification(
         "exp_class": "B_synthetic",
         "caveat": "Synthetic verification on domlur_a25_b13 network_v2; NOT Class C historical validation (Gate 1 not met).",
         "catchment_id": catchment_id,
-        "network_version_sha16": net_hash,
+        "network_version": net_hash,
+        "network_gpkg_file_sha256": net_file_sha256,
         "seed": seed,
         "budget_n": budget_n,
         "vertical_slice": {

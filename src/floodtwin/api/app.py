@@ -269,7 +269,7 @@ def create_app(root: Path | str | None = None) -> FastAPI:
                 producer="Role B (swmm verify_pipeline)",
                 catchment_id=rep.get("catchment_id"),
                 catchment_status=repo.catchment_meta(str(rep.get("catchment_id"))).get("status"),
-                network_version=rep.get("network_version_sha16"),
+                network_version=rep.get("network_version"),
                 caveats=cav,
             ),
             cls,
