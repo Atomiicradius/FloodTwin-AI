@@ -16,6 +16,7 @@ data/processed/**
 
 # results are regenerated; reports/ (markdown, figures, tables, evidence json) is tracked
 results/
+!tests/fixtures/**/results/
 
 # python / tooling
 __pycache__/

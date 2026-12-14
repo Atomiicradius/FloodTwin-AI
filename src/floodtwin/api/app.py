@@ -16,7 +16,7 @@ from floodtwin.api.envelope import Envelope, Provenance, wrap
 from floodtwin.api.repo import NotFound, Repo
 from floodtwin.common import vocab
 from floodtwin.common.paths import repo_root
-from floodtwin.common.registry import get_run, list_runs
+from floodtwin.common.registry import find_runs_by_manifest_field, get_run, list_runs
 
 API_VERSION = "0.1.0"
 DEFAULT_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173"]
@@ -279,8 +279,21 @@ def create_app(root: Path | str | None = None) -> FastAPI:
     def scenarios() -> dict[str, Any]:
         """Vertical-slice scenario results (mapped-only vs with proposed connectors)."""
         rep, p, cls = _report("scenario")
-        data = {"seed": rep.get("seed"), "scenarios": rep.get("vertical_slice", {})}
-        return wrap(data, cls, p)
+        scenarios = {k: dict(v) for k, v in rep.get("vertical_slice", {}).items()}
+        con = repo.open_registry()
+        try:
+            for mode, sc in scenarios.items():
+                # link each scenario to its registry run: same connector mode and flood volume
+                sc["run_id"] = None
+                for rid in find_runs_by_manifest_field(con, "connector_mode", mode):
+                    vol = (get_run(con, rid) or {}).get("manifest", {}).get("total_flood_volume_m3")
+                    if vol is not None and abs(vol - sc.get("total_flood_volume_m3", -1.0)) < 0.01:
+                        sc["run_id"] = rid
+                        p.run_ids.append(rid)
+                        break
+        finally:
+            con.close()
+        return wrap({"seed": rep.get("seed"), "scenarios": scenarios}, cls, p)
 
     @app.get("/v1/counterfactuals", response_model=Envelope, tags=["results"])
     def counterfactuals() -> dict[str, Any]:

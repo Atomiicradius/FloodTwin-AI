@@ -1,0 +1,86 @@
+{
+  "active_connector_ids": [],
+  "apply_evidence_status": true,
+  "catchment_id": "domlur_a25_b13",
+  "config_hash": "24556cbcf621d97908af82ef1abb5fa12f833c2882cb2c30b451f57a240aa1a6",
+  "connector_mode": "mapped_only",
+  "continuity_errors": {
+    "flow_routing_pct": 0.019,
+    "runoff_pct": -0.004
+  },
+  "end_time_utc": "2026-12-14T15:24:47.715851+00:00",
+  "event_id": "20260101_domlur_syn_mod",
+  "exp_class": "B_synthetic",
+  "flooded_node_count": 52,
+  "git_commit": "d0a0386c57f5323c63d819e979f03e942b3c8808",
+  "git_dirty": true,
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+  },
+  "input_file_hashes": {
+    "catchment_mask": "17634edfc014bf91a8f4349501b47645cfa90add8c6196aa565754fb7802f1ae",
+    "dem_conditioned": "94add6dd2b38543dd27d54dc594b6cfeb1220e7b4d657d870148ccc36d875019",
+    "network_gpkg": "a79e7424fc5b0ccdc44a39804c424352fe53b26103dc56de0d377162e3235ec0"
+  },
+  "model_inp_hash": "fd2a3a9facffac02b37dfb7b260a75bacf9ddd2bd5998a35c760958986f135d5",
+  "model_version": "role_b_v1",
+  "modifications": [],
+  "network_version": "a79e7424fc5b0ccd",
+  "param_set_hash": "b31dd3d925c2ac8e9378c1da19ceb009e9a77e524a2e09f64bdc35477842f255",
+  "params": {
+    "blockage_fraction": 0.3,
+    "burial_depth_m": 2.0,
+    "conduit_diameter_m": 0.85,
+    "conduit_manning_n": 0.024,
+    "imperviousness": 0.675,
+    "infiltration_green_ampt_conductivity_mm_per_hr": 15.1,
+    "infiltration_green_ampt_initial_deficit": 0.225,
+    "infiltration_green_ampt_suction_mm": 182.9,
+    "invert_elevation_offset_m": 0.0,
+    "outlet_condition_stage_m": 0.5,
+    "rainfall_scale": 1.0,
+    "status_capacity_factor": 0.6
+  },
+  "run_id": "20261214T152441Z_ad16fec5",
+  "runtime_s": 6.2321,
+  "scenario_id": "domlur_syn_mapped",
+  "seed": 20261213,
+  "software_versions": {
+    "geopandas": "1.2.1",
+    "numpy": "2.3.5",
+    "pandas": "3.1.2",
+    "pyswmm": "2.2.0",
+    "python": "3.11.18",
+    "rasterio": "1.4.4",
+    "scipy": "1.17.1",
+    "swmm.toolkit": "0.17.0"
+  },
+  "start_time_utc": "2026-12-14T15:24:41.484056+00:00",
+  "status": "ok",
+  "subcatchment_count": 63,
+  "surface_spreading": {
+    "assumptions": {
+      "cell_area_m2": 900.0,
+      "connectivity": 8,
+      "dem_resolution_note": "Copernicus GLO-30 (~30 m) DSM. Quasi-static volume-fill approximation (no momentum, no overland flow routing). Cannot resolve street-scale curbs, roadside drains, or micro-topography.",
+      "min_flood_depth_m": 0.01,
+      "quasi_static_no_momentum": true,
+      "unmatched_volume_m3": 0.0
+    },
+    "flooded_area_m2": 770400.0,
+    "max_depth_m": 2.908,
+    "method": "priority_flood_volume_fill_quasi_static",
+    "out_depth_path": "results\\b_synthetic_verification\\slice_mapped\\inundation.tif",
+    "out_extent_path": "results\\b_synthetic_verification\\slice_mapped\\extent_mask.tif",
+    "per_node_spread_summary_path": "results\\b_synthetic_verification\\slice_mapped\\per_node_spread_summary.parquet",
+    "total_input_volume_m3": 1346723.5952,
+    "total_spread_volume_m3": 1346723.5952,
+    "volume_rel_error": 0.0
+  },
+  "total_catchment_area_ha": 2748.87,
+  "total_flood_volume_m3": 1346723.5952,
+  "virtual_outfall_nodes": [
+    "VOUT_N785411_1438075"
+  ]
+}

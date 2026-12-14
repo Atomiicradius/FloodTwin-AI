@@ -9,6 +9,7 @@ from floodtwin.common import Modification, ScenarioSpec, make_run_id, write_mani
 from floodtwin.common.registry import (
     RegistryError,
     connect,
+    find_runs_by_manifest_field,
     get_run,
     index_directory,
     index_manifest,
@@ -154,3 +155,16 @@ def test_cli_roundtrip(tmp_path, capsys):
     assert main(["check", "--db", db]) == 0
     out = capsys.readouterr().out
     assert "indexed 1 run(s)" in out and "B_synthetic" in out and "registry ok" in out
+
+
+def test_find_runs_by_manifest_field(tmp_path):
+    rid, d = _make_run(tmp_path / "res", seed=1)
+    m = json.loads((d / "manifest.json").read_text())
+    m["connector_mode"] = "mapped_only"
+    (d / "manifest.json").write_text(json.dumps(m))
+    con = connect(tmp_path / "reg.sqlite")
+    index_manifest(con, d / "manifest.json")
+    assert find_runs_by_manifest_field(con, "connector_mode", "mapped_only") == [rid]
+    assert find_runs_by_manifest_field(con, "connector_mode", "other") == []
+    with pytest.raises(ValueError):
+        find_runs_by_manifest_field(con, "a'; drop", "x")

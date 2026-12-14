@@ -276,6 +276,17 @@ def list_runs(
     return [dict(r) for r in con.execute(sql, args)]
 
 
+def find_runs_by_manifest_field(con: sqlite3.Connection, key: str, value: str) -> list[str]:
+    """Run ids whose manifest has top-level ``key`` equal to ``value`` (string compare)."""
+    if not key.replace("_", "").isalnum():
+        raise ValueError(f"invalid manifest key {key!r}")
+    rows = con.execute(
+        "SELECT run_id FROM runs WHERE json_extract(manifest_json, ?) = ? ORDER BY start_time_utc, run_id",
+        (f"$.{key}", value),
+    )
+    return [r[0] for r in rows]
+
+
 def get_run(con: sqlite3.Connection, run_id: str) -> dict[str, Any] | None:
     """One run with its full ``manifest`` and its ``outputs``, or ``None`` if unknown."""
     r = con.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
