@@ -200,3 +200,12 @@ def test_toy_network_served(tmp_path):
     assert body["data"]["link_evidence_status"] == {"DISPUTED": 1, "SUPPORTED": 4, "UNVERIFIED": 2}
     links = c.get("/v1/catchments/toy_catchment/layers/links").json()["data"]["features"]
     assert len(links) == 7 and links[0]["geometry"] is None
+
+
+def test_scenarios_link_to_registry_runs(client):
+    sc = client.get("/v1/scenarios").json()
+    runs = {k: v["run_id"] for k, v in sc["data"]["scenarios"].items()}
+    assert all(runs.values()) and len(set(runs.values())) == 2
+    assert set(runs.values()) <= set(sc["provenance"]["run_ids"])
+    m = client.get(f"/v1/runs/{runs['mapped_only']}").json()["data"]["manifest"]
+    assert m["connector_mode"] == "mapped_only"

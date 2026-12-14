@@ -1,0 +1,72 @@
+{
+  "active_connector_ids": [
+    "C01_N784451_1437708",
+    "C02_N784515_1439015",
+    "C03_N785411_1438075",
+    "C04_N786216_1435596",
+    "C05_N786564_1438449"
+  ],
+  "apply_evidence_status": true,
+  "catchment_id": "domlur_a25_b13",
+  "config_hash": "24556cbcf621d97908af82ef1abb5fa12f833c2882cb2c30b451f57a240aa1a6",
+  "connector_mode": "with_all_connectors",
+  "continuity_errors": {
+    "flow_routing_pct": 0.006,
+    "runoff_pct": -0.005
+  },
+  "end_time_utc": "2026-12-14T15:26:24.225167+00:00",
+  "event_id": "20260102_domlur_syn_ext",
+  "exp_class": "B_synthetic",
+  "flooded_node_count": 65,
+  "git_commit": "d0a0386c57f5323c63d819e979f03e942b3c8808",
+  "git_dirty": true,
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+  },
+  "input_file_hashes": {
+    "catchment_mask": "17634edfc014bf91a8f4349501b47645cfa90add8c6196aa565754fb7802f1ae",
+    "dem_conditioned": "94add6dd2b38543dd27d54dc594b6cfeb1220e7b4d657d870148ccc36d875019",
+    "network_gpkg": "a79e7424fc5b0ccdc44a39804c424352fe53b26103dc56de0d377162e3235ec0"
+  },
+  "model_inp_hash": "f315c6551720acb24f7bd0e073d4c21ce1bf5d58dd2933d5fd6836615beec5c8",
+  "model_version": "role_b_v1",
+  "modifications": [],
+  "network_version": "a79e7424fc5b0ccd",
+  "param_set_hash": "b347b90fbef5aa3efc073e73dba7fb26e5965864a154f11a967b973b46577873",
+  "params": {
+    "blockage_fraction": 0.3,
+    "burial_depth_m": 2.25,
+    "conduit_diameter_m": 0.8355195358999479,
+    "conduit_manning_n": 0.027124737664843315,
+    "imperviousness": 0.8185697030074566,
+    "infiltration_green_ampt_conductivity_mm_per_hr": 24.45561467722292,
+    "infiltration_green_ampt_initial_deficit": 0.225,
+    "infiltration_green_ampt_suction_mm": 182.9,
+    "invert_elevation_offset_m": 0.0,
+    "outlet_condition_stage_m": 0.5,
+    "rainfall_scale": 1.1287327108639538,
+    "status_capacity_factor": 0.8009679003131809
+  },
+  "run_id": "20261214T152623Z_34c7ae05",
+  "runtime_s": 0.8803,
+  "scenario_id": "cf_base_00",
+  "seed": 20261313,
+  "software_versions": {
+    "geopandas": "1.2.1",
+    "numpy": "2.3.5",
+    "pandas": "3.1.2",
+    "pyswmm": "2.2.0",
+    "python": "3.11.18",
+    "rasterio": "1.4.4",
+    "scipy": "1.17.1",
+    "swmm.toolkit": "0.17.0"
+  },
+  "start_time_utc": "2026-12-14T15:26:23.344435+00:00",
+  "status": "ok",
+  "subcatchment_count": 67,
+  "surface_spreading": null,
+  "total_catchment_area_ha": 2748.87,
+  "total_flood_volume_m3": 3331242.2204,
+  "virtual_outfall_nodes": []
+}
