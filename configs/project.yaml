@@ -21,6 +21,7 @@ paths:               # relative to the repository root
   data_curated: data/curated
   data_manifest: data/MANIFEST.yaml
   results: results
+  registry_db: results/registry.sqlite   # run registry index (rebuildable from manifests)
   reports: reports
   configs: configs
 

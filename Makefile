@@ -5,6 +5,7 @@
 #   make env-all  ... plus the geo + SWMM stack      (pip install -e ".[all]")
 #   make lint     ruff + black --check + mypy (common/)
 #   make test     pytest with coverage
+#   make registry rebuild/refresh the run registry index from results/**/manifest.json
 #   make validate check contracts, configs and any network handoff present
 #   make toy      toy-network contract checks
 #   make all      lint + test + validate
@@ -12,7 +13,7 @@
 PY ?= python
 export PYTHONPATH := src
 
-.PHONY: env env-all data lint format test validate toy slice calibrate report web all
+.PHONY: registry env env-all data lint format test validate toy slice calibrate report web all
 
 env:
 	$(PY) -m pip install -e ".[dev]"
@@ -44,6 +45,11 @@ validate:
 # Role B adds a toy .inp fixture and marks tests with @pytest.mark.toy.
 toy:
 	$(PY) -m pytest tests/common -k toy -q
+
+registry:
+	$(PY) -m floodtwin.common.registry index
+	$(PY) -m floodtwin.common.registry check
+	$(PY) -m floodtwin.common.registry list
 
 slice:
 	$(PY) -m floodtwin.swmm.verify_pipeline

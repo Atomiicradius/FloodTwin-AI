@@ -88,6 +88,7 @@ ignore = ["E501"]  # black owns line length
 "src/floodtwin/**/verify_pipeline.py" = ["T20"]
 "src/floodtwin/**/__main__.py" = ["T20"]
 "src/floodtwin/common/validate.py" = ["T20"]
+"src/floodtwin/common/registry.py" = ["T20"]
 "src/floodtwin/geo/*.py" = ["T20"]
 "tests/**" = ["T20", "B011"]
 

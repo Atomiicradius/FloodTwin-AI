@@ -47,6 +47,7 @@ class Paths:
     data_curated: Path
     data_manifest: Path
     results: Path
+    registry_db: Path
     reports: Path
     configs: Path
 
@@ -67,6 +68,7 @@ def get_paths(root: Path | None = None) -> Paths:
         data_curated=base / p["data_curated"],
         data_manifest=base / p["data_manifest"],
         results=base / p["results"],
+        registry_db=base / p["registry_db"],
         reports=base / p["reports"],
         configs=base / p["configs"],
     )
