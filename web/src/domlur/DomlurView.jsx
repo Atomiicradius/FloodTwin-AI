@@ -119,7 +119,8 @@ export default function DomlurView() {
                 envs={[scen.env]}>
                 <ScenarioBars items={Object.entries(scen.env.data.scenarios).map(([k, v], i) => ({
                   label: MODES[k], value: v.total_flood_volume_m3, color: i ? '#a78bfa' : '#38bdf8',
-                  sub: `${v.flooded_node_count} of 69 nodes flooded · max ponded depth (surface spreading) ${fmt(v.surface_spreading.max_depth_m, 2)} m`,
+                  sub: `${v.flooded_node_count} of 69 nodes flooded`,
+                  sub2: `max ponded depth (surface spreading) ${fmt(v.surface_spreading.max_depth_m, 2)} m`,
                 }))} />
                 <div className="dl-stats">
                   <Stat label="Flooded nodes" value={sc.flooded_node_count} unit="of 69" />

@@ -209,9 +209,9 @@ export function ScenarioBars({ items }) {
   const max = Math.max(...items.map((i) => i.value))
   const W = 520
   return (
-    <svg className="dl-svg" viewBox={`0 0 ${W} ${items.length * 54 + 28}`} width="100%" role="img" aria-label="Total simulated node flooding by scenario">
+    <svg className="dl-svg" viewBox={`0 0 ${W} ${items.length * 68 + 20}`} width="100%" role="img" aria-label="Total simulated node flooding by scenario">
       {items.map((it, i) => {
-        const y = 12 + i * 54
+        const y = 12 + i * 68
         const w = (it.value / max) * (W - 170 - 120)
         return (
           <g key={it.label}>
@@ -219,6 +219,7 @@ export function ScenarioBars({ items }) {
             <rect x="170" y={y} width={Math.max(2, w)} height="22" rx="5" fill={it.color} opacity=".9" />
             <text x={170 + w + 8} y={y + 15} fontSize="11">{fmt(it.value)} m³</text>
             <text x="170" y={y + 38} fontSize="10" style={{ fill: '#6b7a93' }}>{it.sub}</text>
+            <text x="170" y={y + 51} fontSize="10" style={{ fill: '#6b7a93' }}>{it.sub2}</text>
           </g>
         )
       })}
