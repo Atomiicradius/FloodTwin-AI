@@ -12,10 +12,13 @@ CLI::
     python -m floodtwin.common.validate all
     python -m floodtwin.common.validate network data/processed/<catchment>/network_v2.gpkg
     python -m floodtwin.common.validate ranges | events
+    python -m floodtwin.common.validate ensemble <ensemble_summary.json>
+    python -m floodtwin.common.validate gnn <gnn_benchmark.json>
 """
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import sys
 from collections.abc import Iterable
@@ -29,6 +32,7 @@ from floodtwin.common import vocab
 from floodtwin.common.crs import PROJECT_EPSG
 from floodtwin.common.ids import is_catchment_id, is_event_id
 from floodtwin.common.paths import repo_root
+from floodtwin.common.result_schemas import validate_ensemble_summary, validate_gnn_benchmark
 
 
 class SchemaError(ValueError):
@@ -268,6 +272,13 @@ def validate_events(cfg: dict[str, Any]) -> list[str]:
     return problems
 
 
+def _load_json(path: Path) -> dict[str, Any]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise SchemaError([f"{path}: must be a JSON object"])
+    return data
+
+
 def _load_yaml(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
@@ -291,6 +302,13 @@ def validate_all(root: Path | None = None) -> dict[str, list[str]]:
     )
     for gpkg in sorted((base / "data" / "processed").glob("*/network_v*.gpkg")):
         out[str(gpkg.relative_to(base).as_posix())] = validate_network_gpkg(gpkg)
+    results = base / "results"
+    for pattern, fn in (
+        ("ensemble_summary*.json", validate_ensemble_summary),
+        ("gnn_benchmark*.json", validate_gnn_benchmark),
+    ):
+        for f in sorted(results.rglob(pattern)) if results.is_dir() else []:
+            out[str(f.relative_to(base).as_posix())] = fn(_load_json(f))
     return out
 
 
@@ -307,6 +325,10 @@ def main(argv: list[str] | None = None) -> int:
         results = {
             "ranges.yaml": validate_ranges(_load_yaml(repo_root() / "configs/params/ranges.yaml"))
         }
+    elif what == "ensemble" and len(args) == 2:
+        results = {args[1]: validate_ensemble_summary(_load_json(Path(args[1])))}
+    elif what == "gnn" and len(args) == 2:
+        results = {args[1]: validate_gnn_benchmark(_load_json(Path(args[1])))}
     elif what == "events":
         results = {"events.yaml": validate_events(_load_yaml(repo_root() / "configs/events.yaml"))}
     else:

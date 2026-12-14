@@ -75,6 +75,29 @@ def run_scenario(spec: ScenarioSpec, out_dir: Path) -> RunResult: ...
 
 `catchment_id`: lowercase slug, e.g. `koramangala_v`. `event_id`: `YYYYMMDD_<catchment>`; `run_id`: ULID or timestamp + short hash. Segment/node IDs never change between network versions unless the geometry changed; keep a `id_map` file when they must.
 
+### 6.7 Ensemble summary (C → D; PROPOSED, D-008)
+
+File: `results/<ensemble_id>/ensemble_summary.json`, written by Role C, read by the API and dashboard. Validator: `floodtwin.common.result_schemas.validate_ensemble_summary` (`python -m floodtwin.common.validate ensemble <file>`).
+
+- Header (all results): `schema_version` (1), `exp_class` (6.x vocabulary), `catchment_id`, `network_version`, `model_version`, `seed`.
+- `ensemble_id`, `event_id`, `n_scenarios` (int >= 1), `interval_pct` (e.g. `[5, 95]`), optional `run_ids` (length must equal `n_scenarios`), `limitations` (non-empty list).
+- `outputs[]`: `name`, `unit`, `scope` (`total|node|downstream`), `node_id` (required unless `total`), `n` (<= `n_scenarios`), `median`, `p05`, `p95`, `envelope_min`, `envelope_max` with `envelope_min <= p05 <= median <= p95 <= envelope_max`, optional `fraction_flooded` in [0, 1].
+- `counterfactuals[]` (optional): `modification` (as in 6.2), `n`, `delta_flood_m3` (same interval fields; `ΔFlood = baseline − counterfactual`), `fraction_decreased` and `fraction_downstream_worsened` (only if computed), `downstream_worsened_nodes` (required, may be empty).
+- `interactions[]` (optional): `factors`, `design` (`full_factorial` for 1–6 factors, else `shapley_permutation`), `individual_effects_m3` (one entry per factor), `combined_effect_m3`, `interaction_effect_m3` (for a full factorial it must equal combined − sum of individual).
+
+Language: the interval is a *scenario envelope*. Field names containing "bound" are rejected (P13). A GNN may never produce these numbers (P9).
+
+### 6.8 GNN benchmark result (C → D; PROPOSED, D-008)
+
+File: `results/<benchmark_id>/gnn_benchmark.json`. Validator: `validate_gnn_benchmark` (`python -m floodtwin.common.validate gnn <file>`). Implements the mandatory benchmark of technical-specs §5.9 (P10).
+
+- Header as in 6.7, plus `benchmark_id`, `final_claims_source` (must be `"SWMM"`, P9), `hardware` (CPU/GPU/memory notes), `limitations` (non-empty).
+- `targets[]`: `name`, `unit`, `mae`, `rmse` (>= mae), `relative_error`, `n_test`, `split` (`heldout_event|heldout_param_region`; `random` alone is rejected because extrapolation must be tested).
+- `timing` (seconds): `t_gen_setup_s`, `t_single_swmm_s`, `t_training_data_s`, `t_training_s`, `t_inference_s_per_scenario`, `t_verification_s`. `T_SWMM(N) = t_gen_setup_s + N·t_single_swmm_s`; `T_GNN(N) = t_training_data_s + t_training_s + N·t_inference_s_per_scenario + t_verification_s`.
+- `tested_n_range` `[min_n, max_n]`, `break_even_n` (smallest N with `T_GNN <= T_SWMM`, or `null`). The validator recomputes it from `timing`; `null` requires `break_even_note` to contain "no break-even in tested range" (also when the break-even lies above `max_n`).
+- `reverification`: `n_sampled` (>= 1 GNN-screened scenarios re-run in SWMM), `agreement_fraction` in [0, 1].
+- Optional `learning_curve[]` (`n_train`, `mae`) and `ablation_no_physics`.
+
 ---
 
 ## Geospatial and unit conventions

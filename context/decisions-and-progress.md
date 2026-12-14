@@ -101,3 +101,12 @@ Decision:
 Reason: unblock B and C, make "clone to toy pipeline" reproducible, and keep schema changes visible.
 Impact on scope/claims: none. No scientific parameter or threshold is introduced.
 Reversible? Y
+
+### D-008: Result schemas for ensemble summaries and the GNN benchmark — PROPOSED by Role D, needs Role C review   (2026-12-14, Role D)
+Context: Role C has not delivered, and the dashboard and API need a stable shape to read. technical-specs §5.8–5.9 and team-plan §4 Role C define the content (median, interval, fraction of scenarios improved, interactions; runtime, error, training cost, break-even) but not the file format.
+Options considered: (a) wait for Role C; (b) define the contract now from the specs and let Role C amend it; (c) have the dashboard read ad-hoc JSON (rejected: silent interface, hard rule 8).
+Decision (proposed): (b). data-and-contracts.md §6.7 (ensemble summary) and §6.8 (GNN benchmark), with validators in `floodtwin.common.result_schemas` (also run by `make validate` for any `results/**/ensemble_summary*.json` and `gnn_benchmark*.json`). Encoded rules: `exp_class` mandatory; intervals are scenario envelopes (field names with "bound" rejected); fractions only if computed; downstream nodes always reported; `final_claims_source` must be `SWMM`; a random-only test split is rejected; the reported break-even must match the reported timings or be `null` with the "no break-even in tested range" note.
+Reason: P9, P10, P13 become machine-checked, and Role C can build against a fixed target. Role C may change field names through a PR that touches §6.7/§6.8 and approval from Role D.
+Impact on scope/claims: none. No result exists yet; the schemas contain no numbers.
+Reversible? Y
+
