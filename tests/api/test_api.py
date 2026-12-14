@@ -227,3 +227,13 @@ def test_catchment_identity_is_semantic_network_version(client):
     assert (
         layer["provenance"]["network_version"] != "60466023aaac0ce1"
     )  # v1 value in Role A manifest.json
+
+
+def test_runs_expose_runtime_continuity_and_model_hash(client):
+    rows = client.get("/v1/runs").json()["data"]
+    assert rows
+    for r in rows:
+        assert r["runtime_s"] > 0 and r["start_time_utc"] < r["end_time_utc"]
+        assert r["model_inp_hash"] and len(r["model_inp_hash"]) == 64
+        assert r["continuity_runoff_pct"] is not None and r["continuity_routing_pct"] is not None
+        assert r["param_set_hash"] and r["git_dirty"] in (0, 1)

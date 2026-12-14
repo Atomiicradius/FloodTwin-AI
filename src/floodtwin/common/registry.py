@@ -30,7 +30,7 @@ from floodtwin.common.paths import get_paths
 from floodtwin.common.timeutil import parse_utc
 from floodtwin.common.vocab import EXP_CLASS_VALUES
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # v2: model_inp_hash and the two continuity-error columns
 HEX_LEN_MIN = 8  # config_hash may be a 16-char short hash or a full SHA-256
 
 REQUIRED_MANIFEST_KEYS = (
@@ -62,6 +62,9 @@ CREATE TABLE IF NOT EXISTS runs (
     start_time_utc  TEXT NOT NULL,
     end_time_utc    TEXT NOT NULL,
     runtime_s       REAL NOT NULL,
+    model_inp_hash  TEXT,
+    continuity_runoff_pct  REAL,
+    continuity_routing_pct REAL,
     manifest_path   TEXT NOT NULL,
     manifest_sha256 TEXT NOT NULL,
     manifest_json   TEXT NOT NULL,
@@ -95,6 +98,16 @@ _COLUMNS = (
     "start_time_utc",
     "end_time_utc",
     "runtime_s",
+    "model_inp_hash",
+    "continuity_runoff_pct",
+    "continuity_routing_pct",
+)
+
+# columns added after schema v1: existing databases are migrated in place by ``connect``
+_V2_COLUMNS = (
+    ("model_inp_hash", "TEXT"),
+    ("continuity_runoff_pct", "REAL"),
+    ("continuity_routing_pct", "REAL"),
 )
 
 
@@ -141,6 +154,17 @@ def validate_manifest(m: dict[str, Any]) -> list[str]:
     rt = m["runtime_s"]
     if isinstance(rt, bool) or not isinstance(rt, (int, float)) or rt < 0:
         problems.append(f"runtime_s must be a non-negative number, got {rt!r}")
+    inp = m.get("model_inp_hash")
+    if inp is not None and not _is_hex(inp):
+        problems.append(f"model_inp_hash {inp!r} is not a hex digest")
+    ce = m.get("continuity_errors")
+    if ce is not None:
+        if not isinstance(ce, dict):
+            problems.append("continuity_errors must be an object")
+        else:
+            for k, v in ce.items():
+                if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float))):
+                    problems.append(f"continuity_errors[{k!r}] must be a number or null, got {v!r}")
     return problems
 
 
@@ -153,8 +177,14 @@ def connect(db_path: Path | str) -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(_DDL)
+    have = {r["name"] for r in con.execute("PRAGMA table_info(runs)")}
+    for name, typ in _V2_COLUMNS:
+        if name not in have:
+            con.execute(
+                f"ALTER TABLE runs ADD COLUMN {name} {typ}"
+            )  # old rows stay NULL until re-indexed
     con.execute(
-        "INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)",
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)",
         (str(SCHEMA_VERSION),),
     )
     con.commit()
@@ -172,6 +202,12 @@ def connect_readonly(db_path: Path | str) -> sqlite3.Connection:
         raise RegistryError(f"{path}: registry database not found (run `make registry`)")
     con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
+    have = {r["name"] for r in con.execute("PRAGMA table_info(runs)")}
+    if not {name for name, _ in _V2_COLUMNS} <= have:
+        con.close()
+        raise RegistryError(
+            f"{path}: registry schema is older than v{SCHEMA_VERSION} (run `make registry`)"
+        )
     return con
 
 
@@ -205,6 +241,9 @@ def index_manifest(con: sqlite3.Connection, manifest_path: Path | str) -> str:
     except ValueError:
         stored_path = path.as_posix()
     row = {c: manifest.get(c) for c in _COLUMNS}
+    ce = manifest.get("continuity_errors") or {}
+    row["continuity_runoff_pct"] = ce.get("runoff_pct")
+    row["continuity_routing_pct"] = ce.get("flow_routing_pct")
     if row["git_dirty"] is not None:
         row["git_dirty"] = int(bool(row["git_dirty"]))
     run_id = str(manifest["run_id"])
@@ -339,11 +378,13 @@ def validate_registry(con: sqlite3.Connection, root: Path | None = None) -> list
 
 
 def _fmt(rows: Iterable[dict[str, Any]]) -> str:
-    lines = [f"{'run_id':<30} {'exp_class':<13} {'seed':>10}  {'event_id':<26} git"]
+    lines = [
+        f"{'run_id':<30} {'exp_class':<13} {'seed':>10}  {'event_id':<26} {'runtime_s':>9} git"
+    ]
     for r in rows:
         git = (r["git_commit"] or "-")[:8] + ("*" if r["git_dirty"] else "")
         lines.append(
-            f"{r['run_id']:<30} {r['exp_class']:<13} {r['seed']:>10}  {str(r['event_id']):<26} {git}"
+            f"{r['run_id']:<30} {r['exp_class']:<13} {r['seed']:>10}  {str(r['event_id']):<26} {r['runtime_s']:>9.2f} {git}"
         )
     return "\n".join(lines)
 
