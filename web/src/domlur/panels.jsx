@@ -330,6 +330,7 @@ const paramLabel = (k) => PARAM_LABELS[k] ?? k.replaceAll('_', ' ')
 
 export function Identifiability({ rows }) {
   return (
+    <div style={{ overflowX: 'auto' }}>
     <table className="dl-table">
       <thead><tr><th>Parameter</th><th>Provenance</th><th>Prior range</th><th>Accepted median [p05–p95]</th><th>Result</th></tr></thead>
       <tbody>
@@ -344,13 +345,15 @@ export function Identifiability({ rows }) {
         ))}
       </tbody>
     </table>
+    </div>
   )
 }
 
 export function RunsTable({ rows }) {
   return (
+    <div style={{ overflowX: 'auto' }}>
     <table className="dl-table">
-      <thead><tr><th>Run</th><th>Scenario / config</th><th>Class</th><th>Event</th><th>Seed</th><th>Runtime</th><th>Git</th></tr></thead>
+      <thead><tr><th>Run</th><th>Scenario / config</th><th>Class</th><th>Event</th><th>Seed</th><th>Runtime</th><th title="SWMM continuity error, runoff / routing (%)">Continuity %</th><th>Git</th></tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.run_id}>
@@ -360,11 +363,13 @@ export function RunsTable({ rows }) {
             <td>{r.event_id}</td>
             <td>{r.seed}</td>
             <td>{r.runtime_s == null ? '–' : `${fmt(r.runtime_s, 1)} s`}</td>
+            <td title="runoff / routing">{r.continuity_runoff_pct == null ? '–' : fmt(r.continuity_runoff_pct, 3)} / {r.continuity_routing_pct == null ? '–' : fmt(r.continuity_routing_pct, 3)}</td>
             <td>{(r.git_commit ?? '–').slice(0, 7)}{r.git_dirty ? '*' : ''}</td>
           </tr>
         ))}
       </tbody>
     </table>
+    </div>
   )
 }
 
