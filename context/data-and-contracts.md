@@ -13,9 +13,20 @@ File: `data/processed/<catchment_id>/network_v<N>.gpkg` with layers:
 - `rejected`: removed/merged features with `reason_code`
 - `catchment`: boundary polygon
 
+**Additive columns and layers (D-003, D-004; PROPOSED, pending Role B review of D-003 and Role A/B review of D-004; Role B has endorsed both in D-006).** These do not change the meaning of any column above. Validators treat the list above as a minimum and accept extras.
+
+- `links` also carries: `direction_basis`, `dz_m`, the six indicator columns (`terrain_alignment`, `terminal_plausibility`, `connectivity_consistency`, `historical_evidence`, `imagery_evidence`, `observation_evidence`), `historical_count`, `terrain_index`, `snap_shift_m`, `source_id`, `src_objectid`; `network_v2` adds `dem_agreement`, `piece_outlet`, `created_by`.
+- `nodes` also carries: `degree`, `elev_note`, `node_type_note`; `network_v2` adds `node_type_if_connected`. `elev_m` is the conditioned DSM *surface* elevation (`provenance_elev = ESTIMATED`), not an invert.
+- Optional layers (`network_v2`): `inferred_connections` (terrain-traced connectors, provenance `INFERRED`, status `PROPOSED`; never a mapped or verified drain) and `id_map` (v1 to v2 link ids for split links).
+- `flood_observations` keeps timestamp precision in `quality_notes` (`publication_time_upper_bound` / `date_only`).
+
+Machine check: `python -m floodtwin.common.validate network <file.gpkg>` (also run by `make validate` and CI). It checks layers, minimum columns, vocabularies, unique ids, link endpoints, and EPSG:32643.
+
 All CRS = project metric CRS (data-and-contracts.md §7.4).
 
 ### 6.2 Scenario specification (B ↔ C ↔ D)
+
+> Canonical implementation: `floodtwin.common.contracts` (`Modification`, `ScenarioSpec`, `RunResult`). `floodtwin.swmm.contracts` carries an identical copy that Role B can replace with a re-export (see D-007).
 
 ```python
 @dataclass(frozen=True)

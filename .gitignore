@@ -26,3 +26,8 @@ htmlcov/
 *.egg-info/
 .venv/
 venv/
+
+# dashboard (web/) build output and local tooling
+node_modules/
+dist/
+.claude/

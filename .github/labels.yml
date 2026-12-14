@@ -1,0 +1,12 @@
+# Issue labels (team-plan.md "Issue tracking"). Create them once, e.g. with `gh label create` or a label-sync action.
+- {name: "role:A", color: "1d76db", description: "GIS, terrain, evidence"}
+- {name: "role:B", color: "0e8a16", description: "SWMM, surface spreading, calibration, counterfactuals"}
+- {name: "role:C", color: "5319e7", description: "Uncertainty, GNN, experiments"}
+- {name: "role:D", color: "fbca04", description: "Platform, API, dashboard, contracts"}
+- {name: "phase:1", color: "c5def5", description: "Data audit"}
+- {name: "phase:2", color: "c5def5", description: "Network, terrain, SWMM"}
+- {name: "phase:3", color: "c5def5", description: "Calibration and validation"}
+- {name: "phase:4", color: "c5def5", description: "Counterfactuals and uncertainty"}
+- {name: "phase:5", color: "c5def5", description: "GNN benchmark"}
+- {name: "blocker", color: "b60205", description: "Blocks another role or a gate"}
+- {name: "contract", color: "d93f0b", description: "Changes context/data-and-contracts.md"}

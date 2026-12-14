@@ -1,0 +1,121 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "floodtwin"
+version = "0.1.0"
+description = "FloodTwin-AI: uncertainty-aware, physics-based urban flood simulation and decision support."
+readme = "README.md"
+# code-standards.md says Python 3.11. Roles A and B developed on 3.10, so 3.10 stays allowed until
+# someone has run the suites on 3.11 (see decision D-007). CI runs on 3.11.
+requires-python = ">=3.10"
+dependencies = [
+    # common/ (Role D) needs only these two; everything else is per-role (extras below).
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Role A (geo, evidence) and Role B (swmm, surface, calib, cf) geospatial / hydraulic stack.
+geo = [
+    "pandas>=2.0",
+    "pyarrow>=14",
+    "geopandas>=0.14",
+    "shapely>=2.0",
+    "pyogrio>=0.7",
+    "rasterio>=1.3",
+    "pyproj>=3.6",
+    "scipy>=1.10",
+    "networkx>=3.0",
+    "pysheds>=0.3",
+    "matplotlib>=3.7",
+    "pillow>=10",
+    "requests>=2.31",
+]
+swmm = [
+    "pyswmm>=2.0",
+    "swmm-toolkit>=0.15",
+]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff==0.6.9",
+    "black==24.8.0",
+    "mypy>=1.8,<2",
+    "types-PyYAML",
+    "pre-commit>=3.5",
+    "pandas>=2.0",
+]
+all = ["floodtwin[geo,swmm,dev]"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ----------------------------------------------------------------------------------------------
+# Tooling (code-standards.md "Language, tooling, style")
+# ----------------------------------------------------------------------------------------------
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311"]
+# keep in sync with [tool.ruff] extend-exclude (legacy role directories, see comment there)
+force-exclude = "^/(src/floodtwin/(geo|evidence|swmm|surface|calib|cf)|tests/(geo|evidence|swmm|surface|calib|cf)|reports|notebooks)/"
+
+[tool.ruff]
+# Roles A and B landed before the lint config existed and are not yet ruff/black clean. Each role opts
+# in by deleting its entries here (one reformat-only PR per role). Role D code is fully checked.
+force-exclude = true
+extend-exclude = [
+    "src/floodtwin/geo", "src/floodtwin/evidence", "src/floodtwin/swmm", "src/floodtwin/surface",
+    "src/floodtwin/calib", "src/floodtwin/cf",
+    "tests/geo", "tests/evidence", "tests/swmm", "tests/surface", "tests/calib", "tests/cf",
+    "reports", "notebooks",
+]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E/F/W: pycodestyle + pyflakes. I: isort (code-standards.md asks for isort rules via ruff).
+# B: bugbear (catches mutable defaults and silent exception swallowing). NPY002: bans the global
+# numpy RNG (hard rule 12). T20: no print() in library code.
+select = ["E", "F", "W", "I", "B", "NPY002", "T20"]
+ignore = ["E501"]  # black owns line length
+
+[tool.ruff.lint.per-file-ignores]
+# Command-line entry points and verification scripts may print.
+"src/floodtwin/**/run.py" = ["T20"]
+"src/floodtwin/**/verify_pipeline.py" = ["T20"]
+"src/floodtwin/**/__main__.py" = ["T20"]
+"src/floodtwin/common/validate.py" = ["T20"]
+"src/floodtwin/geo/*.py" = ["T20"]
+"tests/**" = ["T20", "B011"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["floodtwin"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = true
+# code-standards.md: mypy on common/ and public function signatures. Other packages are not yet
+# type-clean, so only common/ is checked strictly for now.
+files = ["src/floodtwin/common"]
+disallow_untyped_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# "." lets role B tests do `from tests.swmm... import ...` under a bare `pytest` (python -m pytest adds cwd itself)
+pythonpath = ["src", "."]
+addopts = "-ra"
+markers = [
+    "toy: runs on a toy network (<= 10 nodes); part of `make toy`",
+]
+
+[tool.coverage.run]
+source = ["src/floodtwin"]
+
+[tool.coverage.report]
+show_missing = true

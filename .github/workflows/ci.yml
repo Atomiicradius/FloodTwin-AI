@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fast, dependency-light gate: lint, types and the common/ tests. Required for merge.
+  common:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check src tests
+          black --check src tests
+          mypy
+      - name: Contract tests (common/)
+        run: pytest tests/common --cov=floodtwin.common --cov-fail-under=80
+      - name: Validate configs and handoffs
+        run: python -m floodtwin.common.validate all
+
+  # Everything else (needs the geospatial + SWMM stack). Informational until the first green run on
+  # a clean runner, then switch `continue-on-error` off and require it (decision D-007).
+  full:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install full stack
+        run: python -m pip install -e ".[all]"
+      - name: Tests
+        run: pytest -q -ra 2>&1 | tee pytest.log; exit "${PIPESTATUS[0]}"
+      - name: Surface the failure tail as an annotation (readable without log access)
+        if: failure()
+        run: |
+          tail -n 40 pytest.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g' | sed 's/^/::error title=pytest tail::/'
+
+  # Dashboard build. Steps are skipped when web/ is absent (hashFiles is not allowed in a job-level `if`).
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect web/
+        id: web
+        run: echo "present=$([ -f web/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.web.outputs.present == 'true'
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        if: steps.web.outputs.present == 'true'
+        working-directory: web
+      - run: npm run build
+        if: steps.web.outputs.present == 'true'
+        working-directory: web

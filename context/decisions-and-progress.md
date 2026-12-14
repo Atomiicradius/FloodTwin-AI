@@ -16,7 +16,7 @@
 | A — GIS & Data | TBD | Role A deliverables complete (reports 01–03): network_v2, evidence v1, observations, Sentinel-1 verdict, Phase 4/5 handoffs | No open KSNDMC 15-min series; too few event observations for Gate 1; imagery labels await human re-check |
 | B — Hydraulic Modelling | Suhas | Role B code & `B_synthetic` verification complete (`swmm/`, `surface/`, `calib/`, `cf/`, `ranges.yaml` v1, `events.yaml`, `reports/b_role_b_completion.md`) | Gate 1 not met (no KSNDMC 15-min rainfall series; too few catchment flood observations for Class C calibration/validation); Role D `common/` pending |
 | C — ML, Uncertainty & Experiments | TBD | | |
-| D — Platform & Dashboard | TBD | | |
+| D — Platform & Dashboard | Sam | Repo scaffold: `pyproject.toml`, Makefile, pre-commit, CI, PR template, `configs/project.yaml`, `common/` v0 + validators + toy-network fixture (D-007); dashboard prototype in `web/` (synthetic data, separate branch) | Role C absent; ~250 MB of data files and `.pyc` are tracked in git despite the rule (see D-007) |
 
 ## Decision Log
 
@@ -87,4 +87,17 @@ Decision:
 - Record provisional historical event split in `configs/events.yaml` (`20220905_bengaluru`, `20250518_bengaluru` as `calibration`; `20261005_bengaluru` frozen as `heldout` per P6) with `rainfall_available: false`, plus `B_synthetic` test events strictly for pipeline verification (P11).
 Reason: Preserves all mapped drains without altering Role A's topology, keeps `mapped_only` vs. `with_all_connectors` fairly comparable (P8), and locks the held-out event before any Class C runs (P6).
 Impact on scope/claims: None on Class C claims; Gate 1 remains unmet until KSNDMC 15-min rainfall and observation criteria are resolved. Role C/D to review `configs/params/ranges.yaml` v1 and `configs/events.yaml`.
+Reversible? Y
+
+### D-007: Role D scaffold: tooling, `common/` v0, lint scope, Python version, data-in-git   (2026-12-14, Role D / Sam)
+Context: Roles A and B delivered code and tests but the repo had no `pyproject.toml`, Makefile, CI, PR template, `configs/project.yaml` or `common/`. Role B's `swmm/contracts.py` explicitly waits for `floodtwin.common`. Roles A and B developed on Python 3.10, code-standards says 3.11. About 250 MB of rasters, KMLs and `.pyc` files are tracked under `data/` and `src/`, contrary to "data files are never committed".
+Decision:
+- `pyproject.toml` (extras `geo`, `swmm`, `dev`), `Makefile` (targets from code-standards), `.pre-commit-config.yaml`, GitHub Actions (`common` job required; `full` job informational until it is green on a clean runner; `web` job when `web/` exists), PR template with the code-standards checklist, label list.
+- `floodtwin.common` v0: vocabularies, id rules, seeding (`make_rng`, `spawn_seeds`), hashing, UTC/IST helpers, units, CRS assertions, logging setup, project paths from `configs/project.yaml`, `ScenarioSpec`/`Modification`/`RunResult` (identical API to `swmm/contracts.py`), run manifests with `require_clean_tree`, and validators for network handoffs, `ranges.yaml` and `events.yaml`. Only `numpy` and `pyyaml` are needed at import time.
+- Requires-Python stays `>=3.10` until A and B have run their suites on 3.11; CI uses 3.11, so 3.11 compatibility is tested on every PR.
+- Lint scope: ruff/black/mypy are enforced on Role D code only. Role A/B directories are excluded in `pyproject.toml` and opt in by deleting their entries in one reformat-only PR each (not done here: it would rewrite their files).
+- Data in git: not fixed here. The pre-commit hook blocks new data/bytecode files. Removing the existing files (`git rm --cached`, plus history rewrite if the repo size matters) is a team decision, because a history rewrite on shared branches affects everyone. Proposed: untrack going forward and recreate via `make data` from `data/MANIFEST.yaml`.
+- Contract additions D-003/D-004 folded into data-and-contracts.md §6.1 as additive and still marked proposed.
+Reason: unblock B and C, make "clone to toy pipeline" reproducible, and keep schema changes visible.
+Impact on scope/claims: none. No scientific parameter or threshold is introduced.
 Reversible? Y

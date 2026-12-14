@@ -1,0 +1,26 @@
+# Install once:  pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+  - repo: https://github.com/psf/black
+    rev: 24.8.0
+    hooks:
+      - id: black
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]   # data files are never committed (code-standards.md); use data/MANIFEST.yaml
+  - repo: local
+    hooks:
+      - id: no-data-or-bytecode
+        name: no data files, rasters or bytecode in git
+        language: fail
+        entry: "Data files and bytecode must not be committed. data/MANIFEST.yaml is the source of truth (code-standards.md)."
+        files: '^(data/(raw|interim)/|data/processed/.*\.(tif|hgt|gpkg|parquet|gz)$|.*\.pyc$)'
+        exclude: '^data/interim/(geocode_cache\.json|sentinel1_availability\.csv)$'
