@@ -29,12 +29,17 @@ export function ClassBadges({ envs }) {
 function Provenance({ envs }) {
   const [open, setOpen] = useState(false)
   const caveats = [...new Set(envs.flatMap((e) => e?.provenance?.caveats ?? []))]
+  // Identity of the network is the semantic network_version; raw file hashes are only informational.
+  const versions = [...new Set(envs.map((e) => e?.provenance?.network_version).filter(Boolean))]
   return (
     <div className="dl-foot">
+      <span title="Semantic network identity (content hash of the network tables), same on every machine">
+        network_version: {versions.length ? versions.join(', ') : 'not available'}
+      </span>
       {envs.map((e, i) => (
         <span key={i} title={e.provenance.source}>
           source: {e.provenance.source.split('/').slice(-2).join('/')}
-          {e.provenance.sha256 ? ` · sha ${e.provenance.sha256.slice(0, 8)}` : ''}
+          {e.provenance.sha256 ? ` · file hash (varies by machine) ${e.provenance.sha256.slice(0, 8)}` : ''}
         </span>
       ))}
       {caveats.length > 0 && (
