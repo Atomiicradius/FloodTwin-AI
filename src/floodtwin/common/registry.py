@@ -161,6 +161,20 @@ def connect(db_path: Path | str) -> sqlite3.Connection:
     return con
 
 
+def connect_readonly(db_path: Path | str) -> sqlite3.Connection:
+    """Open an existing registry database read-only (never creates or alters it).
+
+    Raises:
+        RegistryError: If the file does not exist.
+    """
+    path = Path(db_path)
+    if not path.is_file():
+        raise RegistryError(f"{path}: registry database not found (run `make registry`)")
+    con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    return con
+
+
 def _output_files(manifest_path: Path) -> Iterator[Path]:
     for p in sorted(manifest_path.parent.rglob("*")):
         if p.is_file() and p != manifest_path:

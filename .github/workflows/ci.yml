@@ -26,8 +26,8 @@ jobs:
           ruff check src tests
           black --check src tests
           mypy
-      - name: Contract tests (common/)
-        run: pytest tests/common --cov=floodtwin.common --cov-fail-under=80
+      - name: Contract and API tests (common/, api/)
+        run: pytest tests/common tests/api --cov=floodtwin.common --cov=floodtwin.api --cov-fail-under=80
       - name: Validate configs and handoffs
         run: python -m floodtwin.common.validate all
 

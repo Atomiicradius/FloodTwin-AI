@@ -49,6 +49,16 @@ Conventions: SI units, EPSG:32643 internally (EPSG:4326 only at the API boundary
 explicit seeds (never the global RNG), every result tagged `exp_class` A_unit / B_synthetic /
 C_historical. See `context/data-and-contracts.md`.
 
+## Run registry and API
+
+```powershell
+make registry    # index results/**/manifest.json into results/registry.sqlite (rebuildable index)
+make api         # read-only API on http://localhost:8000 (docs at /docs); needs `pip install -e ".[api]"`
+```
+
+Every API response is `{exp_class, provenance, data}`. `exp_class` is `null` only for `/v1/health`
+and `"mixed"` for run lists that span classes. Serve another checkout with `FLOODTWIN_ROOT`.
+
 ## Status
 
 Gate 1 (data go/no-go) is not met, so all event results are synthetic (`B_synthetic`). Read

@@ -6,6 +6,7 @@
 #   make lint     ruff + black --check + mypy (common/)
 #   make test     pytest with coverage
 #   make registry rebuild/refresh the run registry index from results/**/manifest.json
+#   make api      serve the read-only API on :8000 (docs at /docs)
 #   make validate check contracts, configs and any network handoff present
 #   make toy      toy-network contract checks
 #   make all      lint + test + validate
@@ -13,7 +14,7 @@
 PY ?= python
 export PYTHONPATH := src
 
-.PHONY: registry env env-all data lint format test validate toy slice calibrate report web all
+.PHONY: api registry env env-all data lint format test validate toy slice calibrate report web all
 
 env:
 	$(PY) -m pip install -e ".[dev]"
@@ -50,6 +51,9 @@ registry:
 	$(PY) -m floodtwin.common.registry index
 	$(PY) -m floodtwin.common.registry check
 	$(PY) -m floodtwin.common.registry list
+
+api:
+	$(PY) -m uvicorn --factory floodtwin.api.app:create_app --port 8000
 
 slice:
 	$(PY) -m floodtwin.swmm.verify_pipeline

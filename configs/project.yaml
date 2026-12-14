@@ -25,6 +25,15 @@ paths:               # relative to the repository root
   reports: reports
   configs: configs
 
+outputs:             # repo outputs the read-only API serves (repo-relative)
+  synthetic_verification: reports/tables/b_synthetic_verification.json   # Role B, class B
+
+catchments:          # display metadata only; the data themselves come from data/processed/<id>/
+  domlur_a25_b13:
+    label: "Domlur"
+    status: PROPOSED   # D-002 proposed by Role A; Gate 1 not met
+    decision: D-002
+
 logging:
   level: INFO
   format: "%(asctime)s %(levelname)s %(name)s: %(message)s"
