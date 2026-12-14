@@ -215,3 +215,15 @@ def test_scenarios_report_semantic_network_version(client):
     """b_synthetic_verification.json carries the semantic network_version (686ff654...), not a file hash."""
     prov = client.get("/v1/scenarios").json()["provenance"]
     assert prov["network_version"] == "686ff654f522c87f"
+
+
+def test_catchment_identity_is_semantic_network_version(client):
+    """The network identity comes from network_v2_validation.json, not from a file hash or the v1 manifest."""
+    r = client.get("/v1/catchments/domlur_a25_b13").json()
+    assert r["data"]["network_version"] == "686ff654f522c87f"
+    assert r["provenance"]["network_version"] == "686ff654f522c87f"
+    layer = client.get("/v1/catchments/domlur_a25_b13/layers/links").json()
+    assert layer["provenance"]["network_version"] == "686ff654f522c87f"
+    assert (
+        layer["provenance"]["network_version"] != "60466023aaac0ce1"
+    )  # v1 value in Role A manifest.json

@@ -105,6 +105,7 @@ def create_app(root: Path | str | None = None) -> FastAPI:
             "catchment_id": catchment_id,
             **meta,
             "network_file": repo.rel(path),
+            "network_version": repo.network_version(path),
             "layers": repo.layer_counts(path),
             "link_evidence_status": repo.status_counts(path),
         }
@@ -117,7 +118,7 @@ def create_app(root: Path | str | None = None) -> FastAPI:
                 producer="Role A (geo)",
                 catchment_id=catchment_id,
                 catchment_status=meta["status"],
-                network_version=m.get("network_version"),
+                network_version=repo.network_version(path),
                 caveats=[env.CAVEAT_PROPOSED, env.CAVEAT_EVIDENCE],
             ),
         )
@@ -148,7 +149,7 @@ def create_app(root: Path | str | None = None) -> FastAPI:
                 producer="Role A (geo)",
                 catchment_id=catchment_id,
                 catchment_status=meta["status"],
-                network_version=m.get("network_version"),
+                network_version=repo.network_version(path),
                 caveats=caveats,
             ),
         )

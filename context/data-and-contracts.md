@@ -42,7 +42,7 @@ class ScenarioSpec:
     exp_class: str          # "A_unit" | "B_synthetic" | "C_historical"
     catchment_id: str
     event_id: str
-    network_version: str    # content hash of network gpkg
+    network_version: str    # semantic hash of the network tables (Role A content_hash), NOT the gpkg file hash
     model_version: str      # git tag / hash of model builder
     params: dict[str, float]  # fully sampled values, SI units
     modifications: list[Modification]
@@ -121,5 +121,6 @@ No free-text variants. Add new values only through the Decision Log.
 
 - **Seeds:** every stochastic function takes an explicit `seed` argument or a `numpy.random.Generator`; no use of the global RNG. Record seeds in the manifest.
 - **Run manifest (`manifest.json`)** written by every run/experiment: `run_id, exp_class, git_commit, git_dirty (bool), config_hash, network_version, model_version, param_set_hash, input_file_hashes, seed, software_versions (swmm, pyswmm, torch, gdal), hardware (CPU/GPU), start/end times, runtime_s`.
+- **Network identity:** `network_version` is the semantic hash of the network tables (Role A `content_hash` of nodes, links and connectors; recorded in `network_v<N>_validation.json`). Raw file hashes of the GeoPackage vary by machine and are never used as identity; where shown they are labelled "file hash (varies by machine)".
 - Experiments must not run from a dirty git tree for anything that is reported.
 - Data files are never committed. `data/MANIFEST.yaml` (URL, access date, licence, SHA-256, CRS) is the source of truth. Use DVC or a simple download script; either way `make data` must recreate `data/` from the manifest (or document manual download steps for gated sources).

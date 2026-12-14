@@ -16,7 +16,7 @@ HEADER = dict(
     schema_version=1,
     exp_class="B_synthetic",
     catchment_id="domlur_a25_b13",
-    network_version="a79e7424fc5b0ccd",
+    network_version="686ff654f522c87f",
     model_version="model-v0",
     seed=4242,
 )
