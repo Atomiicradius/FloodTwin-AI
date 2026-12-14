@@ -14,7 +14,7 @@ export function ClassBadges({ envs }) {
     .filter((c) => c !== 'B_synthetic')
     .map((c) => (
       <span key={c} className="dl-chip data" title={`API exp_class = ${c}. This panel shows an input data layer, not a model result.`}>
-        {c === 'C_historical' ? 'Input data layer · API label C_historical' : (CLASS_LABEL[c] ?? c)}
+        {c === 'C_historical' ? 'Input data: mapped layers, not model results' : (CLASS_LABEL[c] ?? c)}
       </span>
     ))
   // Every panel on this page belongs to the class B synthetic experiment set, whatever its own label.
@@ -53,13 +53,26 @@ function Provenance({ envs }) {
   )
 }
 
-export function Panel({ title, sub, envs, aside, className = '', children }) {
+export const FEW = 30
+
+export function NChip({ n, title }) {
+  return <span className="dl-chip" title={title ?? 'Number of sampled scenarios or ensemble members, from the API'}>n = {n}</span>
+}
+
+export function FewSamples({ n }) {
+  return n < FEW ? (
+    <p className="sub" style={{ margin: '8px 0 0', color: '#fcd34d' }}>Few samples: illustrates the mechanics, not an uncertainty result.</p>
+  ) : null
+}
+
+export function Panel({ title, sub, envs, aside, n, nTitle, className = '', children }) {
   return (
     <section className={`dl-panel ${className}`}>
       <div className="dl-ptitle">
         <h2>{title}</h2>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <ClassBadges envs={envs} />
+          {n != null && <NChip n={n} title={nTitle} />}
           <span className="dl-chip warn" title="Catchment status from the API">Proposed catchment</span>
         </div>
       </div>
@@ -71,14 +84,14 @@ export function Panel({ title, sub, envs, aside, className = '', children }) {
   )
 }
 
-export function Pending({ title, why }) {
+export function Pending({ title, planned }) {
   return (
     <section className="dl-panel dl-pending">
       <div className="dl-ptitle">
         <h2>{title}</h2>
         <span className="dl-chip">No data yet</span>
       </div>
-      <p className="sub">{why}</p>
+      <p className="sub">Planned (Role C): {planned}</p>
     </section>
   )
 }
@@ -209,6 +222,23 @@ export function ScenarioBars({ items }) {
 }
 
 /* ---- counterfactual envelopes (SWMM only; scenario envelope, not bounds) ---- */
+// With few samples a percentage over-states precision, so say how many scenarios it was.
+const share = (frac, n) => {
+  if (n >= FEW) return `in ${fmt(frac * 100)} % of ${n} scenarios`
+  if (frac >= 1) return `in all ${n} sampled scenarios`
+  if (frac <= 0) return `in none of ${n} sampled scenarios`
+  return `in ${Math.round(frac * n)} of ${n} sampled scenarios`
+}
+
+// Plain-language titles built from the modification the API reports (kind, target, value).
+function cfTitle(cf, name) {
+  const m = cf.modification
+  if (m?.kind === 'capacity_factor' && m.value === 2) {
+    return m.target === 'disputed' ? 'Double the capacity of all disputed links' : `Double the capacity of disputed link ${m.target}`
+  }
+  return m?.note ?? name
+}
+
 const sgn = (v) => (v >= 0 ? 'reduced' : 'increased')
 
 export function CfRow({ name, cf, lim }) {
@@ -222,7 +252,7 @@ export function CfRow({ name, cf, lim }) {
   const x = (v) => W / 2 + (v / lim) * (W / 2 - 6)
   return (
     <div style={{ padding: '12px 0', borderTop: '1px solid var(--hairline)' }}>
-      <div style={{ font: '500 13px var(--font-sans)' }}>{cf.modification?.note ?? name}</div>
+      <div style={{ font: '500 13px var(--font-sans)' }}>{cfTitle(cf, name)}</div>
       <svg className="dl-svg" viewBox={`0 0 ${W} 44`} width="100%" role="img"
         aria-label={`Total node flooding ${sgn(med)} by ${fmt(Math.abs(med))} cubic metres (median) across ${n} scenarios, envelope ${fmt(lo)} to ${fmt(hi)}`}>
         <line x1={W / 2} y1="4" x2={W / 2} y2="28" stroke="rgba(255,255,255,.3)" />
@@ -234,9 +264,9 @@ export function CfRow({ name, cf, lim }) {
       <div style={{ font: '12px/1.5 var(--font-mono)', color: 'var(--muted-foreground)' }}>
         Total node flooding {sgn(med)} by <b style={{ color: '#fff' }}>{fmt(Math.abs(med))} m³</b> (median)
         {n > 1 && <> across {n} sampled scenarios, envelope {fmt(lo)} to {fmt(hi)} m³</>}
-        {cf.fraction_decreased_total != null && <> · reduced in {fmt(cf.fraction_decreased_total * 100)} % of scenarios</>}
+        {cf.fraction_decreased_total != null && <> · flooding reduced {share(cf.fraction_decreased_total, n)}</>}
         {down != null && <> · downstream nodes {down < 0 ? <b style={{ color: '#fb7185' }}>worse by {fmt(-down)} m³</b> : `change by ${fmt(down)} m³`}</>}
-        {worse > 0 && <> · <b style={{ color: '#fb7185' }}>non-monotonic: downstream worsened in {fmt(worse * 100)} % of scenarios</b></>}
+        {worse > 0 && <> · <b style={{ color: '#fb7185' }}>non-monotonic: downstream worsened {n > 1 ? share(worse, n) : 'in the single run'}</b></>}
       </div>
     </div>
   )
@@ -281,6 +311,17 @@ export function FairComparison({ official, reconciled }) {
   )
 }
 
+// One place that maps API parameter keys to readable names with units.
+export const PARAM_LABELS = {
+  conduit_diameter_m: 'Conduit diameter (m)',
+  conduit_manning_n: 'Conduit roughness, Manning n (s/m^(1/3))',
+  infiltration_green_ampt_conductivity_mm_per_hr: 'Soil hydraulic conductivity, Green-Ampt (mm/h)',
+  rainfall_scale: 'Rainfall scale factor (–)',
+  imperviousness: 'Imperviousness (fraction)',
+  status_capacity_factor: 'Capacity factor for disputed/unverified links (fraction)',
+}
+const paramLabel = (k) => PARAM_LABELS[k] ?? k.replaceAll('_', ' ')
+
 export function Identifiability({ rows }) {
   return (
     <table className="dl-table">
@@ -288,7 +329,7 @@ export function Identifiability({ rows }) {
       <tbody>
         {rows.map((r) => (
           <tr key={r.parameter}>
-            <td>{r.parameter}</td>
+            <td title={r.parameter}>{paramLabel(r.parameter)}</td>
             <td>{r.provenance}</td>
             <td>{fmt(r.prior_min, 3)}–{fmt(r.prior_max, 3)} {r.unit}</td>
             <td>{fmt(r.accepted_median, 3)} [{fmt(r.accepted_p05, 3)}–{fmt(r.accepted_p95, 3)}]</td>
@@ -303,14 +344,16 @@ export function Identifiability({ rows }) {
 export function RunsTable({ rows }) {
   return (
     <table className="dl-table">
-      <thead><tr><th>Run</th><th>Class</th><th>Event</th><th>Seed</th><th>Git</th></tr></thead>
+      <thead><tr><th>Run</th><th>Scenario / config</th><th>Class</th><th>Event</th><th>Seed</th><th>Runtime</th><th>Git</th></tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.run_id}>
             <td title={r.run_id}>{r.run_id.slice(0, 22)}</td>
+            <td title={`config hash ${r.config_hash}`}>{r.scenario_id ?? '–'}</td>
             <td>{r.exp_class}</td>
             <td>{r.event_id}</td>
             <td>{r.seed}</td>
+            <td>{r.runtime_s == null ? '–' : `${fmt(r.runtime_s, 1)} s`}</td>
             <td>{(r.git_commit ?? '–').slice(0, 7)}{r.git_dirty ? '*' : ''}</td>
           </tr>
         ))}
