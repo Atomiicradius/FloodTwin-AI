@@ -1,0 +1,4 @@
+# Raw and derived data must keep their exact bytes: the hashes in data/MANIFEST.lock.yaml are over the
+# original files. Without this, core.autocrlf=true (the Windows default) rewrites line endings on checkout
+# and `python -m floodtwin.geo.fetch --verify` fails with a hash mismatch (D-011).
+data/** -text

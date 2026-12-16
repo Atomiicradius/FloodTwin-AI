@@ -25,4 +25,8 @@ repos:
         language: fail
         entry: "Data files and bytecode must not be committed. data/MANIFEST.yaml is the source of truth (code-standards.md)."
         files: '^(data/(raw|interim)/|data/processed/.*\.(tif|hgt|gpkg|parquet|gz)$|.*\.pyc$)'
-        exclude: '^data/interim/(geocode_cache\.json|sentinel1_availability\.csv)$'
+        # Exact-path allowlist only (D-013); never a directory or a glob. Any new data file still needs this hook or a new D-entry.
+        #  - interim: two small lookup tables (older rule)
+        #  - raw: the three files restored byte-exact (CRLF) so their sha256 matches data/MANIFEST.lock.yaml
+        #  - processed: Role A's intentional Role B handoff files (network_v2 and the Phase 5 GNN feature tables)
+        exclude: '^(data/interim/geocode_cache\.json|data/interim/sentinel1_availability\.csv|data/raw/ksndmc_aws_bengaluru_list/ksndmc_aws_bengaluru_list\.csv|data/raw/bbmp_wards_2022/bbmp_wards_2022\.kml|data/raw/imd_bengaluru_monthly_rain/imd_bengaluru_monthly_rain\.csv|data/processed/domlur_a25_b13/network_v2\.gpkg|data/processed/domlur_a25_b13/gnn_edge_features\.parquet|data/processed/domlur_a25_b13/gnn_node_features\.parquet)$'
