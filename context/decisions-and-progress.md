@@ -130,3 +130,15 @@ Decision (proposed), in this order, none done yet:
 Reason: removes data from the working tree without touching shared history, makes results checkable (P6, P11 need reviewable evidence), and avoids a rewrite that affects everyone.
 Impact on scope/claims: none.
 Reversible? Steps 1 to 3 Y; step 4 N (rewrites commit ids).
+
+### D-012: D-008 amendments (result schemas 6.7 / 6.8)   — PROPOSED by Role D, needs Role C approval   (2026-12-16, Role D / Sam)
+Context: Role C reviewed D-008 (`reports/c_d008_schema_review.md` on branch Person-C) and wrote both result files against it. Their review proposed four schema changes (the fifth, an `ml` extra, is in `pyproject.toml`). Role D reviewed them against the validators in `floodtwin.common.result_schemas`; neither the API nor the dashboard reads these files yet.
+Options considered: accept as proposed; accept with compatibility rules; reject and keep v1.
+Decision (proposed): accept all four, with compatibility rules so existing files stay valid.
+- A (commit `65cde7d`): a `random` target is accepted next to a held-out target and rejected only when every target is random. `interactions[].statistic` (`mean` | `single_member`) is required from `schema_version` 2; version 1 assumes a mean, and a free-text label is accepted unless it says median. `downstream_worsened_nodes` is defined for global factors (every node outside the factor's target whose flood volume rose by more than a threshold in at least one member); optional `downstream_flood_threshold_m3` and per-member `downstream_worsened_counts`, cross-checked against the list and `fraction_downstream_worsened`.
+- B (commit `2f86e88`, revertable on its own): optional `timing.verify_fraction` and `verify_min_runs` (both or neither); `compute_break_even` solves the piecewise-linear case and uses strict `T_GNN(N) < T_SWMM(N)` (project-context 21). Without the keys the result is the old one except at an exact tie (one scenario). This is why Role C's N* = 2,333 (verification 2 % of N) differs from the v1 figure 2,307 (constant 20 runs): the break-even lies above the kink at N = 1,000.
+- Compatibility: `ENSEMBLE_SCHEMA_VERSION` and `GNN_SCHEMA_VERSION` stay 1, because Role C's writers stamp these constants. Version 2 is opt-in: a writer sets `schema_version: 2` and writes the v2 fields in the same change. The validator now refuses ensemble versions other than 1 and 2.
+- Needs from Role C: approval of the field names and the v2 rule; then their writers can add `statistic`, the counts and the two timing keys (their `compute_break_even` call picks up the new keys without code changes). No Role C file was edited.
+Reason: P9, P10, P13 stay machine-checked while the benchmark can report the cost it actually measured and in-distribution accuracy beside extrapolation.
+Impact on scope/claims: none. The schemas contain no numbers.
+Reversible? Y (A and B are separate commits)
