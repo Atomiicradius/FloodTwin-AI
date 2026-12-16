@@ -15,7 +15,9 @@ Node flooding volumes are SWMM outputs, not a flood map. Intervals are scenario 
 
 ## Run it from scratch (PowerShell)
 
-Needs Git, Python 3.11 and Node 20+ (npm).
+Needs Git, Python 3.10 or newer (CI uses 3.11; a clean run with Python 3.13 and Node 24 also worked) and Node with npm. `make` is not needed, and is not installed on a default Windows machine.
+
+The `pip install` step took about 7 minutes on a cold cache (it downloads the geo and SWMM stack); the rest is quick.
 
 ```powershell
 git clone --branch demo/integrated https://github.com/Atomiicradius/FloodTwin-AI.git FloodTwin-demo
@@ -45,6 +47,20 @@ Open **http://localhost:4173/** (landing) and **http://localhost:4173/#/domlur**
 
 Checked against a fresh clone with `core.autocrlf=true`: `python -m floodtwin.geo.fetch --verify` is clean (17 raw files match the lock) and `python -m floodtwin.geo.validate` gives 74/74.
 
+## Fill the run registry and the flood discs (optional, about 90 seconds)
+
+A fresh clone has no `results/` folder, so the **Run registry** table is empty and the map shows no red flood discs. Populate them with Role B's synthetic verification (this is what `make slice` runs; `make` is not available on Windows, so call it directly). From the repo root:
+
+```powershell
+.\.venv\Scripts\python.exe -m floodtwin.swmm.verify_pipeline
+```
+
+Checked on Windows: it exits 0 in about 90 seconds, prints some harmless `rasterio` warnings, and writes about 26 MB under `results/` (gitignored). Best run it **before** starting the API (I checked it that way round); if the API is already running and the registry stays empty after a reload, restart it. The registry then lists 12 runs and both scenarios show red node-flooding discs.
+
+It also rewrites the tracked file `reports/tables/b_synthetic_verification.json` (only new run ids and timestamps). Do not commit it: run `git checkout reports/tables/b_synthetic_verification.json` when you are done.
+
+**If it fails or you are short of time, skip it.** Everything else on the page works without it (the baseline and counterfactual numbers come from the tracked JSON); the Run registry table is simply empty and the map has no discs. Say so rather than hiding it.
+
 ## If the 3D scene is slow or the GPU is weak
 
 Add `?lite` to the landing page: **http://localhost:4173/?lite**. It swaps the 3D scene for a flat contour background. The data view (`#/domlur`) looks the same with or without it.
@@ -62,5 +78,5 @@ Landing page: "Prototype / synthetic demo data". Data view `#/domlur`, network_v
 
 ## Known empty or limited items in this checkout
 
-- **Run registry table is empty** and the map shows no red flood discs: `results/` is gitignored, so a fresh clone has no run manifests. The scenario numbers above come from the tracked `reports/tables/b_synthetic_verification.json` instead.
+- **Run registry table is empty** and the map shows no red flood discs until you run the optional step above: `results/` is gitignored, so a fresh clone has no run manifests. The scenario numbers above come from the tracked `reports/tables/b_synthetic_verification.json` either way.
 - Interactions and GNN panels read `reports/tables/role_c/` (tracked) through the result validators; a file that fails validation is refused with HTTP 502 rather than shown.
