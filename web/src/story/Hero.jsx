@@ -45,6 +45,9 @@ const Hero = forwardRef(function Hero(_, outerRef) {
       </h1>
       <p className="hero-sub">Drainage maps are incomplete. Floods don&rsquo;t wait.</p>
       <p className="hero-sub2">A physics-based flood simulation and decision-support framework, not a live digital twin.</p>
+      <p style={{ marginTop: 22, pointerEvents: 'auto' }}>
+        <a className="pill pill-live" href="#/explore" style={{ textDecoration: 'none' }}>Open the explorer →</a>
+      </p>
       <div className="scroll-cue" aria-hidden="true">
         <span className="kicker">Scroll to begin</span>
         <div className="line" />

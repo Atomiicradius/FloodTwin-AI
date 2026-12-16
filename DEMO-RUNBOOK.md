@@ -100,9 +100,42 @@ A fixed chip on every screen says "Synthetic experiments · not validated agains
 
 The dots on the right edge also jump to a screen. Screens: 1 title, 2 the incomplete map (evidence bar, mapped-only / with-connectors toggle), 3 an 80 mm storm (node flooding, not a flood map), 4 what changes the flooding (counterfactuals and interactions in one chart; the proposed connectors worsen flooding in 8 of 8 members), 5 what the data can pin down, 6 the GNN as a screen, 7 real-rainfall replay (plausibility, not validation), 8 what is next. If a result file is refused by its validator (HTTP 502), that screen says so instead of showing a number. Check the screens at 1920x1080 on the projector before the talk; the page is sized for it (body text 20 px or more, big numbers 56 px or more).
 
+## Explorer and Data room (#/explore, #/data)
+
+Every URL (use port 4173, or the port you chose for `npm run preview`):
+
+| URL | What it is | Default? |
+|---|---|---|
+| `http://localhost:4173/` | Landing page (scrollytelling story). New secondary link under the headline: "Open the explorer" | unchanged default |
+| `http://localhost:4173/#/present` | Presentation view, eight screens | unchanged default |
+| `http://localhost:4173/#/present?fx` | Same screens with the landing page's water behind them and a page transition. Opt-in only | optional |
+| `http://localhost:4173/#/explore` | **Domlur Flood Explorer**: pick a storm depth (40 to 160 mm), proposed connectors on or off and a capacity action; compare two scenarios; inspect a node | new |
+| `http://localhost:4173/#/data` | **Data room**: six tabs (rainfall, stations, drainage network, flood reports, scenario library, provenance). `#/data?tab=stations` opens a tab directly | new |
+| `http://localhost:4173/#/domlur` | Audit view (run registry, file hashes) | unchanged default |
+| `http://localhost:4173/?lite` | Flat background instead of the 3D water, for the landing page and for `#/explore`, `#/data`, `#/present?fx` | optional |
+
+The five views share one top bar (Story, Present, Explore, Data, Audit) and the chip "Synthetic scenarios · not validated against real floods". Reduced-motion settings in the operating system turn the transitions and animations off.
+
+**Explorer.** The 36 scenarios are precomputed, so nothing runs while you click. They come from `reports/tables/scenario_library.json` (class B, midpoint parameters that are not calibrated, network_v2, seed 20261213). Left and right arrow keys step the storm depth. Discs show SWMM node flooding volumes, not a flood map. To regenerate the library (about 90 seconds), run `.\.venv\Scripts\python.exe -m floodtwin.scenarios.library`; the 80 mm / mapped only / no action scenario must reproduce 1,346,724 m3 and 52 of 69 nodes (a test checks it).
+
+**Data room.** Every table is tagged REAL INPUT, DERIVED or SYNTHETIC RESULT and has a client-side "Download CSV" of the rows shown. The API serves only small tracked files (at most 200 KB), and the held-out event is never served.
+
+New read-only endpoints: `GET /v1/scenario-library`, `GET /v1/scenario-library/{id}`, `GET /v1/data-room/rainfall`, `/stations`, `/flood-reports`, `/provenance`. The older `GET /v1/scenarios` (used by `#/domlur` and `#/present`) is unchanged.
+
+**Fallback.** If anything in the new views misbehaves on the day, the last version before the explorer work (it already has `#/present` and `#/domlur`) is the git tag `demo-stable-1`:
+
+```powershell
+git checkout demo-stable-1
+cd web
+npm ci
+npm run build
+```
+
+`#/present` and `#/domlur` are unchanged by the new views, so they work on either version.
+
 ## If the 3D scene is slow or the GPU is weak
 
-Add `?lite` to the landing page: **http://localhost:4173/?lite**. It swaps the 3D scene for a flat contour background. The data view (`#/domlur`) looks the same with or without it.
+Add `?lite` to the landing page: **http://localhost:4173/?lite**. It swaps the 3D scene for a flat contour background. The data view (`#/domlur`) looks the same with or without it. The same flag works on `#/explore`, `#/data` and `#/present?fx`.
 
 ## Numbers on screen (all class B, synthetic)
 

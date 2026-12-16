@@ -135,7 +135,11 @@ export default function PresentView() {
     <div className="pr-root pr-js" ref={root} tabIndex={-1}>
       <header className="pr-top">
         <span className="pr-banner">Synthetic experiments · not validated against real floods</span>
-        <a className="pr-link" href="#/domlur">Audit view →</a>
+        <span style={{ display: 'flex', gap: 10 }}>
+          <a className="pr-link" href="#/explore">Explore →</a>
+          <a className="pr-link" href="#/data">Data →</a>
+          <a className="pr-link" href="#/domlur">Audit view →</a>
+        </span>
       </header>
 
       {unreachable ? (
