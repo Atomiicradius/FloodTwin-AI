@@ -44,7 +44,23 @@ def check(d: dict[str, Any]) -> list[str]:
             problems.append(f"held-out event {e.get('event_id')} must never appear (P6)")
         if e.get("provenance", {}).get("rainfall_provenance") != "ESTIMATED":
             problems.append(f"event {e.get('event_id')}: rainfall provenance must be ESTIMATED")
+        problems.extend(check_reported(e))
     return problems
+
+
+def check_reported(e: dict[str, Any]) -> list[str]:
+    """A reported rainfall figure must be DOCUMENTED, carry a source URL and be quoted, never estimated."""
+    rep = e.get("rainfall", {}).get("reported")
+    if rep is None:
+        return []
+    out = []
+    if rep.get("provenance") != "DOCUMENTED":
+        out.append(f"event {e.get('event_id')}: reported rainfall must have provenance DOCUMENTED")
+    if not str(rep.get("source_url", "")).startswith("https://"):
+        out.append(f"event {e.get('event_id')}: reported rainfall needs an https source_url")
+    if not rep.get("headline", {}).get("as_quoted"):
+        out.append(f"event {e.get('event_id')}: reported rainfall needs the quoted source text")
+    return out
 
 
 def replay_view(path: Path) -> dict[str, Any]:

@@ -55,6 +55,71 @@ CAVEATS = [
 ]
 
 
+# Reported rainfall totals (provenance DOCUMENTED): figures quoted from IMD / KSNDMC by news reports, copied as
+# published. Nothing here is estimated. An event with no reliable figure is simply absent from this dict.
+# IMD's daily total is the 24 h ending 08:30 IST (03:00 UTC); we compare with the reanalysis over the same 24 h.
+REPORTED_CUTOFF_UTC_HOUR = 3
+REPORTED_RAINFALL: dict[str, dict[str, Any]] = {
+    "20220905_bengaluru": {
+        "headline": {
+            "label": "IMD, Bengaluru City station",
+            "mm": 131.0,
+            "as_quoted": "Bengaluru City saw 131 mm of rain overnight, data by the India Meteorological Department said on Monday, September 5.",
+            "cutoff_stated": False,
+        },
+        "others": [],
+        "provenance": "DOCUMENTED",
+        "source_url": "https://www.thenewsminute.com/article/bengaluru-flooded-again-after-rains-marathahalli-orr-under-water-167535",
+        "source_name": "The News Minute, 5 Sep 2022 (quoting IMD)",
+        "note": "The article says 'overnight' and does not state the accumulation window; compared here with the 24 h ending 08:30 IST (IMD's daily convention), which is an assumption.",
+    },
+    "20250518_bengaluru": {
+        "headline": {
+            "label": "IMD, Bengaluru City station",
+            "mm": 105.5,
+            "as_quoted": "According to the IMD, Bengaluru City recorded 105.5 mm of rainfall as of 8:30 am on Monday, with nearly 90 mm of rainfall in the intervening night between Sunday and Monday.",
+            "cutoff_stated": True,
+        },
+        "others": [
+            {
+                "label": "IMD, HAL station (nearest to the catchment)",
+                "mm": 78.3,
+                "as_quoted": "The Kempegowda International Airport weather station recorded 44.2 mm rainfall while HAL station recorded 78.3 mm rain.",
+            },
+        ],
+        "provenance": "DOCUMENTED",
+        "source_url": "https://www.deccanherald.com/india/karnataka/bengaluru/flooding-in-many-parts-of-bengaluru-after-torrential-overnight-rain-3546886",
+        "source_name": "Deccan Herald, 19 May 2025 (quoting IMD); city figure also in The News Minute, 19 May 2025",
+        "note": "Another outlet (The News Minute) gives a different airport figure; the HAL figure agrees in both. Station readings are points; the reanalysis is a grid-cell average.",
+    },
+}
+
+
+def reported_vs_reanalysis(
+    event_id: str, raw: pd.DataFrame, rain_date: str
+) -> dict[str, Any] | None:
+    """Reported rainfall next to the reanalysis over the same 24 h (ending 08:30 IST). None if no figure exists."""
+    rep = REPORTED_RAINFALL.get(event_id)
+    if rep is None:
+        return None
+    cut = pd.Timestamp(rain_date, tz="UTC") + pd.Timedelta(hours=REPORTED_CUTOFF_UTC_HOUR)
+    sel = raw[(raw["label_end_utc"] > cut - pd.Timedelta(hours=24)) & (raw["label_end_utc"] <= cut)]
+    reanalysis = round(float(sel["precip_mm"].sum()), 1)
+
+    def ratio(mm: float) -> float:
+        return round(100.0 * reanalysis / mm, 0)
+
+    out = {k: v for k, v in rep.items()}
+    out["reanalysis_same_24h_mm"] = reanalysis
+    out["reanalysis_window_utc"] = [(cut - pd.Timedelta(hours=24)).isoformat(), cut.isoformat()]
+    out["headline"] = {
+        **rep["headline"],
+        "reanalysis_pct_of_reported": ratio(rep["headline"]["mm"]),
+    }
+    out["others"] = [{**o, "reanalysis_pct_of_reported": ratio(o["mm"])} for o in rep["others"]]
+    return out
+
+
 class HeldOutEventError(ValueError):
     """Raised for the held-out event: it must never be fetched, run or shown (P6)."""
 
@@ -159,7 +224,13 @@ def compare_with_reports(
     return rows
 
 
-def _statement(n_flooded: int, n_nodes: int, vol: float, comp: list[dict[str, Any]]) -> str:
+def _statement(
+    n_flooded: int,
+    n_nodes: int,
+    vol: float,
+    comp: list[dict[str, Any]],
+    reported: dict[str, Any] | None,
+) -> str:
     if n_flooded == 0:
         core = "The model shows no node flooding for this rainfall."
     else:
@@ -173,6 +244,12 @@ def _statement(n_flooded: int, n_nodes: int, vol: float, comp: list[dict[str, An
                 " Because a large share of the network floods anyway, 'flooding near a report' is close to certain "
                 "and does not discriminate: it says little about whether the model is right."
             )
+    if reported is not None:
+        h = reported["headline"]
+        core += (
+            f" The reanalysis captured about {h['reanalysis_pct_of_reported']:.0f} % of the reported rainfall "
+            f"({reported['reanalysis_same_24h_mm']} mm vs {h['mm']} mm, {h['label']}, same 24 h)."
+        )
     return (
         f"{core} Plausibility check only, not validation. The rainfall is coarse hourly reanalysis, so the real "
         "event was probably more intense than this forcing."
@@ -198,7 +275,9 @@ def run_event(
     raw_path = (
         root / "data" / "raw" / SOURCES[event_id] / f"openmeteo_precip_hourly_{event_id[:8]}.json"
     )
-    rain = rainfall_table(event_id, read_openmeteo(raw_path), ev.start_utc, ev.end_utc)
+    raw = read_openmeteo(raw_path)
+    rain = rainfall_table(event_id, raw, ev.start_utc, ev.end_utc)
+    reported = reported_vs_reanalysis(event_id, raw, ev.end_utc.date().isoformat())
 
     params = midpoint_params(ranges)
     params["conduit_diameter_m"] = 0.85
@@ -264,6 +343,7 @@ def run_event(
             "total_mm_in_window": round(window_mm, 1),
             "peak_hourly_mm": float(rain["rain_mm_per_interval"].max()),
             "hourly": hourly,
+            "reported": reported,
         },
         "run": {
             "run_id": res.run_id,
@@ -286,7 +366,7 @@ def run_event(
         },
         "reported_localities": comp,
         "flooded_fraction_catchment": round(len(flooded) / max(1, len(summary)), 2),
-        "statement": _statement(int(len(flooded)), int(len(summary)), vol, comp),
+        "statement": _statement(int(len(flooded)), int(len(summary)), vol, comp, reported),
         "provenance": prov,
     }
 

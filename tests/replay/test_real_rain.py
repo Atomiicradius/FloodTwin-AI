@@ -244,3 +244,54 @@ def test_one_event_runs_as_class_c_and_reproduces_the_tracked_report(tmp_path):
     assert a["run"]["run_id"] == ref["run_id"]
     assert a["run"]["total_flood_volume_m3"] == ref["total_flood_volume_m3"]
     assert a["run"]["flooded_node_count"] == ref["flooded_node_count"]
+
+
+# ---------------------------------------------------------------- reported rainfall (DOCUMENTED)
+def test_reported_figures_are_documented_quoted_and_only_for_replayed_events():
+    assert set(rr.REPORTED_RAINFALL) <= set(rr.SOURCES)  # never the held-out event
+    for rep in rr.REPORTED_RAINFALL.values():
+        assert rep["provenance"] == "DOCUMENTED" and rep["source_url"].startswith("https://")
+        h = rep["headline"]
+        assert (
+            f"{h['mm']:g}" in h["as_quoted"]
+        )  # the number is copied from the quoted text, not typed separately
+        for o in rep["others"]:
+            assert f"{o['mm']:g}" in o["as_quoted"]
+
+
+def test_event_without_a_figure_has_no_reported_block(tmp_path):
+    raw = rr.read_openmeteo(_raw(tmp_path, ["2022-09-04T10:00"], [1.0]))
+    assert rr.reported_vs_reanalysis("20990101_nowhere", raw, "2099-01-01") is None
+
+
+def test_ratio_uses_the_24h_ending_0830_ist(tmp_path):
+    times = [f"2022-09-{d:02d}T{h:02d}:00" for d in (4, 5) for h in range(24)]
+    vals = [
+        1.0 if t.startswith("2022-09-05T0") and int(t[11:13]) <= 3 else 0.0 for t in times
+    ]  # labels 00..03 Z on the 5th
+    vals[times.index("2022-09-05T04:00")] = 50.0  # after 03:00Z: must not count
+    raw = rr.read_openmeteo(_raw(tmp_path, times, vals))
+    out = rr.reported_vs_reanalysis("20220905_bengaluru", raw, "2022-09-05")
+    assert out is not None and out["reanalysis_same_24h_mm"] == 4.0
+    assert out["headline"]["reanalysis_pct_of_reported"] == round(100 * 4.0 / 131.0)
+
+
+def test_tracked_report_has_ratio_and_statement():
+    d = json.loads(REPORT.read_text(encoding="utf-8"))
+    for e in d["events"]:
+        rep = e["rainfall"]["reported"]
+        assert rep["headline"]["reanalysis_pct_of_reported"] < 100
+        assert (
+            f"about {rep['headline']['reanalysis_pct_of_reported']:.0f} % of the reported rainfall"
+            in e["statement"]
+        )
+
+
+def test_checker_rejects_undocumented_reported_rainfall():
+    d = json.loads(REPORT.read_text(encoding="utf-8"))
+    bad = json.loads(json.dumps(d))
+    bad["events"][0]["rainfall"]["reported"]["provenance"] = "ESTIMATED"
+    assert any("DOCUMENTED" in p for p in api_replay.check(bad))
+    bad = json.loads(json.dumps(d))
+    bad["events"][0]["rainfall"]["reported"]["source_url"] = ""
+    assert any("source_url" in p for p in api_replay.check(bad))
