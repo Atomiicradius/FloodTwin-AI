@@ -31,6 +31,7 @@ class Repo:
         self.results = self.root / self.cfg["paths"]["results"]
         self.registry_db = self.root / self.cfg["paths"]["registry_db"]
         outputs = self.cfg.get("outputs") or {}
+        self.role_c_tables = self.root / outputs.get("role_c_tables", "reports/tables/role_c")
         self.verification = self.root / outputs.get(
             "synthetic_verification", "reports/tables/b_synthetic_verification.json"
         )
