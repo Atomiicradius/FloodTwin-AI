@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from floodtwin.api import envelope as env
+from floodtwin.api import role_c
 from floodtwin.api.envelope import Envelope, Provenance, wrap
 from floodtwin.api.repo import NotFound, Repo
 from floodtwin.common import vocab
@@ -329,5 +331,57 @@ def create_app(root: Path | str | None = None) -> FastAPI:
             **rep.get("fair_comparison_synthetic", {}),
         }
         return wrap(data, cls, p)
+
+    # ------------------------------------------------------------------ Role C results (class B, tracked tables)
+    def _role_c(path: Path, build: Any, caveats: list[str]) -> dict[str, Any]:
+        if not path.is_file():
+            raise NotFound(f"{repo.rel(path)} not found")
+        try:
+            data = build()
+        except role_c.InvalidResult as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return wrap(
+            data,
+            str(raw.get("exp_class")),
+            prov(
+                source=repo.rel(path),
+                sha256=repo.sha(path),
+                producer="Role C (floodtwin.uncertainty / floodtwin.gnn)",
+                catchment_id=raw.get("catchment_id"),
+                catchment_status=repo.catchment_meta(str(raw.get("catchment_id"))).get("status"),
+                network_version=raw.get("network_version"),
+                git_commit=raw.get("source_git_commit"),
+                git_dirty=raw.get("source_git_dirty"),
+                caveats=[env.CAVEAT_SYNTHETIC, env.CAVEAT_PROPOSED, *caveats],
+            ),
+        )
+
+    @app.get("/v1/interactions", response_model=Envelope, tags=["results"])
+    def interactions() -> dict[str, Any]:
+        """Factorial interaction analysis (2^5, 8 members) and per-factor counterfactual summary. Class B."""
+        path = repo.role_c_tables / role_c.FACTORIAL_FILE
+        return _role_c(
+            path,
+            lambda: role_c.interactions_view(path),
+            [
+                env.CAVEAT_ENVELOPE,
+                "n = 8 ensemble members: this shows the mechanics, not an uncertainty result (P13). Interaction means are "
+                "over members and do not name a single dominant cause (P12). Counterfactual conclusions come from SWMM only (P9).",
+            ],
+        )
+
+    @app.get("/v1/gnn-benchmark", response_model=Envelope, tags=["results"])
+    def gnn_benchmark() -> dict[str, Any]:
+        """GNN surrogate benchmark: error on seen and unseen storms, speed-up, break-even. Class B."""
+        path = repo.role_c_tables / role_c.GNN_FILE
+        return _role_c(
+            path,
+            lambda: role_c.gnn_view(path, repo.role_c_tables / role_c.BREAK_EVEN_FILE),
+            [
+                "The GNN only screens scenarios; SWMM decides every counterfactual and engineering conclusion (P9, P10). "
+                "Error on an unseen storm is about 8 times the error on seen storms.",
+            ],
+        )
 
     return app
