@@ -12,8 +12,8 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from floodtwin.api import data_room, replay, role_c, scenario_library
 from floodtwin.api import envelope as env
-from floodtwin.api import replay, role_c, scenario_library
 from floodtwin.api.envelope import Envelope, Provenance, wrap
 from floodtwin.api.repo import NotFound, Repo
 from floodtwin.common import vocab
@@ -457,5 +457,49 @@ def create_app(root: Path | str | None = None) -> FastAPI:
         if data is None:
             raise NotFound(f"scenario {scenario_id!r} not in the library")
         return _library_env(path, d, data, [data["scenario"]["run_id"]])
+
+    # ------------------------------------------------------------------ data room (inputs, read-only)
+    def _room(key: str, build: Any, srcs: list[str], caveats: list[str]) -> dict[str, Any]:
+        try:
+            data = build(repo.root)
+        except data_room.Refused as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+        except replay.InvalidReplay as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+        paths = [repo.root / data_room.ALLOWED[k] for k in srcs]
+        return wrap(
+            data,
+            "C_historical",
+            prov(
+                source=", ".join(repo.rel(p) for p in paths),
+                sha256=repo.sha(paths[0]),
+                producer="Role A (inputs) served by Role D (floodtwin.api.data_room)",
+                caveats=[
+                    "Input data and their provenance, not an experiment result.",
+                    "Only small tracked files are served; the held-out event is never served.",
+                    *caveats,
+                ],
+            ),
+        )
+
+    @app.get("/v1/data-room/rainfall", response_model=Envelope, tags=["data-room"])
+    def data_room_rainfall() -> dict[str, Any]:
+        """Hourly reanalysis rainfall of the two replay events, reported IMD figures and sources."""
+        return _room("rainfall", data_room.rainfall_view, ["replay", "manifest", "lock"], [])
+
+    @app.get("/v1/data-room/stations", response_model=Envelope, tags=["data-room"])
+    def data_room_stations() -> dict[str, Any]:
+        """Tracked KSNDMC rain gauge list and the located gauges."""
+        return _room("stations", data_room.stations_view, ["stations", "aws_list"], [])
+
+    @app.get("/v1/data-room/flood-reports", response_model=Envelope, tags=["data-room"])
+    def data_room_flood_reports() -> dict[str, Any]:
+        """Curated press flood reports (held-out event excluded)."""
+        return _room("flood", data_room.flood_reports_view, ["news", "observations"], [])
+
+    @app.get("/v1/data-room/provenance", response_model=Envelope, tags=["data-room"])
+    def data_room_provenance() -> dict[str, Any]:
+        """Every data/MANIFEST.yaml entry with licence, retrieval date and hash."""
+        return _room("provenance", data_room.provenance_view, ["manifest", "lock"], [])
 
     return app
