@@ -68,6 +68,7 @@ export default function DomlurView() {
   return (
     <div className="dl-page">
       <a className="pill dl-back" href="#/">← Story view</a>
+      <a className="pill dl-fwd" href="#/present">Presentation view →</a>
       <header className="dl-head">
         <div className="kicker">Role D · read-only API view</div>
         <h1>{DOMLUR_LABEL}</h1>
