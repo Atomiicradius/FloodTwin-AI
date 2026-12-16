@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from floodtwin.api import envelope as env
-from floodtwin.api import replay, role_c
+from floodtwin.api import replay, role_c, scenario_library
 from floodtwin.api.envelope import Envelope, Provenance, wrap
 from floodtwin.api.repo import NotFound, Repo
 from floodtwin.common import vocab
@@ -410,5 +410,52 @@ def create_app(root: Path | str | None = None) -> FastAPI:
                 caveats=[env.CAVEAT_PROPOSED, *data["caveats"]],
             ),
         )
+
+    # ------------------------------------------------------------------ scenario library (explorer)
+    def _library() -> tuple[Path, dict[str, Any]]:
+        path = repo.root / "reports" / "tables" / "scenario_library.json"
+        if not path.is_file():
+            raise NotFound(
+                f"{repo.rel(path)} not found; run `python -m floodtwin.scenarios.library`"
+            )
+        try:
+            return path, scenario_library.load(path)
+        except scenario_library.InvalidLibrary as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+
+    def _library_env(
+        path: Path, d: dict[str, Any], data: Any, run_ids: list[str]
+    ) -> dict[str, Any]:
+        return wrap(
+            data,
+            str(d["exp_class"]),
+            prov(
+                source=repo.rel(path),
+                sha256=repo.sha(path),
+                producer="Role D (floodtwin.scenarios.library, via Role B run_scenario)",
+                run_ids=run_ids,
+                network_version=d["network_version"],
+                catchment_id=d["catchment_id"],
+                catchment_status=repo.catchment_meta(str(d["catchment_id"])).get("status"),
+                caveats=[env.CAVEAT_PROPOSED, env.CAVEAT_NODE_FLOODING, *d["caveats"]],
+            ),
+        )
+
+    @app.get("/v1/scenario-library", response_model=Envelope, tags=["results"])
+    def scenario_library_list() -> dict[str, Any]:
+        """The 36 precomputed class B explorer scenarios (summary rows). ``/v1/scenarios`` is unchanged."""
+        path, d = _library()
+        return _library_env(
+            path, d, scenario_library.list_view(d), [s["run_id"] for s in d["scenarios"]]
+        )
+
+    @app.get("/v1/scenario-library/{scenario_id}", response_model=Envelope, tags=["results"])
+    def scenario_library_one(scenario_id: str) -> dict[str, Any]:
+        """One library scenario with its per-node flood volumes."""
+        path, d = _library()
+        data = scenario_library.one_view(d, scenario_id)
+        if data is None:
+            raise NotFound(f"scenario {scenario_id!r} not in the library")
+        return _library_env(path, d, data, [data["scenario"]["run_id"]])
 
     return app
