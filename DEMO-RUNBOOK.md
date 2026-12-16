@@ -87,7 +87,7 @@ What it showed (node flooding from SWMM, not a flood map):
 
 ## Presentation view (#/present)
 
-**http://localhost:4173/#/present** is the projector-ready story: eight full-screen sections (seven if the real-rainfall endpoint is unavailable), each with one headline, one main visual, at most three big numbers and one line of context. Every number comes from the read-only API; nothing is recomputed or typed in. **`#/domlur` is the audit view** and stays as it was; the two views link to each other (top right). The run registry and file hashes live only in the audit view.
+**http://localhost:4173/#/present** is the projector-ready story: seven full-screen sections (six if the real-rainfall endpoint is unavailable), each with one headline, one main visual, at most three big numbers and one line of context. Every number comes from the read-only API; nothing is recomputed or typed in. **`#/domlur` is the audit view** and stays as it was; all views share the top navigation bar (Story, Present, Explore, Data, Audit). The run registry and file hashes live only in the audit view.
 
 Each screen has a **Details** button (bottom right) that reveals the class and provenance badges, limitations, `network_version` and source files for that screen, plus any table.
 
@@ -98,7 +98,7 @@ Each screen has a **Details** button (bottom right) that reveals the class and p
 | Home / End | First / last screen |
 | Esc | Close Details if open, otherwise return to the landing page |
 
-The dots on the right edge also jump to a screen. Screens: 1 title, 2 the incomplete map (evidence bar, mapped-only / with-connectors toggle), 3 an 80 mm storm (node flooding, not a flood map), 4 what changes the flooding (counterfactuals and interactions in one chart; the proposed connectors worsen flooding in 8 of 8 members), 5 what the data can pin down, 6 the GNN as a screen, 7 real-rainfall replay (plausibility, not validation), 8 what is next. If a result file is refused by its validator (HTTP 502), that screen says so instead of showing a number. Check the screens at 1920x1080 on the projector before the talk; the page is sized for it (body text 20 px or more, big numbers 56 px or more).
+The dots on the right edge also jump to a screen. Screens: 1 title, 2 the incomplete map (evidence bar, mapped-only / with-connectors toggle), 3 an 80 mm storm (node flooding, not a flood map), 4 what changes the flooding (counterfactuals and interactions in one chart; the proposed connectors worsen flooding in 8 of 8 members), 5 what the data can pin down, 6 the GNN as a screen, 7 real-rainfall replay (plausibility, not validation; its Details end with "The next step is real flood measurements, not more simulation."). If a result file is refused by its validator (HTTP 502), that screen says so instead of showing a number. Check the screens at 1920x1080 on the projector before the talk; the page is sized for it (body text 20 px or more, big numbers 56 px or more).
 
 ## Explorer and Data room (#/explore, #/data)
 
@@ -107,7 +107,7 @@ Every URL (use port 4173, or the port you chose for `npm run preview`):
 | URL | What it is | Default? |
 |---|---|---|
 | `http://localhost:4173/` | Landing page (scrollytelling story). New secondary link under the headline: "Open the explorer" | unchanged default |
-| `http://localhost:4173/#/present` | Presentation view, eight screens | unchanged default |
+| `http://localhost:4173/#/present` | Presentation view, seven screens | unchanged default |
 | `http://localhost:4173/#/present?fx` | Same screens with the landing page's water behind them and a page transition. Opt-in only | optional |
 | `http://localhost:4173/#/explore` | **Domlur Flood Explorer**: pick a storm depth (40 to 160 mm), proposed connectors on or off and a capacity action; compare two scenarios; inspect a node | new |
 | `http://localhost:4173/#/data` | **Data room**: six tabs (rainfall, stations, drainage network, flood reports, scenario library, provenance). `#/data?tab=stations` opens a tab directly | new |

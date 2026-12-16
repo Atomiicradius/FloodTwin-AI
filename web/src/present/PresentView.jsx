@@ -3,7 +3,7 @@ import { useApi } from '../api/client.js'
 import { gsap, prefersReducedMotion } from '../motion/index.js'
 import './present.css'
 import {
-  ChangesScreen, EvidenceScreen, GnnScreen, IdentifiabilityScreen, NextScreen, ReplayScreen, StormScreen, TitleScreen,
+  ChangesScreen, EvidenceScreen, GnnScreen, IdentifiabilityScreen, ReplayScreen, StormScreen, TitleScreen,
 } from './screens.jsx'
 
 const CID = 'domlur_a25_b13'
@@ -47,7 +47,7 @@ export default function PresentView() {
 
   const screens = [
     ['title', TitleScreen], ['evidence', EvidenceScreen], ['storm', StormScreen], ['changes', ChangesScreen],
-    ['identifiability', IdentifiabilityScreen], ['gnn', GnnScreen], ...(showReplay ? [['replay', ReplayScreen]] : []), ['next', NextScreen],
+    ['identifiability', IdentifiabilityScreen], ['gnn', GnnScreen], ...(showReplay ? [['replay', ReplayScreen]] : []),
   ]
   const n = screens.length
 

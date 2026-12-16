@@ -362,6 +362,7 @@ export function ReplayScreen({ d, ...p }) {
           </table>
           {r.events.map((ev) => <p className="pr-note" key={ev.event_id}>{dayLabel(ev.event_id)}: {ev.statement}{ev.rainfall.reported && <> Reported rainfall source: {ev.rainfall.reported.source_name}, {ev.rainfall.reported.source_url}. {ev.rainfall.reported.note}</>}</p>)}
           <p className="pr-note">Weather data by Open-Meteo.com (CC BY 4.0), reanalysis, provenance ESTIMATED. No skill score, no calibration, and the held-out event is not used.</p>
+          <p className="pr-note">The next step is real flood measurements, not more simulation.</p>
         </>
       )}>
       {r && (
@@ -407,24 +408,3 @@ function localities(ev) {
   )
 }
 
-/* 8 ─ What's next */
-export function NextScreen(p) {
-  const steps = [
-    ['Gate 1', 'Event-level 15-minute rainfall and flood observations for the study area'],
-    ['Calibration', 'Fit the model to those events, with at least one event frozen out'],
-    ['Held-out event test', 'Run the frozen event once, with no tuning on it'],
-    ['Validation', 'Only then report skill, with the uncertainty that goes with it'],
-  ]
-  return (
-    <Screen id="next" kicker="What’s next" wide
-      headline="The next step is real flood observations, not more simulation"
-      envs={[]} state={[]} {...p}>
-      <ol className="pr-steps">
-        {steps.map(([t, s], i) => (
-          <li key={t} className="pr-anim"><span className="n">{i + 1}</span><div><b>{t}</b><span>{s}</span></div></li>
-        ))}
-      </ol>
-      <Key><strong>Nothing shown here is validated yet.</strong> Every result is a synthetic experiment or a plausibility check.</Key>
-    </Screen>
-  )
-}
