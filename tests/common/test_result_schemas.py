@@ -239,3 +239,87 @@ def test_cli_and_validate_all_find_result_files(tmp_path, capsys):
         res["results/x/ensemble_summary.json"] == [] and res["results/x/gnn_benchmark.json"] == []
     )
     assert "P9" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------- D-012 amendments, part A
+def _v2(d):
+    d["schema_version"] = 2
+    for x in d["interactions"]:
+        x["statistic"] = "mean"
+    return d
+
+
+def test_gnn_random_target_is_accepted_next_to_a_held_out_one():
+    d = gnn()
+    d["targets"].append(dict(d["targets"][0], split="random", n_test=200))
+    assert validate_gnn_benchmark(d) == []
+    d["targets"][0]["split"] = "heldout_param_region"
+    assert validate_gnn_benchmark(d) == []
+
+
+def test_gnn_rejected_when_every_target_is_random():
+    d = gnn()
+    d["targets"][0]["split"] = "random"
+    d["targets"].append(dict(d["targets"][0], n_test=200))
+    text = " | ".join(validate_gnn_benchmark(d))
+    assert "every target uses a random split" in text
+
+
+def test_version_1_files_stay_valid_without_a_statistic():
+    d = ensemble()
+    assert "statistic" not in d["interactions"][0] and validate_ensemble_summary(d) == []
+    # Role C's v1 writer labelled its means in free text; that must keep validating
+    d["interactions"][0]["statistic"] = "mean over members"
+    assert validate_ensemble_summary(d) == []
+
+
+def test_version_1_statistic_that_says_median_is_refused():
+    d = ensemble()
+    d["interactions"][0]["statistic"] = "median over members"
+    assert "does not hold for medians" in " | ".join(validate_ensemble_summary(d))
+
+
+def test_version_2_requires_a_statistic_from_the_enum():
+    d = _v2(ensemble())
+    assert validate_ensemble_summary(d) == []
+    d["interactions"][0]["statistic"] = "single_member"
+    assert validate_ensemble_summary(d) == []
+    d["interactions"][0].pop("statistic")
+    assert "requires statistic" in " | ".join(validate_ensemble_summary(d))
+    for bad in ("median", "mean over members", 3):
+        d["interactions"][0]["statistic"] = bad
+        assert validate_ensemble_summary(d) != [], bad
+
+
+@pytest.mark.parametrize("version", [0, 3, "2", True, 1.5, None])
+def test_unknown_ensemble_schema_versions_are_refused(version):
+    d = ensemble()
+    d["schema_version"] = version
+    assert "schema_version" in " | ".join(validate_ensemble_summary(d))
+
+
+def test_downstream_per_member_counts_are_checked_against_the_other_fields():
+    d = ensemble()
+    c = d["counterfactuals"][0]
+    c.update(downstream_worsened_counts=[1, 1, 1], downstream_flood_threshold_m3=1.0)
+    assert validate_ensemble_summary(d) == []
+    c["downstream_worsened_counts"] = [1, 0, 1]  # fraction_downstream_worsened is 1.0
+    assert "share of members" in " | ".join(validate_ensemble_summary(d))
+    c["downstream_worsened_counts"] = [1, 1]  # n is 3
+    assert "one per member" in " | ".join(validate_ensemble_summary(d))
+    c["downstream_worsened_counts"] = [3, 1, 1]  # only one node listed
+    assert "only 1 are listed" in " | ".join(validate_ensemble_summary(d))
+    c["downstream_worsened_counts"] = [0, 0, 0]
+    assert "all counts are zero" in " | ".join(validate_ensemble_summary(d))
+    c["downstream_worsened_nodes"] = []
+    c["fraction_downstream_worsened"] = 0.0
+    assert validate_ensemble_summary(d) == []
+    c["downstream_worsened_counts"] = [1, 0, 0]
+    assert "non-zero but downstream_worsened_nodes is empty" in " | ".join(
+        validate_ensemble_summary(d)
+    )
+    c["downstream_worsened_counts"] = [-1, 0, 0]
+    assert "non-negative integers" in " | ".join(validate_ensemble_summary(d))
+    c.pop("downstream_worsened_counts")
+    c["downstream_flood_threshold_m3"] = -1
+    assert "downstream_flood_threshold_m3" in " | ".join(validate_ensemble_summary(d))

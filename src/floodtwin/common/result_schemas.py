@@ -19,11 +19,18 @@ from typing import Any
 from floodtwin.common.ids import is_catchment_id, is_event_id
 from floodtwin.common.vocab import EXP_CLASS_VALUES
 
+# Version stamped by Role C's writers (they import these constants). It stays 1 until a writer emits the
+# v2 fields; version 2 is opt-in: ``interactions[].statistic`` becomes required (D-012).
 ENSEMBLE_SCHEMA_VERSION = 1
+ENSEMBLE_SCHEMA_VERSIONS = (1, 2)
+ENSEMBLE_STATISTIC_REQUIRED_FROM = 2
 GNN_SCHEMA_VERSION = 1
 
 OUTPUT_SCOPES = frozenset({"total", "node", "downstream"})
 FACTORIAL_DESIGNS = frozenset({"full_factorial", "shapley_permutation"})
+# The identity ``interaction = combined - sum(individual)`` holds for means over members and for a single
+# member, not for medians (a median of differences is not the difference of medians).
+INTERACTION_STATISTICS = frozenset({"mean", "single_member"})
 SPLIT_KINDS = frozenset({"random", "heldout_event", "heldout_param_region"})
 TIMING_KEYS = (
     "t_gen_setup_s",
@@ -74,6 +81,86 @@ def _check_interval(o: dict[str, Any], where: str) -> list[str]:
     return []
 
 
+def _check_statistic(x: dict[str, Any], version: int, where: str) -> list[str]:
+    """``interactions[].statistic``: required from schema_version 2; for version 1 a mean is assumed.
+
+    Version 1 files may carry a free-text label (Role C wrote ``"mean over members"``); it is only
+    refused if it says median, because the sum identity does not hold for medians.
+    """
+    if "statistic" not in x:
+        if version >= ENSEMBLE_STATISTIC_REQUIRED_FROM:
+            return [
+                f"{where}: schema_version {version} requires statistic, one of "
+                f"{sorted(INTERACTION_STATISTICS)}"
+            ]
+        return []  # version 1: a mean over members is assumed
+    stat = x["statistic"]
+    if not isinstance(stat, str):
+        return [f"{where}: statistic must be a string"]
+    if version >= ENSEMBLE_STATISTIC_REQUIRED_FROM:
+        if stat not in INTERACTION_STATISTICS:
+            return [f"{where}: statistic {stat!r} not in {sorted(INTERACTION_STATISTICS)}"]
+        return []
+    if "median" in stat.lower():
+        return [
+            f"{where}: statistic {stat!r}: combined - sum(individual) does not hold for medians; "
+            "report means over members or a single member"
+        ]
+    return []
+
+
+def _check_downstream(c: dict[str, Any], where: str) -> list[str]:
+    """Optional per-member detail for ``downstream_worsened_nodes`` (data-and-contracts.md 6.7).
+
+    ``downstream_worsened_counts`` has one entry per ensemble member: how many nodes outside the
+    factor's target worsened in that member. ``downstream_flood_threshold_m3`` is the rise that counts
+    as worse.
+    """
+    problems: list[str] = []
+    if "downstream_flood_threshold_m3" in c and not (
+        _num(c["downstream_flood_threshold_m3"]) and c["downstream_flood_threshold_m3"] >= 0
+    ):
+        problems.append(f"{where}: downstream_flood_threshold_m3 must be a non-negative number")
+    if "downstream_worsened_counts" not in c:
+        return problems
+    counts = c["downstream_worsened_counts"]
+    n = c["n"]
+    if not (
+        isinstance(counts, list)
+        and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in counts)
+    ):
+        return problems + [
+            f"{where}: downstream_worsened_counts must be a list of non-negative integers"
+        ]
+    if isinstance(n, int) and len(counts) != n:
+        problems.append(
+            f"{where}: downstream_worsened_counts has {len(counts)} entries but n is {n} (one per member)"
+        )
+    nodes = c.get("downstream_worsened_nodes", [])
+    if isinstance(nodes, list) and counts:
+        if not nodes and any(counts):
+            problems.append(f"{where}: counts are non-zero but downstream_worsened_nodes is empty")
+        if nodes and not any(counts):
+            problems.append(
+                f"{where}: downstream_worsened_nodes is not empty but all counts are zero"
+            )
+        if nodes and max(counts) > len(nodes):
+            problems.append(
+                f"{where}: a member worsens {max(counts)} nodes but only {len(nodes)} are listed"
+            )
+    frac = c.get("fraction_downstream_worsened")
+    if (
+        isinstance(frac, (int, float))
+        and not isinstance(frac, bool)
+        and counts
+        and abs(frac - sum(1 for v in counts if v) / len(counts)) > 1e-9
+    ):
+        problems.append(
+            f"{where}: fraction_downstream_worsened must equal the share of members with a non-zero count"
+        )
+    return problems
+
+
 def validate_ensemble_summary(d: dict[str, Any]) -> list[str]:
     """Validate an ``ensemble_summary.json`` (data-and-contracts.md 6.7)."""
     problems = _header(d)
@@ -88,6 +175,12 @@ def validate_ensemble_summary(d: dict[str, Any]) -> list[str]:
         return problems
     if not is_event_id(str(d["event_id"])):
         problems.append(f"event_id {d['event_id']!r} must look like YYYYMMDD_<slug>")
+    version = d["schema_version"]
+    if isinstance(version, bool) or version not in ENSEMBLE_SCHEMA_VERSIONS:
+        problems.append(
+            f"schema_version {version!r} not in {list(ENSEMBLE_SCHEMA_VERSIONS)} for an ensemble summary"
+        )
+        version = ENSEMBLE_SCHEMA_VERSION
     n = d["n_scenarios"]
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
         problems.append("n_scenarios must be a positive integer")
@@ -141,6 +234,7 @@ def validate_ensemble_summary(d: dict[str, Any]) -> list[str]:
             problems.append(
                 f"{w}: report downstream_worsened_nodes (restoring capacity can worsen downstream, P13)"
             )
+        problems += _check_downstream(c, w)
     for i, x in enumerate(d.get("interactions", [])):
         w = f"interactions[{i}]"
         miss = _need(
@@ -163,6 +257,7 @@ def validate_ensemble_summary(d: dict[str, Any]) -> list[str]:
             problems.append(
                 f"{w}: full_factorial is for 1..6 factors; use shapley_permutation above 6"
             )
+        problems += _check_statistic(x, version, w)
         if set(x["individual_effects_m3"]) != set(x["factors"]):
             problems.append(f"{w}: individual_effects_m3 keys must equal factors")
         elif x["design"] == "full_factorial":
@@ -228,15 +323,18 @@ def validate_gnn_benchmark(d: dict[str, Any]) -> list[str]:
             continue
         if t["split"] not in SPLIT_KINDS:
             problems.append(f"{w}: split {t['split']!r} not in {sorted(SPLIT_KINDS)}")
-        elif t["split"] == "random":
-            problems.append(
-                f"{w}: a random split alone is not enough; also report a held-out event or parameter region"
-            )
         for k in ("mae", "rmse", "relative_error"):
             if not (_num(t[k]) and t[k] >= 0):
                 problems.append(f"{w}: {k} must be a non-negative number")
         if _num(t["mae"]) and _num(t["rmse"]) and t["rmse"] + 1e-12 < t["mae"]:
             problems.append(f"{w}: rmse < mae is impossible")
+    if d["targets"] and all(
+        isinstance(t, dict) and t.get("split") == "random" for t in d["targets"]
+    ):
+        problems.append(
+            "every target uses a random split; a random split alone is not enough, also report a "
+            "held-out event or parameter region (extrapolation must be tested, P10)"
+        )
     tm = d["timing"]
     miss = _need(tm, TIMING_KEYS, "timing")
     problems += miss
