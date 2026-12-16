@@ -132,7 +132,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--config", required=True, type=Path, help="experiments/<exp_id>/config.yaml")
     ap.add_argument("--results-dir", type=Path, default=Path("results"))
     args = ap.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
 
     start = datetime.now(timezone.utc)
     t0 = time.perf_counter()

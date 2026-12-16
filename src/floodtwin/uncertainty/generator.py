@@ -218,7 +218,7 @@ def sample_parameters(
     samples = []
     for row in values:
         s = dict(base)
-        s.update({name: float(v) for name, v in zip(varied, row)})
+        s.update({name: float(v) for name, v in zip(varied, row, strict=False)})
         samples.append(s)
     return varied, samples
 
@@ -246,7 +246,7 @@ def generate_scenarios(
     seeds = derive_seeds(cfg.seed, len(samples))
 
     specs: list[ScenarioSpec] = []
-    for i, (params, seed) in enumerate(zip(samples, seeds)):
+    for i, (params, seed) in enumerate(zip(samples, seeds, strict=False)):
         for ev in selected:
             specs.append(
                 ScenarioSpec(
@@ -263,6 +263,10 @@ def generate_scenarios(
             )
     log.info(
         "generated %d scenarios (%d samples x %d events, method=%s, seed=%d)",
-        len(specs), len(samples), len(selected), cfg.method, cfg.seed,
+        len(specs),
+        len(samples),
+        len(selected),
+        cfg.method,
+        cfg.seed,
     )
     return specs

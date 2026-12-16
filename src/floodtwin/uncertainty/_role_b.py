@@ -1,18 +1,19 @@
-"""The one place where Role C imports Role B / shared-contract code.
+"""The one place where Role C imports shared-contract and Role B code.
 
-``context/AGENTS.md`` import rules: Role C imports ``common`` and calls Role B only
-through ``run_scenario``. ``floodtwin.common`` does not exist yet (Role D), so Role B's
-``floodtwin.swmm.contracts`` is the agreed stand-in for the shared contract (§6.2).
-The parameter-range loader and the events loader are read-only helpers for Role B-owned
-config files (``configs/params/ranges.yaml``, ``configs/events.yaml``): reusing them keeps
-Role C's view of those files identical to Role B's.
+``context/AGENTS.md`` import rules: Role C imports ``common`` and calls Role B only through
+``run_scenario``. Since Role D's ``floodtwin.common`` v0 (D-007), the scenario contract
+(``ScenarioSpec``, ``Modification``), the experiment-class vocabulary, hashing and the
+git/software helpers come from ``common``.
 
-When ``floodtwin.common`` lands, change the imports here and nowhere else.
+Role B's read-only loaders for its own config files (``configs/params/ranges.yaml``,
+``configs/events.yaml``) are still imported from ``floodtwin.swmm``: ``common`` validates
+those files but does not load them into objects, and reusing Role B's loaders keeps Role C's
+view of the files identical to Role B's.
 """
 
 from __future__ import annotations
 
-from floodtwin.swmm.contracts import (
+from floodtwin.common import (
     EXP_CLASS_VALUES,
     Modification,
     ScenarioSpec,

@@ -48,15 +48,17 @@ def scenario_envelope(
     if not 0.0 <= lower < upper <= 1.0:
         raise ValueError(f"need 0 <= lower < upper <= 1, got {lower}, {upper}")
     g = nodes.groupby(list(by))[metric]
-    out = pd.DataFrame({
-        "n_scenarios": g.size(),
-        "median": g.median(),
-        "mean": g.mean(),
-        "q_lower": g.quantile(lower),
-        "q_upper": g.quantile(upper),
-        "min": g.min(),
-        "max": g.max(),
-    }).reset_index()
+    out = pd.DataFrame(
+        {
+            "n_scenarios": g.size(),
+            "median": g.median(),
+            "mean": g.mean(),
+            "q_lower": g.quantile(lower),
+            "q_upper": g.quantile(upper),
+            "min": g.min(),
+            "max": g.max(),
+        }
+    ).reset_index()
     out.attrs.update(metric=metric, lower=lower, upper=upper)
     return out
 
@@ -91,14 +93,17 @@ def flood_frequency(
 def scenario_totals(nodes: pd.DataFrame, *, threshold_m3: float = 1.0) -> pd.DataFrame:
     """Catchment-level outputs per scenario: total flood volume and flooded-node count."""
     g = nodes.groupby(["scenario_id", "event_id"])
-    return pd.DataFrame({
-        "total_flood_volume_m3": g["flood_volume_m3"].sum(),
-        "flooded_nodes": g["flood_volume_m3"].apply(lambda s: int((s > threshold_m3).sum())),
-        "max_node_depth_m": g["max_depth_m"].max(),
-    }).reset_index()
+    return pd.DataFrame(
+        {
+            "total_flood_volume_m3": g["flood_volume_m3"].sum(),
+            "flooded_nodes": g["flood_volume_m3"].apply(lambda s: int((s > threshold_m3).sum())),
+            "max_node_depth_m": g["max_depth_m"].max(),
+        }
+    ).reset_index()
 
 
 # --- monotonicity --------------------------------------------------------------------------
+
 
 def make_sweep_specs(
     base_specs: Sequence[ScenarioSpec],
@@ -124,7 +129,9 @@ def make_sweep_specs(
         for k, v in enumerate(vals):
             params = dict(base.params)
             params[param] = v
-            out.append(replace(base, scenario_id=f"{base.scenario_id}_sw{param}_{k}", params=params))
+            out.append(
+                replace(base, scenario_id=f"{base.scenario_id}_sw{param}_{k}", params=params)
+            )
     return out
 
 
@@ -139,8 +146,8 @@ def classify_sequence(y: Sequence[float], *, rel_tol: float = 0.01, abs_tol: flo
     arr = np.asarray(y, dtype=float)
     span = float(arr.max() - arr.min())
     tol = max(abs_tol, rel_tol * span)
-    rise = float(np.max(arr - np.minimum.accumulate(arr)))   # largest y[j] - min(y[:j+1])
-    fall = float(np.max(np.maximum.accumulate(arr) - arr))   # largest max(y[:j+1]) - y[j]
+    rise = float(np.max(arr - np.minimum.accumulate(arr)))  # largest y[j] - min(y[:j+1])
+    fall = float(np.max(np.maximum.accumulate(arr) - arr))  # largest max(y[:j+1]) - y[j]
     up, down = rise > tol, fall > tol
     if up and down:
         return "NON_MONOTONIC"
@@ -174,9 +181,13 @@ def monotonicity_from_sweeps(
     rows = []
     for (base, ev, node), grp in sw.sort_values("step").groupby(["base_id", "event_id", "node_id"]):
         y = grp[metric].to_numpy()
-        rows.append({
-            "base_id": base, "event_id": ev, "node_id": node,
-            "shape": classify_sequence(y, rel_tol=rel_tol, abs_tol=abs_tol),
-            "values": [round(float(v), 4) for v in y],
-        })
+        rows.append(
+            {
+                "base_id": base,
+                "event_id": ev,
+                "node_id": node,
+                "shape": classify_sequence(y, rel_tol=rel_tol, abs_tol=abs_tol),
+                "values": [round(float(v), 4) for v in y],
+            }
+        )
     return pd.DataFrame(rows)

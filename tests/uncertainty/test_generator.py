@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import yaml
 
-from floodtwin.swmm.contracts import Modification, ScenarioSpec
+from floodtwin.common import Modification, ScenarioSpec
 from floodtwin.swmm.params import ParameterRange, load_parameter_ranges, sample_lhs
 from floodtwin.swmm.rainfall import EventMeta, load_events_config
 from floodtwin.uncertainty import (
@@ -37,8 +37,13 @@ RANGES = {
 }
 
 
-def _ev(event_id: str, exp_class: str = "B_synthetic", role: str = "synthetic",
-        rain: bool = True, catchment: str = "toy") -> EventMeta:
+def _ev(
+    event_id: str,
+    exp_class: str = "B_synthetic",
+    role: str = "synthetic",
+    rain: bool = True,
+    catchment: str = "toy",
+) -> EventMeta:
     return EventMeta(event_id, catchment, exp_class, role, T0, T1, 15, rain)
 
 
@@ -52,14 +57,23 @@ EVENTS = {
 
 
 def _cfg(**over) -> GeneratorConfig:
-    base = {"exp_id": "t1", "exp_class": "B_synthetic", "catchment_id": "toy", "event_ids": ("syn1",),
-                "method": "lhs", "n_samples": 8, "seed": 7, "model_version": "role_b_v1",
-                "network_version": "0123456789abcdef"}
+    base = {
+        "exp_id": "t1",
+        "exp_class": "B_synthetic",
+        "catchment_id": "toy",
+        "event_ids": ("syn1",),
+        "method": "lhs",
+        "n_samples": 8,
+        "seed": 7,
+        "model_version": "role_b_v1",
+        "network_version": "0123456789abcdef",
+    }
     base.update(over)
     return GeneratorConfig(**base)
 
 
 # --- sampling -----------------------------------------------------------------------------
+
 
 @pytest.mark.parametrize("method,n", [("lhs", 10), ("random", 10), ("sobol", 16)])
 def test_unit_design_shape_range_and_reproducible(method: str, n: int) -> None:
@@ -112,13 +126,14 @@ def test_matches_role_b_sample_lhs_for_uniform_ranges() -> None:
     names = ["blockage_fraction", "conduit_manning_n", "rainfall_scale"]
     ours = sample_parameters(_cfg(vary=tuple(names), n_samples=12, seed=11), ranges)[1]
     theirs = sample_lhs(ranges, 12, seed=11, param_names=names)
-    for x, y in zip(ours, theirs):
+    for x, y in zip(ours, theirs, strict=False):
         assert x.keys() == y.keys()
         for k in x:
             assert x[k] == pytest.approx(y[k], abs=1e-12)
 
 
 # --- generator ----------------------------------------------------------------------------
+
 
 def test_generation_is_reproducible_and_seed_sensitive() -> None:
     a = generate_scenarios(_cfg(), RANGES, EVENTS, "0123456789abcdef")
@@ -132,7 +147,7 @@ def test_paired_design_across_events_and_unique_ids() -> None:
     specs = generate_scenarios(_cfg(event_ids=("syn1", "syn2")), RANGES, EVENTS, "x" * 16)
     assert len(specs) == 16
     assert len({s.scenario_id for s in specs}) == 16
-    for first, second in zip(specs[0::2], specs[1::2]):
+    for first, second in zip(specs[0::2], specs[1::2], strict=False):
         assert (first.event_id, second.event_id) == ("syn1", "syn2")
         assert first.params == second.params and first.seed == second.seed
 
@@ -178,7 +193,10 @@ def test_event_guards(over: dict, msg: str) -> None:
 
 def test_heldout_allowed_only_when_explicit() -> None:
     specs = generate_scenarios(
-        _cfg(exp_class="C_historical", event_ids=("ho",), allow_heldout=True), RANGES, EVENTS, "x" * 16
+        _cfg(exp_class="C_historical", event_ids=("ho",), allow_heldout=True),
+        RANGES,
+        EVENTS,
+        "x" * 16,
     )
     assert specs and all(s.event_id == "ho" for s in specs)
 
@@ -187,7 +205,9 @@ def test_fixed_topology_rejects_connection_changes() -> None:
     mods = (Modification("connection", "global", True),)
     with pytest.raises(ValueError, match="fixed_topology"):
         generate_scenarios(_cfg(modifications=mods), RANGES, EVENTS, "x" * 16)
-    ok = generate_scenarios(_cfg(modifications=mods, fixed_topology=False), RANGES, EVENTS, "x" * 16)
+    ok = generate_scenarios(
+        _cfg(modifications=mods, fixed_topology=False), RANGES, EVENTS, "x" * 16
+    )
     assert ok[0].modifications == list(mods)
 
 
@@ -200,14 +220,28 @@ def test_config_rejects_unknown_keys_and_overlap() -> None:
 
 # --- CLI / files --------------------------------------------------------------------------
 
+
 def test_cli_writes_loadable_specs_index_and_manifest(tmp_path: Path) -> None:
     cfg_path = tmp_path / "config.yaml"
-    cfg_path.write_text(yaml.safe_dump({"generator": {
-        "exp_id": "cli_test", "exp_class": "B_synthetic", "catchment_id": "domlur_a25_b13",
-        "event_ids": ["20260101_domlur_syn_mod"], "method": "sobol", "n_samples": 4, "seed": 5,
-        "model_version": "role_b_v1", "network_version": "686ff654f522c87f",
-        "vary": ["rainfall_scale", "blockage_fraction"],
-    }}), encoding="utf-8")
+    cfg_path.write_text(
+        yaml.safe_dump(
+            {
+                "generator": {
+                    "exp_id": "cli_test",
+                    "exp_class": "B_synthetic",
+                    "catchment_id": "domlur_a25_b13",
+                    "event_ids": ["20260101_domlur_syn_mod"],
+                    "method": "sobol",
+                    "n_samples": 4,
+                    "seed": 5,
+                    "model_version": "role_b_v1",
+                    "network_version": "686ff654f522c87f",
+                    "vary": ["rainfall_scale", "blockage_fraction"],
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
     assert generate_main(["--config", str(cfg_path), "--results-dir", str(tmp_path / "res")]) == 0
 
     out = tmp_path / "res" / "cli_test" / "scenarios"
@@ -229,11 +263,20 @@ def test_real_events_file_guards() -> None:
     events = load_events_config()
     ranges = load_parameter_ranges()
     ok = generate_scenarios(
-        _cfg(catchment_id="domlur_a25_b13", event_ids=("20260101_domlur_syn_mod",)), ranges, events, "x" * 16
+        _cfg(catchment_id="domlur_a25_b13", event_ids=("20260101_domlur_syn_mod",)),
+        ranges,
+        events,
+        "x" * 16,
     )
     assert len(ok) == 8
     with pytest.raises(ValueError):
         generate_scenarios(
-            _cfg(exp_class="C_historical", catchment_id="domlur_a25_b13",
-                 event_ids=("20261005_bengaluru",)), ranges, events, "x" * 16
+            _cfg(
+                exp_class="C_historical",
+                catchment_id="domlur_a25_b13",
+                event_ids=("20261005_bengaluru",),
+            ),
+            ranges,
+            events,
+            "x" * 16,
         )

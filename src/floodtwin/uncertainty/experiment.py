@@ -97,7 +97,7 @@ def _complete_factorial(totals: pd.DataFrame, k: int) -> tuple[pd.DataFrame, int
     """Keep only base scenarios with all 2^k runs usable; return the table and how many dropped."""
     base = totals["scenario_id"].str.rsplit("_f", n=1).str[0]
     counts = totals.groupby([base, totals["event_id"]])["scenario_id"].transform("size")
-    keep = counts == 2 ** k
+    keep = counts == 2**k
     dropped = base[~keep].nunique()
     return totals[keep], int(dropped)
 
@@ -126,16 +126,26 @@ def analyse(
         lo, hi = float(env["lower_quantile"]), float(env["upper_quantile"])
         for metric in ("flood_volume_m3", "max_depth_m"):
             scenario_envelope(nodes, metric, lower=lo, upper=hi).to_csv(
-                out / f"envelope_{metric}.csv", index=False)
-        freq = flood_frequency(nodes, threshold_m3=thr,
-                               robust_flooded=float(env["robust_flooded_frequency"]),
-                               robust_dry=float(env["robust_dry_frequency"]))
+                out / f"envelope_{metric}.csv", index=False
+            )
+        freq = flood_frequency(
+            nodes,
+            threshold_m3=thr,
+            robust_flooded=float(env["robust_flooded_frequency"]),
+            robust_dry=float(env["robust_dry_frequency"]),
+        )
         freq.to_csv(out / "flood_frequency.csv", index=False)
-        tot_env = scenario_envelope(totals.melt(id_vars=["scenario_id", "event_id"]), "value",
-                                    lower=lo, upper=hi, by=("event_id", "variable"))
+        tot_env = scenario_envelope(
+            totals.melt(id_vars=["scenario_id", "event_id"]),
+            "value",
+            lower=lo,
+            upper=hi,
+            by=("event_id", "variable"),
+        )
         tot_env.to_csv(out / "envelope_catchment_totals.csv", index=False)
         summary["robustness_counts"] = (
-            freq.groupby(["event_id", "robustness"]).size().unstack(fill_value=0).to_dict("index"))
+            freq.groupby(["event_id", "robustness"]).size().unstack(fill_value=0).to_dict("index")
+        )
         summary["catchment_totals"] = tot_env.to_dict("records")
 
     elif kind in ("morris", "sobol"):
@@ -150,56 +160,77 @@ def analyse(
                 if kind == "morris":
                     df = morris_indices(names, unit, totals, ids, output, seed=cfg.seed)
                     df.to_csv(out / f"morris_{ev}_{output}.csv", index=False)
-                    results[f"{ev}/{output}"] = df[["parameter", "mu_star", "mu_star_conf",
-                                                    "sigma"]].round(4).to_dict("records")
+                    results[f"{ev}/{output}"] = (
+                        df[["parameter", "mu_star", "mu_star_conf", "sigma"]]
+                        .round(4)
+                        .to_dict("records")
+                    )
                 else:
                     first, second = sobol_indices(names, totals, ids, output, seed=cfg.seed)
                     first.to_csv(out / f"sobol_{ev}_{output}.csv", index=False)
                     second.to_csv(out / f"sobol_s2_{ev}_{output}.csv", index=False)
-                    results[f"{ev}/{output}"] = first[["parameter", "S1", "ST"]].round(4).to_dict(
-                        "records")
+                    results[f"{ev}/{output}"] = (
+                        first[["parameter", "S1", "ST"]].round(4).to_dict("records")
+                    )
         summary["indices"] = results
 
     elif kind == "sweep":
         tol = settings["monotonicity"]
-        shapes = monotonicity_from_sweeps(nodes, analysis["param"],
-                                          rel_tol=float(tol["relative_tolerance"]),
-                                          abs_tol=float(tol["absolute_tolerance_m3"]))
+        shapes = monotonicity_from_sweeps(
+            nodes,
+            analysis["param"],
+            rel_tol=float(tol["relative_tolerance"]),
+            abs_tol=float(tol["absolute_tolerance_m3"]),
+        )
         shapes.to_csv(out / "monotonicity_nodes.csv", index=False)
         tot_nodes = totals.rename(columns={"total_flood_volume_m3": "flood_volume_m3"}).assign(
-            node_id="__catchment_total__")
-        tot_shapes = monotonicity_from_sweeps(tot_nodes, analysis["param"],
-                                              rel_tol=float(tol["relative_tolerance"]),
-                                              abs_tol=float(tol["absolute_tolerance_m3"]))
+            node_id="__catchment_total__"
+        )
+        tot_shapes = monotonicity_from_sweeps(
+            tot_nodes,
+            analysis["param"],
+            rel_tol=float(tol["relative_tolerance"]),
+            abs_tol=float(tol["absolute_tolerance_m3"]),
+        )
         tot_shapes.to_csv(out / "monotonicity_catchment_total.csv", index=False)
-        summary["node_shape_counts"] = shapes.groupby(["event_id", "shape"]).size().unstack(
-            fill_value=0).to_dict("index")
-        summary["catchment_total_shapes"] = tot_shapes[["base_id", "event_id", "shape",
-                                                        "values"]].to_dict("records")
+        summary["node_shape_counts"] = (
+            shapes.groupby(["event_id", "shape"]).size().unstack(fill_value=0).to_dict("index")
+        )
+        summary["catchment_total_shapes"] = tot_shapes[
+            ["base_id", "event_id", "shape", "values"]
+        ].to_dict("records")
 
     elif kind == "factorial":
         complete, dropped = _complete_factorial(totals, len(factors))
         summary["members_dropped_incomplete"] = dropped
         all_effects = pd.concat(
-            [factorial_effects(complete, factors, o) for o in outputs], ignore_index=True)
+            [factorial_effects(complete, factors, o) for o in outputs], ignore_index=True
+        )
         all_effects.to_csv(out / "factorial_effects.csv", index=False)
-        eff_sum = summarize_effects(all_effects, lower=float(env["lower_quantile"]),
-                                    upper=float(env["upper_quantile"]))
+        eff_sum = summarize_effects(
+            all_effects, lower=float(env["lower_quantile"]), upper=float(env["upper_quantile"])
+        )
         eff_sum.to_csv(out / "factorial_effects_summary.csv", index=False)
         ne = node_effects(nodes, factors)
-        ne_sum = ne.groupby(["event_id", "node_id", "effect"])["delta"].agg(
-            median_delta="median",
-            share_members_worsened=lambda s: float((s < -thr).mean()),
-        ).reset_index()
+        ne_sum = (
+            ne.groupby(["event_id", "node_id", "effect"])["delta"]
+            .agg(
+                median_delta="median",
+                share_members_worsened=lambda s: float((s < -thr).mean()),
+            )
+            .reset_index()
+        )
         ne_sum.to_csv(out / "factorial_node_effects_summary.csv", index=False)
         summary["effects"] = eff_sum.round(4).to_dict("records")
         summary["nodes_worsened_by_some_factor"] = int(
-            (ne_sum["share_members_worsened"] > 0).groupby(ne_sum["node_id"]).any().sum())
+            (ne_sum["share_members_worsened"] > 0).groupby(ne_sum["node_id"]).any().sum()
+        )
     return summary
 
 
-def run_experiment(config_path: Path, results_dir: Path = Path("results"),
-                   n_workers: int | None = None) -> Path:
+def run_experiment(
+    config_path: Path, results_dir: Path = Path("results"), n_workers: int | None = None
+) -> Path:
     """Generate, run and analyse one experiment; return its results folder."""
     start = datetime.now(timezone.utc)
     t0 = time.perf_counter()
@@ -220,9 +251,18 @@ def run_experiment(config_path: Path, results_dir: Path = Path("results"),
 
     out = Path(results_dir) / cfg.exp_id
     out.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame([{"scenario_id": s.scenario_id, "event_id": s.event_id, "seed": s.seed,
-                   **s.params, "modifications": json.dumps(s.to_dict()["modifications"])}
-                  for s in run_specs]).to_csv(out / "run_specs.csv", index=False)
+    pd.DataFrame(
+        [
+            {
+                "scenario_id": s.scenario_id,
+                "event_id": s.event_id,
+                "seed": s.seed,
+                **s.params,
+                "modifications": json.dumps(s.to_dict()["modifications"]),
+            }
+            for s in run_specs
+        ]
+    ).to_csv(out / "run_specs.csv", index=False)
 
     index = run_ensemble(run_specs, out / "runs", options=options, n_workers=workers)
     fail = failed_fraction(index)
@@ -239,17 +279,22 @@ def run_experiment(config_path: Path, results_dir: Path = Path("results"),
     manifest = {
         "exp_id": cfg.exp_id,
         "exp_class": cfg.exp_class,
-        "exp_class_note": "B_synthetic results test the method only; they are not validation (P11)"
-        if cfg.exp_class == "B_synthetic" else "",
+        "exp_class_note": (
+            "B_synthetic results test the method only; they are not validation (P11)"
+            if cfg.exp_class == "B_synthetic"
+            else ""
+        ),
         "config_hash": sha256_json(raw),
         "config": raw,
         "git_commit": git_commit,
         "git_dirty": git_dirty,
         "network_version": base[0].network_version,
         "model_version": cfg.model_version,
-        "input_file_hashes": {str(cfg.ranges_path): sha256_file(cfg.ranges_path),
-                              str(cfg.events_path): sha256_file(cfg.events_path),
-                              "configs/uncertainty.yaml": sha256_file(Path("configs/uncertainty.yaml"))},
+        "input_file_hashes": {
+            str(cfg.ranges_path): sha256_file(cfg.ranges_path),
+            str(cfg.events_path): sha256_file(cfg.events_path),
+            "configs/uncertainty.yaml": sha256_file(Path("configs/uncertainty.yaml")),
+        },
         "seed": cfg.seed,
         "n_base_scenarios": len(base),
         "n_runs": len(run_specs),
@@ -259,16 +304,28 @@ def run_experiment(config_path: Path, results_dir: Path = Path("results"),
         "median_run_time_s": float(index["runtime_s"].median()),
         "summary": summary,
         "software_versions": {**get_software_versions(), "SALib": _salib_version()},
-        "hardware": {"platform": platform.platform(), "processor": platform.processor(),
-                     "workers": workers},
+        "hardware": {
+            "platform": platform.platform(),
+            "processor": platform.processor(),
+            "workers": workers,
+        },
         "start_time_utc": start.isoformat(),
         "end_time_utc": datetime.now(timezone.utc).isoformat(),
         "runtime_s": round(time.perf_counter() - t0, 2),
     }
     (out / "experiment_manifest.json").write_text(
-        json.dumps(manifest, indent=2, default=str), encoding="utf-8")
-    log.info("experiment %s done: %d runs, status %s -> %s", cfg.exp_id, len(run_specs),
-             status_counts, out)
+        json.dumps(manifest, indent=2, default=str), encoding="utf-8"
+    )
+    from floodtwin.uncertainty.result_files import write_ensemble_summaries
+
+    write_ensemble_summaries(out, settings)  # §6.7 files for envelope/factorial experiments
+    log.info(
+        "experiment %s done: %d runs, status %s -> %s",
+        cfg.exp_id,
+        len(run_specs),
+        status_counts,
+        out,
+    )
     return out
 
 
@@ -288,7 +345,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--results-dir", type=Path, default=Path("results"))
     ap.add_argument("--workers", type=int, default=None)
     args = ap.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
     run_experiment(args.config, args.results_dir, args.workers)
     return 0
 

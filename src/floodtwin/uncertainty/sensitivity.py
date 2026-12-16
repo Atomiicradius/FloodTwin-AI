@@ -74,13 +74,15 @@ def morris_indices(
 
     y = _outputs_in_design_order(totals, scenario_ids, output)
     res = morris.analyze(_problem(names), np.asarray(unit), y, num_levels=4, seed=int(seed))
-    df = pd.DataFrame({
-        "parameter": list(names),
-        "mu_star": res["mu_star"],
-        "mu_star_conf": res["mu_star_conf"],
-        "mu": res["mu"],
-        "sigma": res["sigma"],
-    })
+    df = pd.DataFrame(
+        {
+            "parameter": list(names),
+            "mu_star": res["mu_star"],
+            "mu_star_conf": res["mu_star_conf"],
+            "mu": res["mu"],
+            "sigma": res["sigma"],
+        }
+    )
     df["mu_star_rank"] = df["mu_star"].rank(ascending=False, method="min").astype(int)
     df["output"] = output
     return df.sort_values("mu_star_rank").reset_index(drop=True)
@@ -105,15 +107,27 @@ def sobol_indices(
 
     y = _outputs_in_design_order(totals, scenario_ids, output)
     res = sobol.analyze(_problem(names), y, calc_second_order=True, seed=int(seed))
-    first = pd.DataFrame({
-        "parameter": list(names),
-        "S1": res["S1"], "S1_conf": res["S1_conf"], "ST": res["ST"], "ST_conf": res["ST_conf"],
-    })
+    first = pd.DataFrame(
+        {
+            "parameter": list(names),
+            "S1": res["S1"],
+            "S1_conf": res["S1_conf"],
+            "ST": res["ST"],
+            "ST_conf": res["ST_conf"],
+        }
+    )
     first["interaction_share"] = (first["ST"] - first["S1"]).clip(lower=0.0)
     first["output"] = output
     pairs = []
     for i, a in enumerate(names):
         for j in range(i + 1, len(names)):
-            pairs.append({"parameter_a": a, "parameter_b": names[j],
-                          "S2": res["S2"][i, j], "S2_conf": res["S2_conf"][i, j], "output": output})
+            pairs.append(
+                {
+                    "parameter_a": a,
+                    "parameter_b": names[j],
+                    "S2": res["S2"][i, j],
+                    "S2_conf": res["S2_conf"][i, j],
+                    "output": output,
+                }
+            )
     return first.sort_values("ST", ascending=False).reset_index(drop=True), pd.DataFrame(pairs)

@@ -32,9 +32,17 @@ from floodtwin.uncertainty._role_b import EventMeta, ParameterRange
 
 NODE_STATIC = ["elev_m", "log_upstream_area", "sink_depth_m", "is_outfall_mapped", "degree"]
 EDGE_STATIC = [
-    "log_length", "dz_m", "slope_dem",
-    "class_primary", "class_secondary", "class_tertiary", "class_other",
-    "status_verified", "status_supported", "status_disputed", "status_unverified",
+    "log_length",
+    "dz_m",
+    "slope_dem",
+    "class_primary",
+    "class_secondary",
+    "class_tertiary",
+    "class_other",
+    "status_verified",
+    "status_supported",
+    "status_disputed",
+    "status_unverified",
 ]
 EVENT_FEATURES = ["rain_total_mm_scaled", "rain_peak_mm_hr_scaled"]
 
@@ -91,7 +99,9 @@ def load_fixed_graph(catchment_dir: Path, node_ids: Sequence[str] | None = None)
     ef_path = Path(catchment_dir) / "gnn_edge_features.parquet"
     for p in (nf_path, ef_path):
         if not p.exists():
-            raise FileNotFoundError(f"{p} not found; run Role A's pipeline (floodtwin.geo.pipeline)")
+            raise FileNotFoundError(
+                f"{p} not found; run Role A's pipeline (floodtwin.geo.pipeline)"
+            )
     nf = pd.read_parquet(nf_path).set_index("node_id")
     ef = pd.read_parquet(ef_path)
     ef = ef[ef["is_inferred"] == 0].reset_index(drop=True)  # fixed topology: mapped links only
@@ -102,24 +112,32 @@ def load_fixed_graph(catchment_dir: Path, node_ids: Sequence[str] | None = None)
         raise ValueError(f"nodes without Role A features: {sorted(missing)[:5]}")
     nf = nf.loc[order]
     nf["log_upstream_area"] = np.log1p(nf["upstream_area_km2"].clip(lower=0))
-    node_static = _standardize(nf[NODE_STATIC].to_numpy(),
-                               [c == "is_outfall_mapped" for c in NODE_STATIC])
+    node_static = _standardize(
+        nf[NODE_STATIC].to_numpy(), [c == "is_outfall_mapped" for c in NODE_STATIC]
+    )
 
     pos = {n: i for i, n in enumerate(order)}
-    bad = [(a, b) for a, b in zip(ef["from_node"], ef["to_node"]) if a not in pos or b not in pos]
+    bad = [
+        (a, b)
+        for a, b in zip(ef["from_node"], ef["to_node"], strict=False)
+        if a not in pos or b not in pos
+    ]
     if bad:
         raise ValueError(f"edges refer to unknown nodes, e.g. {bad[:3]}")
     src = ef["from_node"].map(pos).to_numpy()
     dst = ef["to_node"].map(pos).to_numpy()
-    edge_index = np.vstack([np.concatenate([src, dst]), np.concatenate([dst, src])]).astype(np.int64)
+    edge_index = np.vstack([np.concatenate([src, dst]), np.concatenate([dst, src])]).astype(
+        np.int64
+    )
 
     ef["log_length"] = np.log1p(ef["length_m"].clip(lower=0))
     e = ef[EDGE_STATIC].fillna(0.0).to_numpy()
     e = _standardize(e, [c.startswith(("class_", "status_")) for c in EDGE_STATIC])
     fwd = np.hstack([e, np.ones((len(e), 1))])
     rev = np.hstack([e, -np.ones((len(e), 1))])
-    return FixedGraph(tuple(order), tuple(ef["edge_id"]), edge_index, node_static,
-                      np.vstack([fwd, rev]))
+    return FixedGraph(
+        tuple(order), tuple(ef["edge_id"]), edge_index, node_static, np.vstack([fwd, rev])
+    )
 
 
 def global_features(
@@ -175,9 +193,14 @@ class ScenarioArrays:
     rainfall_scale: np.ndarray
 
     def subset(self, idx: np.ndarray) -> ScenarioArrays:
-        return ScenarioArrays(self.scenario_ids[idx], self.event_ids[idx], self.globals_[idx],
-                              self.y_log_volume[idx], self.y_surcharged[idx],
-                              self.rainfall_scale[idx])
+        return ScenarioArrays(
+            self.scenario_ids[idx],
+            self.event_ids[idx],
+            self.globals_[idx],
+            self.y_log_volume[idx],
+            self.y_surcharged[idx],
+            self.rainfall_scale[idx],
+        )
 
     def __len__(self) -> int:
         return len(self.scenario_ids)

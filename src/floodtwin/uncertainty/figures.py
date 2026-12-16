@@ -28,35 +28,65 @@ import pandas as pd
 SERIES = ["#257de0", "#f47230", "#00b894"]
 CONTEXT = "#b4b4b4"
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
-SHORT = {"infiltration_green_ampt_conductivity_mm_per_hr": "infiltration conductivity",
-         "infiltration_green_ampt_suction_mm": "infiltration suction",
-         "infiltration_green_ampt_initial_deficit": "infiltration initial deficit",
-         "invert_elevation_offset_m": "invert offset", "outlet_condition_stage_m": "outlet stage",
-         "status_capacity_factor": "status capacity factor", "conduit_diameter_m": "conduit diameter",
-         "conduit_manning_n": "conduit Manning n", "burial_depth_m": "burial depth",
-         "blockage_fraction": "blockage fraction", "rainfall_scale": "rainfall scale"}
-OUTPUT = {"total_flood_volume_m3": "total flood volume", "flooded_nodes": "flooded nodes",
-          "max_node_depth_m": "max node depth"}
-EVENT_LABEL = {"20260101_domlur_syn_mod": "moderate storm (80 mm)",
-               "20260102_domlur_syn_ext": "extreme storm (130 mm)"}
+SHORT = {
+    "infiltration_green_ampt_conductivity_mm_per_hr": "infiltration conductivity",
+    "infiltration_green_ampt_suction_mm": "infiltration suction",
+    "infiltration_green_ampt_initial_deficit": "infiltration initial deficit",
+    "invert_elevation_offset_m": "invert offset",
+    "outlet_condition_stage_m": "outlet stage",
+    "status_capacity_factor": "status capacity factor",
+    "conduit_diameter_m": "conduit diameter",
+    "conduit_manning_n": "conduit Manning n",
+    "burial_depth_m": "burial depth",
+    "blockage_fraction": "blockage fraction",
+    "rainfall_scale": "rainfall scale",
+}
+OUTPUT = {
+    "total_flood_volume_m3": "total flood volume",
+    "flooded_nodes": "flooded nodes",
+    "max_node_depth_m": "max node depth",
+}
+EVENT_LABEL = {
+    "20260101_domlur_syn_mod": "moderate storm (80 mm)",
+    "20260102_domlur_syn_ext": "extreme storm (130 mm)",
+}
 
 
 def style() -> None:
     """Recessive axes and grid, readable text."""
-    plt.rcParams.update({
-        "figure.dpi": 150, "savefig.dpi": 150, "savefig.bbox": "tight",
-        "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9,
-        "axes.edgecolor": CONTEXT, "axes.labelcolor": TEXT, "text.color": TEXT,
-        "xtick.color": TEXT2, "ytick.color": TEXT2, "axes.grid": True,
-        "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
-        "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
-        "lines.linewidth": 2.0,
-    })
+    plt.rcParams.update(
+        {
+            "figure.dpi": 150,
+            "savefig.dpi": 150,
+            "savefig.bbox": "tight",
+            "font.size": 9,
+            "axes.titlesize": 10,
+            "axes.labelsize": 9,
+            "axes.edgecolor": CONTEXT,
+            "axes.labelcolor": TEXT,
+            "text.color": TEXT,
+            "xtick.color": TEXT2,
+            "ytick.color": TEXT2,
+            "axes.grid": True,
+            "grid.color": GRID,
+            "grid.linewidth": 0.6,
+            "axes.axisbelow": True,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "legend.frameon": False,
+            "lines.linewidth": 2.0,
+        }
+    )
 
 
 def _title(fig: plt.Figure, text: str, exp_class: str) -> None:
-    fig.suptitle(f"{text}\n{exp_class}: synthetic storms, provisional ranges; tests the "
-                 "method only", fontsize=10, x=0.01, ha="left", color=TEXT)
+    fig.suptitle(
+        f"{text}\n{exp_class}: synthetic storms, provisional ranges; tests the " "method only",
+        fontsize=10,
+        x=0.01,
+        ha="left",
+        color=TEXT,
+    )
 
 
 def _save(fig: plt.Figure, out: Path, name: str) -> Path:
@@ -82,8 +112,14 @@ def fig_envelope(exp: Path, cls: str) -> list[Path]:
         ax.scatter(v, i + jitter, s=10, color=CONTEXT, linewidths=0, zorder=2)
         ax.plot([q05, q95], [i, i], color=SERIES[0], lw=3, solid_capstyle="round", zorder=3)
         ax.scatter([q50], [i], s=60, color=SERIES[0], edgecolor="white", linewidth=2, zorder=4)
-        ax.annotate(f"median {q50:.2f}  (5–95 %: {q05:.2f}–{q95:.2f})", (q95, i),
-                    xytext=(8, 0), textcoords="offset points", va="center", color=TEXT2)
+        ax.annotate(
+            f"median {q50:.2f}  (5–95 %: {q05:.2f}–{q95:.2f})",
+            (q95, i),
+            xytext=(8, 0),
+            textcoords="offset points",
+            va="center",
+            color=TEXT2,
+        )
     ax.set_yticks(range(len(events)), [EVENT_LABEL.get(e, e) for e in events])
     ax.set_ylim(-0.6, len(events) - 0.4)
     ax.set_xlabel("total node flood volume per member (million m³)")
@@ -92,17 +128,26 @@ def fig_envelope(exp: Path, cls: str) -> list[Path]:
     paths.append(_save(fig, exp / "figures", "envelope_total_volume"))
 
     labels = ["ROBUST_FLOODED", "UNCERTAIN", "ROBUST_DRY"]
-    names = {"ROBUST_FLOODED": "floods in ≥ 90 %", "UNCERTAIN": "uncertain",
-             "ROBUST_DRY": "floods in ≤ 10 %"}
-    fig, axes = plt.subplots(len(events), 1, figsize=(8.4, 2.0 * len(events)), sharex=True,
-                             squeeze=False)
+    names = {
+        "ROBUST_FLOODED": "floods in ≥ 90 %",
+        "UNCERTAIN": "uncertain",
+        "ROBUST_DRY": "floods in ≤ 10 %",
+    }
+    fig, axes = plt.subplots(
+        len(events), 1, figsize=(8.4, 2.0 * len(events)), sharex=True, squeeze=False
+    )
     for ax, ev in zip(axes[:, 0], events, strict=True):
         f = freq[freq.event_id == ev].sort_values("flood_frequency", ascending=False)
         x = np.arange(len(f))
         for lab, col in zip(labels, SERIES, strict=True):
             m = (f["robustness"] == lab).to_numpy()
-            ax.bar(x[m], f["flood_frequency"].to_numpy()[m], width=0.8, color=col,
-                   label=f"{names[lab]} ({int(m.sum())} nodes)")
+            ax.bar(
+                x[m],
+                f["flood_frequency"].to_numpy()[m],
+                width=0.8,
+                color=col,
+                label=f"{names[lab]} ({int(m.sum())} nodes)",
+            )
         ax.set_ylim(0, 1.05)
         ax.set_ylabel("share of members\nwhere node floods")
         ax.set_title(EVENT_LABEL.get(ev, ev), loc="left", color=TEXT2)
@@ -116,12 +161,19 @@ def fig_envelope(exp: Path, cls: str) -> list[Path]:
     return paths
 
 
-def _bar_panel(ax: plt.Axes, df: pd.DataFrame, value: str, err: str | None, title: str,
-               color: str = SERIES[0]) -> None:
+def _bar_panel(
+    ax: plt.Axes, df: pd.DataFrame, value: str, err: str | None, title: str, color: str = SERIES[0]
+) -> None:
     df = df.sort_values(value)
     y = np.arange(len(df))
-    ax.barh(y, df[value], height=0.6, color=color,
-            xerr=df[err] if err else None, error_kw={"ecolor": TEXT2, "elinewidth": 1})
+    ax.barh(
+        y,
+        df[value],
+        height=0.6,
+        color=color,
+        xerr=df[err] if err else None,
+        error_kw={"ecolor": TEXT2, "elinewidth": 1},
+    )
     ax.set_yticks(y, [SHORT.get(v, v) for v in df["parameter"]])
     ax.set_title(OUTPUT.get(title, title), loc="left", color=TEXT2)
     ax.grid(axis="y", visible=False)
@@ -149,19 +201,31 @@ def fig_sobol(exp: Path, cls: str) -> list[Path]:
     for ax, f in zip(axes[0], files, strict=True):
         d = pd.read_csv(f).sort_values("ST")
         y = np.arange(len(d))
-        ax.barh(y + 0.18, d["ST"], height=0.34, color=SERIES[0], label="total (ST)",
-                xerr=d["ST_conf"], error_kw={"ecolor": TEXT2, "elinewidth": 1})
-        ax.barh(y - 0.18, d["S1"], height=0.34, color=SERIES[1], label="first order (S1)",
-                xerr=d["S1_conf"], error_kw={"ecolor": TEXT2, "elinewidth": 1})
+        ax.barh(
+            y + 0.18,
+            d["ST"],
+            height=0.34,
+            color=SERIES[0],
+            label="total (ST)",
+            xerr=d["ST_conf"],
+            error_kw={"ecolor": TEXT2, "elinewidth": 1},
+        )
+        ax.barh(
+            y - 0.18,
+            d["S1"],
+            height=0.34,
+            color=SERIES[1],
+            label="first order (S1)",
+            xerr=d["S1_conf"],
+            error_kw={"ecolor": TEXT2, "elinewidth": 1},
+        )
         ax.set_yticks(y, [SHORT.get(v, v) for v in d["parameter"]])
         ax.axvline(0, color=CONTEXT, lw=1)
-        ax.set_title(OUTPUT.get(d["output"].iloc[0], d["output"].iloc[0]), loc="left",
-                     color=TEXT2)
+        ax.set_title(OUTPUT.get(d["output"].iloc[0], d["output"].iloc[0]), loc="left", color=TEXT2)
         ax.grid(axis="y", visible=False)
         ax.set_xlabel("share of output variance")
     h, lab = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=2, fontsize=8,
-               bbox_to_anchor=(0.5, -0.04))
+    fig.legend(h, lab, loc="lower center", ncol=2, fontsize=8, bbox_to_anchor=(0.5, -0.04))
     n = json.loads((exp / "experiment_manifest.json").read_text(encoding="utf-8"))["n_runs"]
     _title(fig, f"Sobol indices with 95 % confidence ({n} runs)", cls)
     fig.tight_layout(rect=(0, 0.04, 1, 0.86))
@@ -176,8 +240,9 @@ def fig_sweep(exp: Path, cls: str) -> list[Path]:
     p = cfg["analysis"]["param"]
     xs = np.sort(specs[p].unique())
     events = sorted(mono["event_id"].unique())
-    fig, axes = plt.subplots(1, len(events), figsize=(3.6 * len(events), 3.0), sharey=True,
-                             squeeze=False)
+    fig, axes = plt.subplots(
+        1, len(events), figsize=(3.6 * len(events), 3.0), sharey=True, squeeze=False
+    )
     for ax, ev in zip(axes[0], events, strict=True):
         m = mono[mono.event_id == ev]
         vals = np.array([json.loads(v) for v in m["values"]]) / 1e6
@@ -185,9 +250,13 @@ def fig_sweep(exp: Path, cls: str) -> list[Path]:
             ax.plot(xs, row, color=CONTEXT, lw=1, marker="o", ms=3)
         ax.plot(xs, np.median(vals, 0), color=SERIES[0], marker="o", ms=5, label="median")
         shapes = m["shape"].value_counts().to_dict()
-        ax.set_title(f"{EVENT_LABEL.get(ev, ev)}\n" +
-                     ", ".join(f"{k.lower()}: {v}" for k, v in shapes.items()),
-                     loc="left", color=TEXT2, fontsize=8)
+        ax.set_title(
+            f"{EVENT_LABEL.get(ev, ev)}\n"
+            + ", ".join(f"{k.lower()}: {v}" for k, v in shapes.items()),
+            loc="left",
+            color=TEXT2,
+            fontsize=8,
+        )
         ax.set_xlabel(p)
     axes[0, 0].set_ylabel("total node flood volume (million m³)")
     axes[0, 0].legend(loc="upper left", fontsize=8)
@@ -219,14 +288,24 @@ def fig_factorial(exp: Path, cls: str) -> list[Path]:
             ax.plot([a, b], [yi, yi], color=c, lw=3, solid_capstyle="round", alpha=0.45)
             ax.scatter([m], [yi], s=50, color=c, edgecolor="white", linewidth=2, zorder=3)
         sh = shp.loc[order, "median_delta"].to_numpy() / k
-        ax.scatter(sh, y[:len(order)], marker="D", s=22, facecolor="white", edgecolor=TEXT,
-                   zorder=4, label="Shapley share (median)")
+        ax.scatter(
+            sh,
+            y[: len(order)],
+            marker="D",
+            s=22,
+            facecolor="white",
+            edgecolor=TEXT,
+            zorder=4,
+            label="Shapley share (median)",
+        )
         ax.axvline(0, color=TEXT2, lw=1)
         ax.set_yticks(y, labels)
         ax.grid(axis="y", visible=False)
         what = "total flood volume (thousand m³)" if k > 1 else out
-        ax.set_xlabel(f"ΔFlood = baseline − counterfactual, {what}\n"
-                      "(> 0: less flooding; dot = median, bar = 5–95 % over members)")
+        ax.set_xlabel(
+            f"ΔFlood = baseline − counterfactual, {what}\n"
+            "(> 0: less flooding; dot = median, bar = 5–95 % over members)"
+        )
         ax.legend(loc="lower right", fontsize=8)
         n = int(d["n_members"].iloc[0])
         _title(fig, f"2^k factorial: {EVENT_LABEL.get(ev, ev)}, {n} members", cls)
@@ -235,8 +314,13 @@ def fig_factorial(exp: Path, cls: str) -> list[Path]:
     return paths
 
 
-FIGURES = {"envelope": fig_envelope, "morris": fig_morris, "sobol": fig_sobol,
-           "sweep": fig_sweep, "factorial": fig_factorial}
+FIGURES = {
+    "envelope": fig_envelope,
+    "morris": fig_morris,
+    "sobol": fig_sobol,
+    "sweep": fig_sweep,
+    "factorial": fig_factorial,
+}
 
 
 def make_figures(exp_dir: Path) -> list[Path]:
@@ -253,7 +337,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     for d in args.exp_dir:
         for p in make_figures(d):
-            print(p)
+            sys.stdout.write(f"{p}\n")
     return 0
 
 

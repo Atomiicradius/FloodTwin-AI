@@ -28,8 +28,16 @@ from floodtwin.uncertainty._role_b import ScenarioSpec, sha256_json
 log = logging.getLogger(__name__)
 
 INDEX_COLUMNS = [
-    "scenario_id", "event_id", "status", "run_id", "runtime_s",
-    "runoff_continuity_pct", "routing_continuity_pct", "node_summary_path", "error", "reused",
+    "scenario_id",
+    "event_id",
+    "status",
+    "run_id",
+    "runtime_s",
+    "runoff_continuity_pct",
+    "routing_continuity_pct",
+    "node_summary_path",
+    "error",
+    "reused",
 ]
 
 
@@ -97,9 +105,14 @@ def _reusable(spec: ScenarioSpec, run_dir: Path) -> dict[str, Any] | None:
         )
     ce = m.get("continuity_errors") or {}
     return _row(
-        spec, status=m.get("status", "ok"), run_id=m.get("run_id"), runtime_s=m.get("runtime_s"),
-        runoff_continuity_pct=ce.get("runoff_pct"), routing_continuity_pct=ce.get("flow_routing_pct"),
-        node_summary_path=str(summary_path), reused=True,
+        spec,
+        status=m.get("status", "ok"),
+        run_id=m.get("run_id"),
+        runtime_s=m.get("runtime_s"),
+        runoff_continuity_pct=ce.get("runoff_pct"),
+        routing_continuity_pct=ce.get("flow_routing_pct"),
+        node_summary_path=str(summary_path),
+        reused=True,
     )
 
 
@@ -111,10 +124,16 @@ def _run_one(spec_dict: dict[str, Any], run_dir: str, kwargs: dict[str, Any]) ->
     try:
         res = run_scenario(spec, Path(run_dir), **kwargs)
     except Exception as exc:  # noqa: BLE001 -- any run failure is recorded in the index and logged
-        return _row(spec, status="failed", error=f"{type(exc).__name__}: {exc}\n"
-                    f"{traceback.format_exc(limit=3)}")
+        return _row(
+            spec,
+            status="failed",
+            error=f"{type(exc).__name__}: {exc}\n" f"{traceback.format_exc(limit=3)}",
+        )
     return _row(
-        spec, status=res.status, run_id=res.run_id, runtime_s=res.runtime_s,
+        spec,
+        status=res.status,
+        run_id=res.run_id,
+        runtime_s=res.runtime_s,
         runoff_continuity_pct=res.continuity_errors.get("runoff_pct"),
         routing_continuity_pct=res.continuity_errors.get("flow_routing_pct"),
         node_summary_path=str(res.node_summary_path),
@@ -160,11 +179,15 @@ def run_ensemble(
 
     if n_workers <= 1:
         for spec in todo:
-            rows[spec.scenario_id] = _run_one(spec.to_dict(), str(out_dir / spec.scenario_id), kwargs)
+            rows[spec.scenario_id] = _run_one(
+                spec.to_dict(), str(out_dir / spec.scenario_id), kwargs
+            )
     else:
         with ProcessPoolExecutor(max_workers=n_workers) as pool:
             futures = {
-                pool.submit(_run_one, s.to_dict(), str(out_dir / s.scenario_id), kwargs): s.scenario_id
+                pool.submit(
+                    _run_one, s.to_dict(), str(out_dir / s.scenario_id), kwargs
+                ): s.scenario_id
                 for s in todo
             }
             for done, fut in enumerate(as_completed(futures), start=1):
@@ -197,7 +220,9 @@ def collect_node_summaries(
     """
     by_id = {s.scenario_id: s for s in specs}
     frames = []
-    for r in usable_runs(index, include_continuity_warnings=include_continuity_warnings).itertuples():
+    for r in usable_runs(
+        index, include_continuity_warnings=include_continuity_warnings
+    ).itertuples():
         df = pd.read_parquet(r.node_summary_path)
         df.insert(0, "scenario_id", r.scenario_id)
         df.insert(1, "event_id", r.event_id)

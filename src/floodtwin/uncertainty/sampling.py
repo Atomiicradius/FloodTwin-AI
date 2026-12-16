@@ -34,8 +34,11 @@ def _is_power_of_two(n: int) -> bool:
 
 def unit_problem(n_dims: int) -> dict:
     """SALib problem over the unit hypercube (parameters are mapped to ranges afterwards)."""
-    return {"num_vars": n_dims, "names": [f"x{i}" for i in range(n_dims)],
-            "bounds": [[0.0, 1.0]] * n_dims}
+    return {
+        "num_vars": n_dims,
+        "names": [f"x{i}" for i in range(n_dims)],
+        "bounds": [[0.0, 1.0]] * n_dims,
+    }
 
 
 def unit_design(method: str, n_samples: int, n_dims: int, seed: int) -> np.ndarray:
@@ -61,7 +64,9 @@ def unit_design(method: str, n_samples: int, n_dims: int, seed: int) -> np.ndarr
         ValueError: On an unknown method or invalid sizes.
     """
     if method not in SAMPLING_METHODS:
-        raise ValueError(f"Unknown sampling method {method!r}; use one of {sorted(SAMPLING_METHODS)}")
+        raise ValueError(
+            f"Unknown sampling method {method!r}; use one of {sorted(SAMPLING_METHODS)}"
+        )
     if n_samples < 1:
         raise ValueError(f"n_samples must be >= 1, got {n_samples}")
     if n_dims < 1:

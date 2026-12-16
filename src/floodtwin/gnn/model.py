@@ -35,10 +35,12 @@ class EdgeConv(nn.Module):
 
     def __init__(self, hidden: int, edge_dim: int) -> None:
         super().__init__()
-        self.msg = nn.Sequential(nn.Linear(2 * hidden + edge_dim, hidden), nn.SiLU(),
-                                 nn.Linear(hidden, hidden))
-        self.upd = nn.Sequential(nn.Linear(2 * hidden, hidden), nn.SiLU(),
-                                 nn.Linear(hidden, hidden))
+        self.msg = nn.Sequential(
+            nn.Linear(2 * hidden + edge_dim, hidden), nn.SiLU(), nn.Linear(hidden, hidden)
+        )
+        self.upd = nn.Sequential(
+            nn.Linear(2 * hidden, hidden), nn.SiLU(), nn.Linear(hidden, hidden)
+        )
         self.norm = nn.LayerNorm(hidden)
 
     def forward(self, h: torch.Tensor, edge_index: torch.Tensor, e: torch.Tensor) -> torch.Tensor:
@@ -52,19 +54,28 @@ class EdgeConv(nn.Module):
 class FloodGNN(nn.Module):
     """Encoder → ``n_layers`` EdgeConv steps → two per-node heads."""
 
-    def __init__(self, node_dim: int, edge_dim: int, global_dim: int, hidden: int = 64,
-                 n_layers: int = 4) -> None:
+    def __init__(
+        self, node_dim: int, edge_dim: int, global_dim: int, hidden: int = 64, n_layers: int = 4
+    ) -> None:
         super().__init__()
-        self.enc = nn.Sequential(nn.Linear(node_dim + global_dim, hidden), nn.SiLU(),
-                                 nn.Linear(hidden, hidden))
+        self.enc = nn.Sequential(
+            nn.Linear(node_dim + global_dim, hidden), nn.SiLU(), nn.Linear(hidden, hidden)
+        )
         self.layers = nn.ModuleList(EdgeConv(hidden, edge_dim) for _ in range(n_layers))
-        self.head_vol = nn.Sequential(nn.Linear(hidden + global_dim, hidden), nn.SiLU(),
-                                      nn.Linear(hidden, 1))
-        self.head_sur = nn.Sequential(nn.Linear(hidden + global_dim, hidden), nn.SiLU(),
-                                      nn.Linear(hidden, 1))
+        self.head_vol = nn.Sequential(
+            nn.Linear(hidden + global_dim, hidden), nn.SiLU(), nn.Linear(hidden, 1)
+        )
+        self.head_sur = nn.Sequential(
+            nn.Linear(hidden + global_dim, hidden), nn.SiLU(), nn.Linear(hidden, 1)
+        )
 
-    def forward(self, node_static: torch.Tensor, edge_static: torch.Tensor,
-                edge_index: torch.Tensor, g: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(
+        self,
+        node_static: torch.Tensor,
+        edge_static: torch.Tensor,
+        edge_index: torch.Tensor,
+        g: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         """Args: node_static ``(N, Fn)``, edge_static ``(E, Fe)``, g ``(B, G)``.
 
         Returns ``(log_volume, surcharge_logit)``, each ``(B, N)``.
@@ -86,9 +97,9 @@ class LossWeights:
     consistency: float = 0.0
     monotone_rain: float = 0.0
     flooded_log_threshold: float = 0.6931  # log1p(1 m³): the flood threshold of the summaries
-    rain_step: float = 0.1                 # rainfall is lowered by this fraction (10 %)
-    rain_scale_index: int = -1             # column of the [0, 1]-scaled rainfall_scale in g
-    rain_scale_min: float = 0.7            # rainfall_scale range (from ranges.yaml)
+    rain_step: float = 0.1  # rainfall is lowered by this fraction (10 %)
+    rain_scale_index: int = -1  # column of the [0, 1]-scaled rainfall_scale in g
+    rain_scale_min: float = 0.7  # rainfall_scale range (from ranges.yaml)
     rain_scale_span: float = 0.6
     rain_amount_indices: tuple[int, ...] = (-2, -1)  # scaled rainfall total and peak in g
 
@@ -109,9 +120,16 @@ def lower_rainfall(g: torch.Tensor, w: LossWeights) -> torch.Tensor:
     return g_low
 
 
-def loss_terms(model: FloodGNN, node_static: torch.Tensor, edge_static: torch.Tensor,
-               edge_index: torch.Tensor, g: torch.Tensor, y_vol: torch.Tensor,
-               y_sur: torch.Tensor, w: LossWeights) -> dict[str, torch.Tensor]:
+def loss_terms(
+    model: FloodGNN,
+    node_static: torch.Tensor,
+    edge_static: torch.Tensor,
+    edge_index: torch.Tensor,
+    g: torch.Tensor,
+    y_vol: torch.Tensor,
+    y_sur: torch.Tensor,
+    w: LossWeights,
+) -> dict[str, torch.Tensor]:
     """All loss components for one batch; ``total`` is their weighted sum."""
     pv, ps = model(node_static, edge_static, edge_index, g)
     out = {

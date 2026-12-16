@@ -34,8 +34,19 @@ def resolve_dir(path: str | Path, data_root: Path | None) -> Path:
 def dataset_provenance(dataset_dir: Path) -> dict[str, Any]:
     """Versions, seed and class of an ensemble, from its experiment manifest."""
     m = json.loads((Path(dataset_dir) / "experiment_manifest.json").read_text(encoding="utf-8"))
-    return {k: m.get(k) for k in ("exp_id", "exp_class", "network_version", "model_version",
-                                  "seed", "git_commit", "git_dirty", "config_hash")}
+    return {
+        k: m.get(k)
+        for k in (
+            "exp_id",
+            "exp_class",
+            "network_version",
+            "model_version",
+            "seed",
+            "git_commit",
+            "git_dirty",
+            "config_hash",
+        )
+    }
 
 
 def peak_memory_mb() -> float | None:
@@ -57,9 +68,14 @@ def common_manifest(input_files: Iterable[Path], torch_threads: int) -> dict[str
         "git_dirty": dirty,
         "input_file_hashes": {str(p): sha256_file(Path(p)) for p in input_files},
         "software_versions": {**get_software_versions(), "torch": torch.__version__},
-        "hardware": {"platform": platform.platform(), "processor": platform.processor(),
-                     "cpu_count": os.cpu_count(), "gpu": "none (CPU only)",
-                     "torch_threads": torch_threads, "peak_memory_mb": peak_memory_mb()},
+        "hardware": {
+            "platform": platform.platform(),
+            "processor": platform.processor(),
+            "cpu_count": os.cpu_count(),
+            "gpu": "none (CPU only)",
+            "torch_threads": torch_threads,
+            "peak_memory_mb": peak_memory_mb(),
+        },
     }
 
 

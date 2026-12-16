@@ -22,12 +22,20 @@ NET_V2 = Path("data/processed/domlur_a25_b13/network_v2.gpkg")
 @pytest.mark.skipif(not NET_V2.exists(), reason="network_v2.gpkg not generated locally")
 def test_generated_specs_run_through_run_scenario(tmp_path: Path) -> None:
     cfg = GeneratorConfig(
-        exp_id="c_int", exp_class="B_synthetic", catchment_id="domlur_a25_b13",
-        event_ids=("20260101_domlur_syn_mod",), method="lhs", n_samples=2, seed=2026,
-        model_version="role_b_v1", network_path=NET_V2,
+        exp_id="c_int",
+        exp_class="B_synthetic",
+        catchment_id="domlur_a25_b13",
+        event_ids=("20260101_domlur_syn_mod",),
+        method="lhs",
+        n_samples=2,
+        seed=2026,
+        model_version="role_b_v1",
+        network_path=NET_V2,
         vary=("rainfall_scale", "blockage_fraction", "conduit_manning_n"),
     )
-    specs = generate_scenarios(cfg, load_parameter_ranges(), load_events_config(), "686ff654f522c87f")
+    specs = generate_scenarios(
+        cfg, load_parameter_ranges(), load_events_config(), "686ff654f522c87f"
+    )
     net = load_network_gpkg(NET_V2)
     for spec in specs:
         res = run_scenario(spec, tmp_path / spec.scenario_id, network=net)
@@ -42,12 +50,20 @@ def test_parallel_ensemble_runs_and_resumes(tmp_path: Path) -> None:
     from floodtwin.uncertainty.ensemble import collect_node_summaries, run_ensemble
 
     cfg = GeneratorConfig(
-        exp_id="c_ens", exp_class="B_synthetic", catchment_id="domlur_a25_b13",
-        event_ids=("20260101_domlur_syn_mod",), method="lhs", n_samples=2, seed=7,
-        model_version="role_b_v1", network_version="686ff654f522c87f",
+        exp_id="c_ens",
+        exp_class="B_synthetic",
+        catchment_id="domlur_a25_b13",
+        event_ids=("20260101_domlur_syn_mod",),
+        method="lhs",
+        n_samples=2,
+        seed=7,
+        model_version="role_b_v1",
+        network_version="686ff654f522c87f",
         vary=("rainfall_scale",),
     )
-    specs = generate_scenarios(cfg, load_parameter_ranges(), load_events_config(), "686ff654f522c87f")
+    specs = generate_scenarios(
+        cfg, load_parameter_ranges(), load_events_config(), "686ff654f522c87f"
+    )
     index = run_ensemble(specs, tmp_path, n_workers=2)
     assert list(index["scenario_id"]) == [s.scenario_id for s in specs]
     assert set(index["status"]) <= {"ok", "continuity_warning"} and not index["reused"].any()

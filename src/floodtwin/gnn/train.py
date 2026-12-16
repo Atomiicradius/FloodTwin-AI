@@ -31,9 +31,11 @@ class TrainConfig:
 
 
 def _tensors(graph: FixedGraph) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    return (torch.tensor(graph.node_static, dtype=torch.float32),
-            torch.tensor(graph.edge_static, dtype=torch.float32),
-            torch.tensor(graph.edge_index, dtype=torch.long))
+    return (
+        torch.tensor(graph.node_static, dtype=torch.float32),
+        torch.tensor(graph.edge_static, dtype=torch.float32),
+        torch.tensor(graph.edge_index, dtype=torch.long),
+    )
 
 
 def train_model(
@@ -69,7 +71,7 @@ def train_model(
         model.train()
         perm = torch.randperm(len(train), generator=gen)
         for i in range(0, len(train), cfg.batch_size):
-            idx = perm[i:i + cfg.batch_size]
+            idx = perm[i : i + cfg.batch_size]
             terms = loss_terms(model, ns, es, ei, g_tr[idx], yv_tr[idx], ys_tr[idx], weights)
             opt.zero_grad()
             terms["total"].backward()
@@ -91,12 +93,19 @@ def train_model(
     if best_state is not None:
         model.load_state_dict(best_state)
     model.eval()
-    return model, {"train_time_s": train_time, "epochs": epoch, "best_val_volume_mse": best,
-                   "history": history, "config": asdict(cfg), "weights": asdict(weights)}
+    return model, {
+        "train_time_s": train_time,
+        "epochs": epoch,
+        "best_val_volume_mse": best,
+        "history": history,
+        "config": asdict(cfg),
+        "weights": asdict(weights),
+    }
 
 
-def predict(model: FloodGNN, graph: FixedGraph, globals_: np.ndarray,
-            batch_size: int = 1024) -> tuple[np.ndarray, np.ndarray, float]:
+def predict(
+    model: FloodGNN, graph: FixedGraph, globals_: np.ndarray, batch_size: int = 1024
+) -> tuple[np.ndarray, np.ndarray, float]:
     """Predict flood volume (m³) and surcharge probability for every scenario.
 
     Returns:
@@ -109,15 +118,20 @@ def predict(model: FloodGNN, graph: FixedGraph, globals_: np.ndarray,
     t0 = time.perf_counter()
     with torch.no_grad():
         for i in range(0, len(g), batch_size):
-            pv, ps = model(ns, es, ei, g[i:i + batch_size])
+            pv, ps = model(ns, es, ei, g[i : i + batch_size])
             vols.append(torch.expm1(pv).numpy())
             probs.append(torch.sigmoid(ps).numpy())
     secs = time.perf_counter() - t0
     return np.vstack(vols), np.vstack(probs), secs
 
 
-def evaluate(model: FloodGNN, graph: FixedGraph, data: ScenarioArrays, weights: LossWeights,
-             flood_threshold_m3: float = 1.0) -> dict:
+def evaluate(
+    model: FloodGNN,
+    graph: FixedGraph,
+    data: ScenarioArrays,
+    weights: LossWeights,
+    flood_threshold_m3: float = 1.0,
+) -> dict:
     """Error metrics on ``data`` (sizes included, per AGENTS.md reporting rules)."""
     vol, prob, secs = predict(model, graph, data.globals_)
     true = np.expm1(data.y_log_volume)
@@ -138,7 +152,7 @@ def evaluate(model: FloodGNN, graph: FixedGraph, data: ScenarioArrays, weights: 
         "n_scenarios": len(data),
         "n_node_values": int(true.size),
         "node_volume_mae_m3": float(np.abs(err).mean()),
-        "node_volume_rmse_m3": float(np.sqrt((err ** 2).mean())),
+        "node_volume_rmse_m3": float(np.sqrt((err**2).mean())),
         "node_volume_mae_flooded_m3": float(np.abs(err[fl_t]).mean()) if fl_t.any() else None,
         "total_volume_rel_error_median": float(np.median(rel_tot)),
         "total_volume_rel_error_p90": float(np.quantile(rel_tot, 0.9)),

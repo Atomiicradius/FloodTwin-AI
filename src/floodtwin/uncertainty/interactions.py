@@ -102,7 +102,9 @@ def _combo_tag(combo: Sequence[int]) -> str:
 
 
 def _spec_for(base: ScenarioSpec, factors: Sequence[Factor], combo: Sequence[int]) -> ScenarioSpec:
-    mods = list(base.modifications) + [f.modification(base) for f, on in zip(factors, combo) if on]
+    mods = list(base.modifications) + [
+        f.modification(base) for f, on in zip(factors, combo, strict=False) if on
+    ]
     return replace(base, scenario_id=f"{base.scenario_id}_{_combo_tag(combo)}", modifications=mods)
 
 
@@ -117,8 +119,9 @@ def make_factorial_specs(
     return [_spec_for(b, factors, c) for b in base_specs for c in combos]
 
 
-def permutation_combos(k: int, n_permutations: int, seed: int) -> tuple[list[tuple[int, ...]],
-                                                                         list[tuple[int, ...]]]:
+def permutation_combos(
+    k: int, n_permutations: int, seed: int
+) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:
     """Sampled factor orders and the distinct on/off combinations they visit.
 
     Returns:
@@ -167,8 +170,9 @@ def _shapley_exact(v: Mapping[tuple[int, ...], float], k: int) -> list[float]:
     return phi
 
 
-def _shapley_sampled(v: Mapping[tuple[int, ...], float], perms: Sequence[tuple[int, ...]],
-                     k: int) -> list[float]:
+def _shapley_sampled(
+    v: Mapping[tuple[int, ...], float], perms: Sequence[tuple[int, ...]], k: int
+) -> list[float]:
     phi = [0.0] * k
     for p in perms:
         state = [0] * k
@@ -207,21 +211,29 @@ def factorial_effects(
     zero, ones = tuple([0] * k), tuple([1] * k)
     rows: list[dict[str, Any]] = []
     for (base, ev), grp in df.groupby(["base_id", "event_id"]):
-        y = dict(zip(grp["combo"], grp[output].astype(float)))
+        y = dict(zip(grp["combo"], grp[output].astype(float), strict=False))
         if zero not in y:
             raise ValueError(f"{base}/{ev}: baseline run missing")
         delta = {c: y[zero] - val for c, val in y.items()}  # Δ(S) = F(base) - F(S)
         full = permutations is None
-        if full and len(delta) != 2 ** k:
+        if full and len(delta) != 2**k:
             raise ValueError(f"{base}/{ev}: {len(delta)} of {2 ** k} factorial runs present")
 
         def add(effect_type: str, effect: str, value: float, *, b=base, e=ev) -> None:
-            rows.append({"base_id": b, "event_id": e, "output": output,
-                         "effect_type": effect_type, "effect": effect, "delta": float(value)})
+            rows.append(
+                {
+                    "base_id": b,
+                    "event_id": e,
+                    "output": output,
+                    "effect_type": effect_type,
+                    "effect": effect,
+                    "delta": float(value),
+                }
+            )
 
         singles = [tuple(1 if j == i else 0 for j in range(k)) for i in range(k)]
         if all(s in delta for s in singles):
-            for name, s in zip(names, singles):
+            for name, s in zip(names, singles, strict=False):
                 add("individual", name, delta[s])
             if ones in delta:
                 add("combined", "+".join(names), delta[ones])
@@ -229,32 +241,39 @@ def factorial_effects(
         if full:
             for i, j in itertools.combinations(range(k), 2):
                 pair = tuple(1 if m in (i, j) else 0 for m in range(k))
-                add("pairwise_interaction", f"{names[i]}+{names[j]}",
-                    delta[pair] - delta[singles[i]] - delta[singles[j]])
+                add(
+                    "pairwise_interaction",
+                    f"{names[i]}+{names[j]}",
+                    delta[pair] - delta[singles[i]] - delta[singles[j]],
+                )
             phi = _shapley_exact(delta, k)
         else:
             phi = _shapley_sampled(delta, permutations, k)
-        for name, val in zip(names, phi):
+        for name, val in zip(names, phi, strict=False):
             add("shapley", name, val)
     return pd.DataFrame(rows)
 
 
-def summarize_effects(effects: pd.DataFrame, *, lower: float = 0.05,
-                      upper: float = 0.95) -> pd.DataFrame:
+def summarize_effects(
+    effects: pd.DataFrame, *, lower: float = 0.05, upper: float = 0.95
+) -> pd.DataFrame:
     """Median, envelope and share of members with a flood reduction, per effect."""
     g = effects.groupby(["event_id", "output", "effect_type", "effect"])["delta"]
-    return pd.DataFrame({
-        "n_members": g.size(),
-        "median_delta": g.median(),
-        "q_lower": g.quantile(lower),
-        "q_upper": g.quantile(upper),
-        "share_members_reduced": g.apply(lambda s: float((s > 0).mean())),
-        "share_members_worsened": g.apply(lambda s: float((s < 0).mean())),
-    }).reset_index()
+    return pd.DataFrame(
+        {
+            "n_members": g.size(),
+            "median_delta": g.median(),
+            "q_lower": g.quantile(lower),
+            "q_upper": g.quantile(upper),
+            "share_members_reduced": g.apply(lambda s: float((s > 0).mean())),
+            "share_members_worsened": g.apply(lambda s: float((s < 0).mean())),
+        }
+    ).reset_index()
 
 
-def node_effects(nodes: pd.DataFrame, factors: Sequence[Factor], *,
-                 metric: str = "flood_volume_m3") -> pd.DataFrame:
+def node_effects(
+    nodes: pd.DataFrame, factors: Sequence[Factor], *, metric: str = "flood_volume_m3"
+) -> pd.DataFrame:
     """Per-node Δ for every single factor and the all-on combination.
 
     Used to catch downstream worsening (§5.8): a factor can reduce flooding at its target

@@ -72,12 +72,16 @@ def break_even(cm: CostModel) -> int | None:
 def cost_curves(cm: CostModel, ns: np.ndarray) -> pd.DataFrame:
     """Both totals over a grid of scenario counts (for plots and tables)."""
     ns = np.asarray(ns, dtype=float)
-    return pd.DataFrame({"n_scenarios": ns.astype(int), "t_swmm_s": cm.t_direct(ns),
-                         "t_gnn_s": cm.t_surrogate(ns)})
+    return pd.DataFrame(
+        {"n_scenarios": ns.astype(int), "t_swmm_s": cm.t_direct(ns), "t_gnn_s": cm.t_surrogate(ns)}
+    )
 
 
 def summary(cm: CostModel) -> dict:
     """Cost model plus break-even, ready for a manifest."""
     n_star = break_even(cm)
-    return {**asdict(cm), "break_even_n": n_star,
-            "speedup_per_scenario": cm.t_swmm / cm.t_inference if cm.t_inference > 0 else None}
+    return {
+        **asdict(cm),
+        "break_even_n": n_star,
+        "speedup_per_scenario": cm.t_swmm / cm.t_inference if cm.t_inference > 0 else None,
+    }

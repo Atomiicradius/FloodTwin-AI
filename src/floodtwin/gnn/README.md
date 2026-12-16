@@ -15,6 +15,7 @@ SWMM before anyone reads the result.
 | `ablation.py` | Ablations over repeated seeds: each named run changes one loss term or removes message passing (`n_layers: 0`). |
 | `provenance.py` | Manifest fields shared by both drivers (git, versions, input-file hashes, hardware, peak memory) and `resolve_dir`. |
 | `figures.py` | Report figures: learning curve, extrapolation, cost curves with break-even, screening scatter, ablation. |
+| `result_files.py` | Writes `gnn_benchmark.json` (data-and-contracts §6.8), validated with `floodtwin.common.result_schemas`; called at the end of `run.py`. See `reports/c_d008_schema_review.md` for how the fields map. |
 
 ## Physics terms (physics-guided variant only)
 

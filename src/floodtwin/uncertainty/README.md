@@ -8,6 +8,7 @@
 - `interactions.py`: 2^k factorial counterfactuals with individual, combined, interaction and pairwise effects, exact Shapley values, permutation Shapley for k > 6, and per-node effects to catch downstream worsening.
 - `experiment.py`: runs one whole experiment (generate → run → analyse) from one config file.
 - `figures.py`: report figures for an experiment folder, chosen by its analysis type (`python -m floodtwin.uncertainty.figures --exp-dir results/<exp_id>`); PNGs go to `results/<exp_id>/figures/`.
+- `result_files.py`: writes `ensemble_summary_<event_id>.json` (data-and-contracts §6.7) for envelope and factorial experiments, validated with `floodtwin.common.result_schemas`; called automatically at the end of `experiment.py`.
 
 Thresholds (envelope quantiles, flood threshold, robustness cut-offs, tolerances) live in `configs/uncertainty.yaml`.
 
