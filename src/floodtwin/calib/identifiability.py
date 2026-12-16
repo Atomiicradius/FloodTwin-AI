@@ -133,6 +133,62 @@ def analyze_identifiability(
             )
         )
 
+    # Derived combined product for confounded DISPUTED-link parameters (P7, reports/c_ranges_review.md #2):
+    # SWMM sees only effective_disputed_capacity = status_capacity_factor * (1 - blockage_fraction).
+    if (
+        "status_capacity_factor" in all_samples.columns
+        and "blockage_fraction" in all_samples.columns
+        and "status_capacity_factor" in ranges
+        and "blockage_fraction" in ranges
+    ):
+        all_eff = all_samples["status_capacity_factor"].to_numpy(dtype=np.float64) * (
+            1.0 - all_samples["blockage_fraction"].to_numpy(dtype=np.float64)
+        )
+        acc_eff = accepted_samples["status_capacity_factor"].to_numpy(dtype=np.float64) * (
+            1.0 - accepted_samples["blockage_fraction"].to_numpy(dtype=np.float64)
+        )
+        pr_cap = ranges["status_capacity_factor"]
+        pr_blk = ranges["blockage_fraction"]
+        eff_min = pr_cap.min_val * (1.0 - pr_blk.max_val)
+        eff_max = pr_cap.max_val * (1.0 - pr_blk.min_val)
+        if acc_eff.size > 0 and eff_max > eff_min and not np.allclose(all_eff, all_eff[0]):
+            p05 = float(np.percentile(acc_eff, 5))
+            med = float(np.median(acc_eff))
+            p95 = float(np.percentile(acc_eff, 95))
+            ratio = float(np.clip((p95 - p05) / (eff_max - eff_min), 0.0, 1.0))
+            if all_eff.size >= 3 and np.std(all_eff) > 0 and np.std(obj) > 0:
+                rho, pval = spearmanr(all_eff, obj)
+                rho_f = float(rho) if np.isfinite(rho) else 0.0
+                pval_f = float(pval) if np.isfinite(pval) else 1.0
+            else:
+                rho_f, pval_f = 0.0, 1.0
+            if ratio <= strong_thr and abs(rho_f) >= min_rho:
+                label = "STRONGLY_CONSTRAINED"
+            elif ratio <= weak_thr or abs(rho_f) >= min_rho:
+                label = "WEAKLY_CONSTRAINED"
+            else:
+                label = "NON_IDENTIFIABLE"
+            rows.append(
+                IdentifiabilityRow(
+                    parameter="effective_disputed_capacity",
+                    unit="fraction",
+                    provenance="ASSUMED",
+                    prior_min=round(eff_min, 5),
+                    prior_max=round(eff_max, 5),
+                    accepted_p05=round(p05, 5),
+                    accepted_median=round(med, 5),
+                    accepted_p95=round(p95, 5),
+                    range_ratio=round(ratio, 4),
+                    spearman_rho=round(rho_f, 4),
+                    spearman_p=round(pval_f, 4),
+                    identifiability=label,
+                    evidence_note=(
+                        "Derived product status_capacity_factor * (1 - blockage_fraction) "
+                        f"(individual terms confounded in SWMM; span={ratio*100:.0f}%, |rho|={abs(rho_f):.2f})"
+                    ),
+                )
+            )
+
     rows.sort(key=lambda r: (r.range_ratio, -abs(r.spearman_rho)))
     return rows
 

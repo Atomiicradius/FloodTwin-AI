@@ -133,7 +133,22 @@ def sample_lhs(
         sample = dict(base)
         for j, name in enumerate(names):
             pr = ranges[name]
-            sample[name] = float(pr.min_val + row[j] * (pr.max_val - pr.min_val))
+            u = float(row[j])
+            if pr.distribution == "loguniform":
+                if pr.min_val <= 0.0 or pr.max_val <= 0.0:
+                    raise ValueError(
+                        f"Parameter {name!r}: loguniform requires positive bounds, "
+                        f"got [{pr.min_val}, {pr.max_val}]"
+                    )
+                sample[name] = float(
+                    np.exp(np.log(pr.min_val) + u * (np.log(pr.max_val) - np.log(pr.min_val)))
+                )
+            elif pr.distribution == "uniform":
+                sample[name] = float(pr.min_val + u * (pr.max_val - pr.min_val))
+            else:
+                raise ValueError(
+                    f"Parameter {name!r}: unsupported distribution {pr.distribution!r} in sample_lhs"
+                )
         out.append(sample)
     return out
 

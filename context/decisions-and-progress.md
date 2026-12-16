@@ -14,7 +14,7 @@
 | Role | Owner | Current focus | Blockers |
 |---|---|---|---|
 | A — GIS & Data | TBD | Role A deliverables complete (reports 01–03): network_v2, evidence v1, observations, Sentinel-1 verdict, Phase 4/5 handoffs | No open KSNDMC 15-min series; too few event observations for Gate 1; imagery labels await human re-check |
-| B — Hydraulic Modelling | Suhas | Role B code & `B_synthetic` verification complete (`swmm/`, `surface/`, `calib/`, `cf/`, `ranges.yaml` v1, `events.yaml`, `reports/b_role_b_completion.md`) | Gate 1 not met (no KSNDMC 15-min rainfall series; too few catchment flood observations for Class C calibration/validation); Role D `common/` pending |
+| B — Hydraulic Modelling | Suhas | Role B code & `B_synthetic` verification complete (`swmm/`, `surface/`, `calib/`, `cf/`, `ranges.yaml` v1.1, `events.yaml`, `floodtwin.common` adopted, `reports/b_role_b_completion.md`, `reports/b_ranges_review_response.md`) | Gate 1 not met (no KSNDMC 15-min rainfall series; too few catchment flood observations for Class C calibration/validation) |
 | C — ML, Uncertainty & Experiments | TBD | Phases 3–5 toolchain and `B_synthetic` method tests complete (`uncertainty/`, `gnn/`, experiments c001–c013, `reports/c_phase3_uncertainty_synthetic.md`, `reports/05_gnn_benchmark.md`, `reports/c_ranges_review.md`) | Gate 1 not met (no `C_historical` ensembles); real counterfactual factor set and target locations need agreeing with Role B; `ranges.yaml` review awaits Role B |
 | D — Platform & Dashboard | Sam | Repo scaffold: `pyproject.toml`, Makefile, pre-commit, CI, PR template, `configs/project.yaml`, `common/` v0 + validators + toy-network fixture (D-007); dashboard prototype in `web/` (synthetic data, separate branch) | Role C absent; ~250 MB of data files and `.pyc` are tracked in git despite the rule (see D-007) |
 
@@ -176,3 +176,17 @@ Needs: Role A to accept the two manifest entries; Role B to confirm that running
 Reason: a visible, honest link between the model and real weather, with its limits stated, ahead of the demo.
 Impact on scope/claims: none. No validation claim; the panel is badged "class C · historical event · coarse hourly reanalysis rainfall · not validation".
 Reversible? Y (remove the sources, the allowlist paths and the module)
+
+### D-015: Role B adoption of `floodtwin.common`, `ranges.yaml` v1.1 (response to Role C), and sign-off on D-009 & D-014   (2026-12-16, Role B / Suhas)
+Context: Role D landed `floodtwin.common` v0 (D-007) and proposed Open-Meteo hourly real-rainfall replay (D-014); Role C completed Phases 3–5 on `B_synthetic` (D-009) and reviewed `configs/params/ranges.yaml` v1 (`reports/c_ranges_review.md`).
+Decision:
+- **Adopt `floodtwin.common`:** `src/floodtwin/swmm/contracts.py` now re-exports `Modification`, `ScenarioSpec`, `RunResult`, vocabularies, hashing, seeding, and `write_manifest` directly from `floodtwin.common` so Roles B, C, and D share one source of truth.
+- **`ranges.yaml` v1.1 (`reports/b_ranges_review_response.md`):**
+  1. Switched `infiltration_green_ampt_conductivity_mm_per_hr` to `distribution: loguniform` and added `loguniform` support to `floodtwin.swmm.params.sample_lhs` matching Role C's generator.
+  2. Updated `floodtwin.swmm.builder` so non-zero `invert_elevation_offset_m` applies a seeded per-node perturbation in `[-|offset|, +|offset|]` via `make_rng(spec.seed)` (0.0 at midpoint remains unperturbed for backward compatibility with baseline/replay runs).
+  3. Kept both `status_capacity_factor` and `blockage_fraction` for counterfactual/test compatibility, documented their confounding on `DISPUTED` links, and added a derived `effective_disputed_capacity` (`cap * (1 - blk)`) row in `floodtwin.calib.identifiability`.
+- **Sign-off on D-014 (Role D):** Role B confirms that running calibration-role events (`20220905_bengaluru`, `20250518_bengaluru`) forward once, untuned, with Open-Meteo hourly reanalysis as a qualitative plausibility check is consistent with Principle P6, provided `20261005_bengaluru` remains untouched and refused in code and no calibration/validation skill claim is made.
+- **Sign-off on D-009 (Role C):** Role B endorses keeping the GNN strictly as an optional screening tool (every conclusion re-verified in SWMM per P9) and skipping Phase 6 optimization while Gates 1–3 remain open.
+Reason: Single-sourced contracts, physically meaningful sampling of conductivity and invert uncertainty, honest P7 confounding reporting, and formal cross-role sign-off.
+Impact on scope/claims: None on Class C claims; Gate 1 remains open.
+Reversible? Y

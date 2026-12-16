@@ -3,22 +3,21 @@
 # See reports/b_phase1_parameter_ranges.md and reports/b_phase1_hydraulic_feasibility_checklist.md.
 
 _meta:
-  status: PROVISIONAL_V1
-  version: "1.0.0-provisional"
+  status: PROVISIONAL_V1_1
+  version: "1.1.0-provisional"
   owner: Role B (Hydraulic Modelling)
   created: "2026-11-11"
-  updated: "2026-12-13"
+  updated: "2026-12-16"
   catchment_context: "domlur_a25_b13 (network_v2, version 686ff654f522c87f)"
   schema: "context/reference/technical-specs.md §5.5"
   provenance_vocabulary: "context/data-and-contracts.md §7.5"
-  review_required:
-    - "Role C: review sampling ranges and interaction with ScenarioSpec"
-    - "Role D: adopt or strip _meta when the ranges schema validator lands"
+  review_notes:
+    - "Role C reviewed v1.0 in reports/c_ranges_review.md; Role B response in reports/b_ranges_review_response.md (D-015)."
+    - "v1.1 changes: infiltration_green_ampt_conductivity_mm_per_hr switched to loguniform; invert_elevation_offset_m applied as seeded per-node perturbation when non-zero; blockage_fraction + status_capacity_factor confounding documented."
   note: >-
-    Provisional v1 ranges updated after Role A's data audit confirmed that public
-    KMLs contain zero hydraulic attributes and nodes.elev_m is conditioned Copernicus
-    GLO-30 DSM surface elevation (ESTIMATED), not invert elevation. Every group
-    carries a provenance tag and a source note. No range is a calibrated posterior.
+    Provisional v1.1 ranges updated after Role A's data audit and Role C's
+    Morris screening review (reports/c_ranges_review.md). Every group carries
+    a provenance tag and a source note. No range is a calibrated posterior.
 
 conduit_diameter_m:
   unit: "m"
@@ -41,9 +40,11 @@ invert_elevation_offset_m:
   provenance: ASSUMED
   source_note: >-
     Invert elevations are absent from the public network; Role A's nodes.elev_m
-    is conditioned Copernicus GLO-30 DSM surface elevation (ESTIMATED). Offset
-    covers DEM vertical error and local invert variation around the assumed
-    burial depth. Replace with surveyed inverts where available and tag MEASURED.
+    is conditioned Copernicus GLO-30 DSM surface elevation (ESTIMATED). Per Role C's
+    c003_morris review (reports/c_ranges_review.md #1), a uniform global shift has
+    zero hydraulic effect, so the SWMM builder applies this parameter as a seeded
+    per-node perturbation in [-|offset|, +|offset|] (0.0 at midpoint leaves inverts
+    unperturbed). Replace with surveyed inverts where available and tag MEASURED.
   scope: all_nodes
 
 burial_depth_m:
@@ -82,8 +83,10 @@ blockage_fraction:
   source_note: >-
     No blockage inventory exists. Range represents clear to heavily obstructed
     drains reported in complaints/news; it is not a probability and must not be
-    read as one. Apply conditionally on evidence_status once Role A's
-    reconciliation exists.
+    read as one. Applied to DISPUTED links alongside status_capacity_factor;
+    SWMM sees only their product status_capacity_factor * (1 - blockage_fraction),
+    so the two are mathematically confounded in calibration (P7, reports/c_ranges_review.md #2)
+    and identifiability reports their combined effective_disputed_capacity.
   scope: all_links
 
 imperviousness:
@@ -103,14 +106,16 @@ infiltration_green_ampt_conductivity_mm_per_hr:
   unit: "mm/hr"
   min: 0.3
   max: 29.9
-  distribution: uniform
+  distribution: loguniform
   provenance: ESTIMATED
   source_note: >-
     Saturated hydraulic conductivity ranges from 0.3 mm/hr (clay) to
     117.8 mm/hr (sand) across USDA soil textures (Rawls, Brakensiek & Miller
     1983; values read from the TUFLOW wiki reproduction, Table 1). Upper bound
     trimmed to 29.9 mm/hr (loamy sand) because the study catchments are
-    urbanised and largely compacted.
+    urbanised and largely compacted. Switched to loguniform per Role C's
+    c003_morris review (reports/c_ranges_review.md #3) so each order of magnitude
+    across the 100x span receives equal sampling weight.
   scope: all_subcatchments
 
 infiltration_green_ampt_suction_mm:

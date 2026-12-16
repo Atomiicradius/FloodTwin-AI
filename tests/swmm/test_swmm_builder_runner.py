@@ -206,3 +206,39 @@ def test_run_scenario_bit_for_bit_reproducible_and_cli(tmp_path: Path) -> None:
     r_rev = run_scenario(spec_rev, tmp_path / "run_rev", network=net, rainfall_df=rain_df, use_connectors=False)
     assert r_rev.model_hash != r1.model_hash
     assert "L1               N2               N1" in r_rev.inp_path.read_text(encoding="utf-8")
+
+
+def test_common_contract_identity_and_v1_1_ranges(tmp_path: Path) -> None:
+    """Verify Role B re-exports floodtwin.common contracts and supports loguniform + per-node invert perturbation."""
+    from floodtwin.common import Modification as CommonMod
+    from floodtwin.common import ScenarioSpec as CommonSpec
+
+    assert ScenarioSpec is CommonSpec
+    assert Modification is CommonMod
+
+    ranges = load_parameter_ranges(Path("configs/params/ranges.yaml"))
+    assert ranges["infiltration_green_ampt_conductivity_mm_per_hr"].distribution == "loguniform"
+    samples = sample_lhs(
+        ranges, n_samples=20, seed=99, param_names=["infiltration_green_ampt_conductivity_mm_per_hr"]
+    )
+    vals = [s["infiltration_green_ampt_conductivity_mm_per_hr"] for s in samples]
+    assert all(0.3 <= v <= 29.9 for v in vals)
+    # Log-uniform median should be near geometric mean (~3.0), well below arithmetic midpoint (~15.1)
+    assert sorted(vals)[len(vals) // 2] < 8.0
+
+    # Per-node invert perturbation changes model hash when non-zero
+    gpkg = _make_toy_network_gpkg(tmp_path)
+    net = load_network_gpkg(gpkg)
+    start = datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc)
+    end = datetime(2026, 1, 1, 2, 0, tzinfo=timezone.utc)
+    rain_df = make_synthetic_hyetograph("20260101_toy", start, end, total_rain_mm=80.0)
+    p0 = midpoint_params(ranges)
+    p0["invert_elevation_offset_m"] = 0.0
+    p1 = dict(p0)
+    p1["invert_elevation_offset_m"] = 0.25
+    from floodtwin.swmm.contracts import load_swmm_config
+
+    cfg = load_swmm_config()
+    b0 = build_swmm_inp(net, rain_df, ScenarioSpec("s0", "A_unit", "toy", "e", "v", "m", p0, [], 7), cfg)
+    b1 = build_swmm_inp(net, rain_df, ScenarioSpec("s1", "A_unit", "toy", "e", "v", "m", p1, [], 7), cfg)
+    assert b0.inp_hash != b1.inp_hash

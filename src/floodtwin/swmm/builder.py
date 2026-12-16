@@ -24,6 +24,7 @@ from floodtwin.swmm.contracts import (
     EVIDENCE_STATUS_VALUES,
     Modification,
     ScenarioSpec,
+    make_rng,
     sha256_bytes,
 )
 from floodtwin.swmm.rainfall import format_swmm_timeseries
@@ -536,10 +537,19 @@ def build_swmm_inp(
         ";;Node           X-Coord            Y-Coord",
     ]
 
+    # Per Role C's c003_morris review (reports/c_ranges_review.md #1), a uniform global
+    # invert shift shifts every invert, rim, and outfall stage identically (zero hydraulic
+    # effect). When invert_elevation_offset_m != 0.0, apply a seeded per-node perturbation
+    # in [-|offset|, +|offset|] so relative conduit slopes vary across scenarios while
+    # midpoint (0.0) runs remain unperturbed and bit-for-bit deterministic.
+    inv_amp = abs(float(invert_offset))
+    inv_rng = make_rng(spec.seed) if inv_amp > 0.0 else None
+
     for row in nodes_df.itertuples():
         nid = str(row.node_id)
         surf_elev = float(row.elev_m)
-        invert_m = surf_elev - burial_depth + invert_offset
+        node_offset = float(inv_rng.uniform(-inv_amp, inv_amp)) if inv_rng is not None else 0.0
+        invert_m = surf_elev - burial_depth + node_offset
         coord_lines.append(f"{nid:<16s} {row.geometry.x:<18.3f} {row.geometry.y:<18.3f}")
         if row.active_node_type == "outfall":
             if outlet_stage > 0.0:
@@ -551,7 +561,7 @@ def build_swmm_inp(
             lines.append(f"{nid:<16s} {invert_m:<10.3f} {burial_depth:<10.3f} 0          0          0")
 
     for vo in virtual_outfalls:
-        v_inv = vo["surf_elev_m"] - burial_depth + invert_offset
+        v_inv = vo["surf_elev_m"] - burial_depth
         coord_lines.append(f"{vo['v_node_id']:<16s} {vo['x']:<18.3f} {vo['y']:<18.3f}")
         if outlet_stage > 0.0:
             outfall_lines.append(
