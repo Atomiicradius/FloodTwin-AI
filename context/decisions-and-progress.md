@@ -150,3 +150,10 @@ Decision (proposed): accept all four, with compatibility rules so existing files
 Reason: P9, P10, P13 stay machine-checked while the benchmark can report the cost it actually measured and in-distribution accuracy beside extrapolation.
 Impact on scope/claims: none. The schemas contain no numbers.
 Reversible? Y (A and B are separate commits)
+
+### D-013: Exact-path allowlist for the no-data-or-bytecode pre-commit hook   — PROPOSED by Role D, needs Role A agreement   (2026-12-17, Role D / Sam)
+Context: the hook `no-data-or-bytecode` rejects any commit that touches `data/raw/`, `data/interim/`, `.pyc`, or `.tif/.hgt/.gpkg/.parquet/.gz` under `data/processed/`. Two legitimate cases need it: (1) three raw files (`ksndmc_aws_bengaluru_list.csv`, `bbmp_wards_2022.kml`, `imd_bengaluru_monthly_rain.csv`) were committed with LF endings and no longer match `data/MANIFEST.lock.yaml`; restoring the byte-exact originals is a change under `data/raw/` (see D-011). (2) Role A's branch `noyonika` (13c9273) intentionally tracks the Role B handoff files `network_v2.gpkg`, `gnn_edge_features.parquet`, `gnn_node_features.parquet` under `data/processed/domlur_a25_b13/` (about 0.3 MB in total); merging it would otherwise trip the hook.
+Decision (proposed): add those six paths to the hook's `exclude` as **exact paths** (each anchored, dots escaped). No directory-wide rule, no glob. The hook still blocks every other file in those folders, including a second copy under another name or another catchment. Any new data file still needs the hook to be changed in a reviewed PR that cites this entry, or a new D-entry; adding a file to the allowlist is a decision, not a convenience. The hook was checked on a throwaway `data/raw/x.csv` (rejected) before this entry was committed. `--no-verify` and `SKIP=` stay off limits.
+Reason: keep the guard that stops data from drifting into git while letting two specific, small, reviewed cases through.
+Impact on scope/claims: none.
+Reversible? Y (remove the lines; the files stay tracked)
