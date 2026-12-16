@@ -76,7 +76,7 @@ export function DetailsBody({ envs, children }) {
 }
 
 /* ---- network map (own copy of the projection so the audit view's panels stay untouched) ---- */
-function project(features, w, h, pad = 14) {
+export function project(features, w, h, pad = 14) {
   const pts = []
   const walk = (c) => (typeof c[0] === 'number' ? pts.push(c) : c.forEach(walk))
   features.forEach((f) => f.geometry && walk(f.geometry.coordinates))
@@ -91,7 +91,7 @@ function project(features, w, h, pad = 14) {
   return ([lon, lat]) => [ox + (lon * k - x0) * s, h - (oy + (lat - y0) * s)]
 }
 
-const pathOf = (geom, pr) => {
+export const pathOf = (geom, pr) => {
   const line = (cs) => cs.map((c, i) => `${i ? 'L' : 'M'}${pr(c).map((v) => v.toFixed(1)).join(' ')}`).join('')
   if (geom.type === 'LineString') return line(geom.coordinates)
   if (geom.type === 'MultiLineString') return geom.coordinates.map(line).join('')

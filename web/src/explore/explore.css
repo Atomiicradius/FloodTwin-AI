@@ -1,0 +1,40 @@
+/* #/explore layout. Landing tokens only (see ../design/TOKENS.md). */
+.ex-main { position: absolute; inset: 58px 0 0 0; display: grid; grid-template-columns: clamp(300px, 21vw, 400px) minmax(0, 1fr) clamp(340px, 26vw, 500px); gap: 18px; padding: 18px 22px 22px; }
+.ex-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--hairline-2) transparent; }
+.ex-centre { position: relative; min-height: 0; display: flex; flex-direction: column; }
+.ex-centre .glass { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 14px 16px; }
+.ex-map { flex: 1 1 0; min-height: 0; }
+.ex-map svg { display: block; width: 100%; height: 100%; }
+.ex-map .hit { cursor: pointer; fill: transparent; }
+.ex-map .hit:focus-visible { outline: none; stroke: var(--primary); stroke-width: 2.5; }
+.ex-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: clamp(15px, .95vw, 18px); color: var(--muted-foreground); padding-top: 8px; }
+.ex-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 99px; margin-right: 7px; vertical-align: middle; }
+.ex-legend i.disc { width: 13px; height: 13px; border-radius: 50%; }
+.ex-legend i.dash { height: 0; border-top: 3px dashed var(--color-violet); border-radius: 0; }
+.ex-plain { font-size: 1.02em; color: var(--foreground); }
+.ex-plain b { font-weight: 600; }
+.ex-stats { display: grid; gap: 12px; }
+.ex-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ex-bars { display: grid; gap: 6px; }
+.ex-bar { display: grid; grid-template-columns: 7ch 1fr 10ch; white-space: nowrap; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: clamp(15px, .95vw, 18px); color: var(--muted-foreground); }
+.ex-bar .trk { height: 14px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; }
+.ex-bar .trk span { display: block; height: 100%; border-radius: 99px; background: var(--primary); opacity: .6; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.ex-bar.cur { color: var(--foreground); }
+.ex-bar.cur .trk span { opacity: 1; }
+.ex-drains { display: grid; gap: 6px; font-size: clamp(15px, .95vw, 18px); }
+.ex-drains div { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-family: var(--font-mono); }
+.ex-err { border-left: 2px solid var(--color-coral); padding: 11px 14px; border-radius: 12px; background: rgba(251, 113, 133, 0.07); font-size: .85em; }
+.ex-pad { padding: 20px; }
+@media (max-width: 1100px) { .ex-main { grid-template-columns: 1fr; position: static; padding-top: 74px; } }
+
+/* short screens (1366x768): tighten the left column so nothing needs scrolling */
+@media (max-height: 800px) {
+  .ex-col { gap: 10px; }
+  .ex-main { padding-top: 12px; }
+  .ex-col .ds-heading h1 { font-size: 34px; margin: 2px 0 4px; }
+  .ex-col .ds-card { padding: 14px 16px; }
+  .ex-col .ds-hint.hide-short { display: none; }
+  .ex-stats { gap: 8px; }
+  .ds-step .btn { height: 40px; }
+  .ds-step output { font-size: 30px; }
+}

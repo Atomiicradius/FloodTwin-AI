@@ -8,6 +8,7 @@ import './index.css'
 import App from './App.jsx'
 import DomlurView from './domlur/DomlurView.jsx'
 import PresentView from './present/PresentView.jsx'
+import ExploreView from './explore/ExploreView.jsx'
 
 // '#/domlur' = API-backed audit view; '#/present' = presentation view; anything else is the scrollytelling story
 function Root() {
@@ -18,6 +19,7 @@ function Root() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   if (hash.startsWith('#/present')) return <PresentView />
+  if (hash.startsWith('#/explore')) return <ExploreView />
   return hash.startsWith('#/domlur') ? <DomlurView /> : <App />
 }
 

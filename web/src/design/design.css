@@ -1,0 +1,65 @@
+/* Shared components for #/explore and #/data. Only landing-page tokens (see TOKENS.md); this file adds layout
+   and the projector-size scale. Colours, fonts and radii come from index.css variables. */
+.ds-root {
+  position: fixed; inset: 0; overflow: hidden auto; background: var(--background); color: var(--foreground);
+  font-family: var(--font-sans); font-size: clamp(20px, 1.2vw, 24px); line-height: 1.45;
+}
+.ds-root > .ds-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.ds-root > main { z-index: 1; }
+.ds-root .kicker { font-size: clamp(14px, .85vw, 16px); }
+
+/* top bar: the landing .topbar, with the nav and banner added (same bar on every new view) */
+.ds-nav { gap: 18px; }
+.ds-nav .brandmark { color: var(--foreground); text-decoration: none; }
+.ds-nav nav { display: flex; gap: 6px; align-items: center; }
+.ds-nav .pill { height: 32px; font-size: 14px; }
+.ds-nav .pill[aria-current='page'] { color: var(--foreground); border-color: var(--primary); background: rgba(56, 189, 248, 0.1); }
+.ds-nav .pill-amber { font-size: 14px; }
+.ds-nav a.pill { text-decoration: none; }
+.ds-nav .ds-banner { white-space: nowrap; }
+
+/* cards: the landing .glass; denser padding for panels */
+.ds-card { padding: 20px 22px; border-radius: 24px; }
+.ds-card .card-title h3 { font-size: clamp(13px, .8vw, 15px); }
+
+/* big number: landing .bignum with a panel-sized value */
+.ds-big .value { font-size: clamp(56px, 4.2vw, 80px); }
+.ds-big .label { font-size: clamp(16px, 1vw, 20px); }
+.ds-big .cap { font-size: clamp(16px, 1vw, 20px); }
+
+/* section heading */
+.ds-heading h1, .ds-heading h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.012em; line-height: 1.02; font-size: clamp(36px, 3vw, 58px); margin: 6px 0 8px; }
+.ds-heading p { color: #b9c6db; max-width: 70ch; }
+
+/* controls */
+.ds-field { display: grid; gap: 8px; }
+.ds-field > label, .ds-field > .lbl { font-family: var(--font-mono); font-size: clamp(14px, .85vw, 16px); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted-foreground); }
+.ds-step { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; align-items: center; }
+.ds-step .btn { height: 52px; font-size: 24px; justify-content: center; border-radius: 11px; }
+.ds-step output { text-align: center; font-family: var(--font-mono); font-size: clamp(30px, 2.2vw, 44px); font-variant-numeric: tabular-nums; }
+.ds-step output small { font-size: .45em; color: var(--muted-foreground); margin-left: 4px; }
+.ds-seg { display: inline-flex; justify-self: start; border: 1px solid var(--hairline-2); border-radius: 12px; overflow: hidden; }
+.ds-seg button { all: unset; cursor: pointer; padding: 10px 16px; font-weight: 600; font-size: .85em; color: var(--muted-foreground); transition: background 0.2s; }
+.ds-seg button[aria-pressed='true'] { background: rgba(56, 189, 248, 0.16); color: var(--foreground); }
+.ds-seg button:focus-visible, .ds-select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ds-select { appearance: none; background: rgba(255,255,255,.05); color: var(--foreground); border: 1px solid var(--hairline-2); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: .9em; width: 100%; }
+.ds-select option { background: #0a1120; }
+.ds-hint { font-size: clamp(15px, .95vw, 18px); color: var(--muted-foreground); }
+
+/* table */
+.ds-tablewrap { overflow: auto; border: 1px solid var(--hairline); border-radius: 18px; background: var(--glass); }
+.ds-table { width: 100%; border-collapse: collapse; font-size: .8em; }
+.ds-table th { text-align: left; font-family: var(--font-mono); font-size: .7em; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; color: var(--muted-foreground); padding: 12px 14px; border-bottom: 1px solid var(--hairline-2); position: sticky; top: 0; background: var(--glass-strong); backdrop-filter: blur(14px); white-space: nowrap; }
+.ds-table th button { all: unset; cursor: pointer; }
+.ds-table th button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ds-table td { padding: 10px 14px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.ds-table td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* key finding / note: the landing .note (+ .note-warn for amber) is used as is */
+.ds-root .note { font-size: .8em; }
+
+/* projector scale for the landing's small controls (same family, weight, radius; larger size) */
+.ds-root .btn { height: clamp(40px, 2.5vw, 48px); padding: 0 clamp(14px, 1vw, 20px); font-size: clamp(16px, 1vw, 19px); }
+.ds-root .btn-ghost { height: clamp(36px, 2.2vw, 42px); }
+.ds-card .pill { height: clamp(30px, 1.9vw, 36px); font-size: clamp(15px, .95vw, 18px); }
+.ds-card .status-badge { font-size: clamp(14px, .9vw, 17px); }
