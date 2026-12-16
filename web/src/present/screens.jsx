@@ -10,13 +10,14 @@ const pctInt = (v) => (v == null ? '–' : `${Math.round(v * 100)} %`)
 const dayLabel = (id) => `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)}`
 const HOUR = (iso) => `${iso.slice(5, 10)} ${iso.slice(11, 13)}h`
 
-export function Screen({ id, kicker, headline, context, envs = [], state = [], open, onToggle, details, wide, children }) {
+export function Screen({ id, kicker, headline, sub, context, envs = [], state = [], open, onToggle, details, wide, children }) {
   const ready = state.every((r) => r.status === 'ok' || r.env)
   return (
     <section className="pr-screen" data-screen={id} aria-label={kicker}>
       <div className={`pr-inner ${wide ? 'wide' : ''}`}>
         <div className="pr-kicker pr-anim">{kicker}</div>
         <h2 className="pr-head pr-anim">{headline}</h2>
+        {sub && <p className="pr-sub pr-anim">{sub}</p>}
         <div className="pr-body">
           {ready ? children : <ScreenState results={state} />}
         </div>
@@ -247,18 +248,29 @@ export function IdentifiabilityScreen({ d, ...p }) {
   const strong = rows.filter((r) => r.identifiability === 'STRONGLY_CONSTRAINED')
   const only = strong.length === 1 ? strong[0] : null
   const unsurveyed = only && only.provenance !== 'SURVEYED' && only.provenance !== 'OBSERVED'
+  // the repurposed message holds only when exactly one setting is pinned down and it has not been surveyed
+  const survey = only?.parameter === 'conduit_diameter_m' && unsurveyed
   const name = (r) => (PARAM_SHORT[r.parameter] ?? PARAM_LABELS[r.parameter] ?? r.parameter.replaceAll('_', ' '))
   const sorted = [...rows].sort((a, b) => a.range_ratio - b.range_ratio)
+  const status = (r) => r.identifiability.replaceAll('_', ' ').toLowerCase()
   return (
-    <Screen id="identifiability" kicker="What the data can and cannot pin down" wide
-      headline={only
-        ? `${name(only)} is the one parameter the data constrains${unsurveyed ? ', and no surveyed diameters exist' : ''}`
-        : 'Which parameters the synthetic data can pin down'}
-      context="Weakly constrained is a result, not a failure: the synthetic data cannot tell these values apart."
+    <Screen id="identifiability" kicker={survey ? 'Where real data helps most' : 'What the data can and cannot pin down'} wide
+      headline={survey ? 'One pipe survey would sharpen the model more than anything else' : 'Which parameters the synthetic data can pin down'}
+      sub={survey ? 'Pipe diameter is the one setting our flood tests can pin down, and nobody has surveyed it yet.' : null}
       envs={[d.cal.env]} state={[d.cal]} {...p}
-      details={<><h4>Identifiability table</h4><Identifiability rows={rows} /></>}>
-      <div className="pr-chart pr-anim" role="img" aria-label="Accepted parameter range as a share of the prior range, per parameter">
-        <div className="pr-axis"><span>prior range, low</span><span>prior range, high</span></div>
+      details={(
+        <>
+          <p className="pr-note">Tested on simulated observations: the parameters were constrained against a synthetic truth from the same model family (class B), so this shows what the method could pin down, not what real data will.</p>
+          <p className="pr-note">Weakly constrained is a result, not a failure: the synthetic data cannot tell these values apart.</p>
+          <p className="pr-note">Face labels: “data can pin this down” = strongly constrained; “needs real flood measurements” = weakly constrained. Axis: “plausible range” is the prior range; the filled span is the accepted p05 to p95; the dot is the accepted median.</p>
+          <h4>Technical statuses</h4>
+          <ul>{sorted.map((r) => <li key={r.parameter}>{name(r)}: {status(r)}; provenance {r.provenance.toLowerCase()}</li>)}</ul>
+          <h4>Identifiability table</h4>
+          <Identifiability rows={rows} />
+        </>
+      )}>
+      <div className="pr-chart pr-anim" role="img" aria-label="Range of values still consistent with the tests, as a share of the plausible range, per parameter">
+        <div className="pr-axis"><span>plausible range, low</span><span>plausible range, high</span></div>
         {sorted.map((r) => {
           const span = r.prior_max - r.prior_min
           const left = ((r.accepted_p05 - r.prior_min) / span) * 100
@@ -267,16 +279,16 @@ export function IdentifiabilityScreen({ d, ...p }) {
           const strongRow = r.identifiability === 'STRONGLY_CONSTRAINED'
           return (
             <div className="pr-crow id" key={r.parameter}>
-              <div className="pr-clabel">{name(r)}<small>{r.provenance.toLowerCase()}</small></div>
+              <div className="pr-clabel">{name(r)}</div>
               <div className="pr-track">
                 <span className={`span ${strongRow ? 'strong' : 'weak'}`} style={{ left: `${left}%`, width: `${Math.max(1.2, right - left)}%` }} />
                 <span className={`dot ${strongRow ? 'strong' : 'weak'}`} style={{ left: `${med}%` }} />
               </div>
-              <div className={`pr-cval ${strongRow ? 'better' : 'weak'}`}>{r.identifiability === 'STRONGLY_CONSTRAINED' ? 'strongly constrained' : r.identifiability === 'WEAKLY_CONSTRAINED' ? 'weakly constrained' : r.identifiability.replaceAll('_', ' ').toLowerCase()}</div>
+              <div className={`pr-cval ${strongRow ? 'better' : 'weak'}`}>{strongRow ? 'data can pin this down' : 'needs real flood measurements'}</div>
             </div>
           )
         })}
-        <div className="pr-axis foot">each track is the parameter’s prior range · filled span = accepted p05 to p95 · dot = median</div>
+        <div className="pr-axis foot">each track is the parameter’s plausible range · filled span = values that still fit the tests · dot = typical value</div>
       </div>
     </Screen>
   )
