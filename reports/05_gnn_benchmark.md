@@ -53,14 +53,28 @@ Mean true total flood volume on the test set is 2.04 million m³.
 - "Which nodes flood" is learned early: F1 is above 0.98 from 200 scenarios on. Volumes need
   much more data.
 
-## 3. Learning curve beyond 1,600 scenarios (c011, c012) — **Not yet run**
+## 3. Learning curve to 4,600 scenarios on one storm (c011 data, c012) — **Simulation result**
 
-technical-specs §5.9 asks for learning curves up to about 5,000 scenarios. The configs exist
-(`c011_gnn_dataset_large`, 5,000 SWMM runs on the moderate storm; `c012_gnn_learning_curve`,
-training sizes 200 / 1,000 / 2,000 / 4,600), but the c011 run stopped at 3,076 of 5,000 runs
-when the session ended, so c012 has not run. Re-running c011 resumes from the finished runs
-(about 20 more minutes), then c012 takes about 30 minutes. Until then, the curve stops at
-1,600, where it was still falling.
+c011: 5,000 new SWMM runs on the moderate storm only (LHS of all 12 parameters, seed 20261226,
+all `status: ok`). c012: baseline variant, split seed 20261227, 200 test and 200 validation
+scenarios, one training seed. Clean commit `721e965`.
+
+| n_train | node MAE (m³) | MAE on flooded nodes (m³) | total-volume error, median | total-volume error, p90 | flooded-node F1 | train time (s) | break-even N\* |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 200 | 3,091 | 4,654 | 6.5 % | 17.8 % | 0.983 | 32 | 479 |
+| 1,000 | 1,208 | 1,819 | 2.8 % | 8.2 % | 0.991 | 225 | 1,635 |
+| 2,000 | 1,056 | 1,591 | 2.3 % | 6.0 % | 0.992 | 267 | 2,732 |
+| 4,600 | **764** | 1,151 | **1.5 %** | 4.5 % | 0.995 | 748 | **6,264** |
+
+Mean true total flood volume on this test set is 1.38 million m³ (moderate storm only).
+
+- **Error keeps falling up to 4,600 scenarios** and has still not flattened.
+- **One storm is easier than two.** At 1,000 training scenarios, the single-storm model reaches
+  2.8 %, against 4.1–4.5 % for the two-storm data in §2. This supports training one surrogate
+  per design storm (§5).
+- **Accuracy costs break-even.** Each extra training scenario is a SWMM run, so the most
+  accurate model only pays off past about 6,300 scenarios. Choose the training size from the
+  accuracy the study needs, not the largest available.
 
 ## 4. Ablations over three seeds (c010, 1,000 training scenarios, same split) — **Simulation result**
 
@@ -122,6 +136,8 @@ re-verification of max(20, 2 % of N) scenarios; T_SWMM(N) = N × 0.56 s.
 | 1,600 | baseline | 1,007 | 272 | **2,333** |
 | 1,600 | physics | 1,007 | 435 | 2,631 |
 
+Single-storm models (c012, §3) give 1,635 (2.8 % error), 2,732 (2.3 %) and 6,264 (1.5 %).
+
 The test-set scenarios are not counted as training cost, which slightly favours the GNN.
 
 **What this means here.** All of Phases 3–4 (c002–c006) used 1,516 SWMM runs, below break-even
@@ -143,14 +159,19 @@ scenarios exist, so every GNN pick is checked against SWMM directly.
 | Total-volume error on those 20, median | 3.4 % |
 | GNN time to screen 400 scenarios | 0.08 s |
 
-The GNN finds most of the worst cases but misses some. Used as a screen, it should pass on a
+With more training data (c012, baseline, 4,600 single-storm scenarios) the same check gives a
+rank correlation of 0.995, 19 of SWMM's worst 20 found (95 %), 2.4 % median error on those 20,
+and 0.09 s to screen all 400.
+
+The GNN finds most of the worst cases but can miss some. Used as a screen, it should pass on a
 wider set (for example the top 50) for SWMM to rank, never its own top 20.
 
 ## 8. Verdict for Gate 4 — **Interpretation**
 
-- **Earns its place?** Only conditionally. It is fast and accurate in-distribution (about 4 %
-  median total-volume error, F1 0.99 for which nodes flood), and message passing clearly
-  helps. But break-even is about 2,300 scenarios, it fails on an unseen storm, and it cannot
+- **Earns its place?** Only conditionally. It is fast and accurate in-distribution (4 % median
+  total-volume error with 1,600 two-storm scenarios, 1.5 % with 4,600 single-storm scenarios;
+  F1 0.99 for which nodes flood), and message passing clearly helps. But break-even is about
+  2,300 scenarios at 4 % error and about 6,300 at 1.5 %, it fails on an unseen storm, and it cannot
   represent the topology counterfactuals that carry the project's main questions.
 - **Recommendation:** keep it as an optional screening tool for large single-storm,
   fixed-topology studies, and do not build later phases on it. Phase 6 (optimization) is
@@ -167,7 +188,7 @@ wider set (for example the top 50) for SWMM to rank, never its own top 20.
 | ASSUMED | Parameter ranges are Role B's provisional `ranges.yaml` v1 (see `c_ranges_review.md`) |
 | ASSUMED | Synthetic storms only; real 15-min rainfall not available (Gate 1) |
 | ASSUMED | Verification share 2 % of screened scenarios, minimum 20 (`c008` config) |
-| LIMITATION | Three seeds for ablations, one for the learning curve; CPU training not bit-reproducible (about ±0.5 percentage points) |
+| LIMITATION | Three seeds for ablations, one per learning-curve point; CPU training not bit-reproducible (about ±0.5 percentage points) |
 | LIMITATION | Fixed topology; per-node totals only (no hydrographs, no extents; P5) |
 | LIMITATION | Global parameters only: per-segment interventions are not represented |
 | LIMITATION | Timings are for one laptop; break-even scales with the SWMM/inference cost ratio |

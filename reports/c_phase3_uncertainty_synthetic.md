@@ -4,7 +4,7 @@
 **Experiment class: B_synthetic for every number in this report.** Storms are Role B's synthetic design storms (`20260101_domlur_syn_mod` 80 mm, `20260102_domlur_syn_ext` 130 mm). Parameter ranges are Role B's provisional v1. **None of this is validation or a statement about real flooding in Domlur (P11).** It shows that the method works end to end and what it reveals about the model.
 **Common setup:** `domlur_a25_b13` `network_v2` (`686ff654f522c87f`), builder `role_b_v1`, reconciled model (`apply_evidence_status: true`), Role A's inferred connectors off unless a factor switches them on. 1,516 SWMM runs in total, all `status: ok` (|continuity error| < 5 %), none failed. Median run time 8–9 s with 12 runs in parallel on a 16-thread laptop.
 **Provenance:** every experiment was re-run from clean commit `b07f330` (`git_dirty: false`) on 2026-12-13, into a fresh results folder with no reused runs. Every output table of c002–c006 matched the first (dirty-tree) runs **bit for bit**, compared file by file. The numbers below are the clean ones.
-**Figures:** `results/<exp_id>/figures/` (`python -m floodtwin.uncertainty.figures --exp-dir results/<exp_id>`): envelope and flood frequency (c002), Morris μ* (c003), rainfall sweeps (c004), factorial ΔFlood with Shapley shares (c005), Sobol indices (c006; the tighter N = 256 run c013 is configured but not yet run).
+**Figures:** `results/<exp_id>/figures/` (`python -m floodtwin.uncertainty.figures --exp-dir results/<exp_id>`): envelope and flood frequency (c002), Morris μ* (c003), rainfall sweeps (c004), factorial ΔFlood with Shapley shares (c005), Sobol indices (c006, c013).
 
 ## 1. What was built — **Model assumption**
 
@@ -60,7 +60,20 @@ Robustness per node (flood volume > 1 m³ in ≥ 90 % / ≤ 10 % of scenarios):
 | `status_capacity_factor` | 0.00 | 0.00 | 0.07 | 0.07 |
 | `conduit_manning_n` | 0.00 | 0.00 | 0.07 | 0.06 |
 
-Bootstrap 95 % half-widths are large at N = 64 (up to ±0.25 on S1, ±0.27 on ST), and every second-order index S2 is smaller than its own confidence half-width. **The ranking is stable** (it agrees with Morris); **the decimals are not.** Base N = 256 (3,584 runs, about 45 min) would tighten them.
+Bootstrap 95 % half-widths are large at N = 64 (up to ±0.25 on S1, ±0.27 on ST), and every second-order index S2 is smaller than its own confidence half-width. **The ranking is stable** (it agrees with Morris); **the decimals are not.**
+
+**Tighter repeat (`c013_sobol_n256`, base N = 256, new seed 20261223, 3,584 runs, all `ok`, clean commit `721e965`):**
+
+| Parameter | Volume S1 | Volume ST | Flooded nodes S1 | Flooded nodes ST |
+|---|---|---|---|---|
+| `imperviousness` | 0.44 ± 0.12 | 0.48 ± 0.09 | 0.03 ± 0.03 | 0.04 ± 0.01 |
+| `rainfall_scale` | 0.42 ± 0.11 | 0.43 ± 0.08 | 0.02 ± 0.03 | 0.03 ± 0.01 |
+| infiltration conductivity | 0.06 ± 0.05 | 0.08 ± 0.04 | 0.01 ± 0.01 | 0.01 ± 0.00 |
+| `conduit_diameter_m` | 0.03 ± 0.03 | 0.03 ± 0.01 | **0.84 ± 0.15** | **0.89 ± 0.14** |
+| `status_capacity_factor` | 0.00 ± 0.01 | 0.00 ± 0.00 | 0.06 ± 0.04 | 0.07 ± 0.02 |
+| `conduit_manning_n` | 0.00 ± 0.01 | 0.00 ± 0.00 | 0.03 ± 0.04 | 0.05 ± 0.01 |
+
+(± = bootstrap 95 % half-width.) The ranking is unchanged and the intervals are roughly halved. Imperviousness and rainfall now carry about equal weight for total volume (their intervals overlap), so neither should be called *the* driver. Interactions stay small (ST − S1 ≤ 0.05), and every S2 is again within its own confidence half-width.
 
 **Reading:**
 - **How much** water floods is set mostly by runoff generation (imperviousness, rainfall, infiltration), roughly additively (ST − S1 ≤ 0.09).
@@ -99,11 +112,11 @@ Findings:
 - Envelopes and indices hold only within Role B's v1 ranges. The ranges review (`reports/c_ranges_review.md`) suggests changes (log-uniform conductivity, merging the confounded capacity parameters, per-node invert offsets) that would change these numbers.
 - Parameters are sampled independently. Real correlations (soil texture; drain size vs hierarchy) aren't represented.
 - Node flood volume is SWMM's water leaving the system (ponding off). It is not a flood map, and no depth/extent claims are made (P5). `max_depth_m` saturates at burial depth and isn't used.
-- Ensemble sizes are small (8–64 members). Sobol confidence intervals are wide.
+- Ensemble sizes are small (8–64 members for envelopes and the factorial). Sobol intervals are about ±0.1 at base N = 256 (c013): enough for the ranking, not for precise shares.
 
 ## 7. Next steps (Role C)
 
 1. Agree the real counterfactual factor set and the target flood locations with Role B (and Role A for candidate factors). Re-run the factorial with ≥ 32 members.
-2. After Role B responds to the ranges review, re-run c002, c003 and c006 on the updated ranges, from a clean tree. Use Sobol base N ≥ 256.
+2. After Role B responds to the ranges review, re-run c002, c003 and c013 on the updated ranges, from a clean tree (base N = 256 is enough for the ranking).
 3. Phase 5 is done as a method test; see `reports/05_gnn_benchmark.md`.
 4. When Gate 1 passes, repeat c002/c005 on the frozen calibrated ensemble for the calibration events. The held-out event is used once only (P6).
