@@ -4,7 +4,7 @@
 **Experiment class: B_synthetic for every number in this report.** Storms are Role B's synthetic design storms (`20260101_domlur_syn_mod` 80 mm, `20260102_domlur_syn_ext` 130 mm). Parameter ranges are Role B's provisional v1. **None of this is validation or a statement about real flooding in Domlur (P11).** It shows that the method works end to end and what it reveals about the model.
 **Common setup:** `domlur_a25_b13` `network_v2` (`686ff654f522c87f`), builder `role_b_v1`, reconciled model (`apply_evidence_status: true`), Role A's inferred connectors off unless a factor switches them on. 1,516 SWMM runs in total, all `status: ok` (|continuity error| < 5 %), none failed. Median run time 8–9 s with 12 runs in parallel on a 16-thread laptop.
 **Provenance:** every experiment was re-run from clean commit `b07f330` (`git_dirty: false`) on 2026-12-13, into a fresh results folder with no reused runs. Every output table of c002–c006 matched the first (dirty-tree) runs **bit for bit**, compared file by file. The numbers below are the clean ones.
-**Figures:** `results/<exp_id>/figures/` (`python -m floodtwin.uncertainty.figures --exp-dir results/<exp_id>`): envelope and flood frequency (c002), Morris μ* (c003), rainfall sweeps (c004), factorial ΔFlood with Shapley shares (c005), Sobol indices (c006, c013).
+**Figures:** `results/<exp_id>/figures/` (`python -m floodtwin.uncertainty.figures --exp-dir results/<exp_id>`): envelope and flood frequency (c002), Morris μ* (c003), rainfall sweeps (c004), factorial ΔFlood with Shapley shares (c005), Sobol indices (c006; the tighter N = 256 run c013 is configured but not yet run).
 
 ## 1. What was built — **Model assumption**
 
