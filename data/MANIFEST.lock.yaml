@@ -59,6 +59,26 @@ ksndmc_trg_bengaluru_urban:
   bytes: 145024
   sha256: ca32979be4f677e79e08850049b9d0efa23d91f1d638c3d0ed4964a262078c54
   url: https://data.opencity.in/dataset/2b1fe5d6-933b-43a7-a0bd-8b2e7e624c82/resource/525d8f3c-67a5-4a00-a072-65b96635cb89/download/c5ca0f85-617e-47f4-925f-d14cb01ed242.kml
+openmeteo_archive_20220905:
+  accessed_utc: '2026-12-16T12:22:17+00:00'
+  bytes: 1993
+  download_response:
+    final_url: https://archive-api.open-meteo.com/v1/archive?latitude=12.96&longitude=77.64&start_date=2022-09-03&end_date=2022-09-05&hourly=precipitation&timezone=UTC
+    headers:
+      Content-Type: application/json; charset=utf-8
+    http_status: 200
+  sha256: 32b7298d1f7b4ae0b676f183f403c2809572fb469737d74e027b8c62774b1cc5
+  url: https://archive-api.open-meteo.com/v1/archive?latitude=12.96&longitude=77.64&start_date=2022-09-03&end_date=2022-09-05&hourly=precipitation&timezone=UTC
+openmeteo_archive_20250518:
+  accessed_utc: '2026-12-16T12:22:18+00:00'
+  bytes: 1993
+  download_response:
+    final_url: https://archive-api.open-meteo.com/v1/archive?latitude=12.96&longitude=77.64&start_date=2025-05-17&end_date=2025-05-19&hourly=precipitation&timezone=UTC
+    headers:
+      Content-Type: application/json; charset=utf-8
+    http_status: 200
+  sha256: 64534e7192e8eb660e5efe56bcacc99d415109339e78441d95fce72649bb1ef5
+  url: https://archive-api.open-meteo.com/v1/archive?latitude=12.96&longitude=77.64&start_date=2025-05-17&end_date=2025-05-19&hourly=precipitation&timezone=UTC
 osm_waterways_snapshot:
   accessed_utc: '2026-11-11T14:43:34+00:00'
   bytes: 2277299

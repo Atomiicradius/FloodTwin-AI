@@ -168,3 +168,35 @@ sources:
     crs: none (tabular)
     kind: rainfall_context
     notes: Monthly city totals only; context for event selection, NOT usable as event forcing.
+  - id: openmeteo_archive_20220905
+    title: Open-Meteo historical weather API, hourly precipitation at 12.96 N 77.64 E, 2022-09-03 to 2022-09-05 UTC (window for event 20220905_bengaluru)
+    publisher: "Open-Meteo.com (reanalysis such as ERA5 and ERA5-Land, via the Open-Meteo archive API)"
+    dataset_page: https://open-meteo.com/en/docs/historical-weather-api
+    url: https://archive-api.open-meteo.com/v1/archive?latitude=12.96&longitude=77.64&start_date=2022-09-03&end_date=2022-09-05&hourly=precipitation&timezone=UTC
+    filename: openmeteo_precip_hourly_20220905.json
+    licence: "CC BY 4.0 (attribution: Weather data by Open-Meteo.com, https://open-meteo.com/en/license)"
+    crs: none (point series at the grid cell the API returns, about 12.970 N 77.645 E)
+    kind: rainfall_reanalysis
+    provenance: ESTIMATED
+    notes: >-
+      Reanalysis, not a gauge. Hourly totals on a grid of about 10 km or coarser; each value is the
+      sum of the PRECEDING hour (label = end of the hour). Sub-hourly bursts are smoothed and peaks
+      are typically underestimated, so flooding forced by it is likely underestimated. Covers the
+      event window plus 24 h before. Class C forcing for a plausibility replay only, NOT validation.
+      The response is a live query: the locked sha256 pins the file used; a refetch can differ.
+  - id: openmeteo_archive_20250518
+    title: Open-Meteo historical weather API, hourly precipitation at 12.96 N 77.64 E, 2025-05-17 to 2025-05-19 UTC (window for event 20250518_bengaluru)
+    publisher: "Open-Meteo.com (reanalysis such as ERA5 and ERA5-Land, via the Open-Meteo archive API)"
+    dataset_page: https://open-meteo.com/en/docs/historical-weather-api
+    url: https://archive-api.open-meteo.com/v1/archive?latitude=12.96&longitude=77.64&start_date=2025-05-17&end_date=2025-05-19&hourly=precipitation&timezone=UTC
+    filename: openmeteo_precip_hourly_20250518.json
+    licence: "CC BY 4.0 (attribution: Weather data by Open-Meteo.com, https://open-meteo.com/en/license)"
+    crs: none (point series at the grid cell the API returns, about 12.970 N 77.645 E)
+    kind: rainfall_reanalysis
+    provenance: ESTIMATED
+    notes: >-
+      Reanalysis, not a gauge. Hourly totals on a grid of about 10 km or coarser; each value is the
+      sum of the PRECEDING hour (label = end of the hour). Sub-hourly bursts are smoothed and peaks
+      are typically underestimated, so flooding forced by it is likely underestimated. Covers the
+      event window plus 24 h before. Class C forcing for a plausibility replay only, NOT validation.
+      The response is a live query: the locked sha256 pins the file used; a refetch can differ.
