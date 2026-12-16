@@ -3,6 +3,7 @@
 #
 #   make env      create the environment            (pip install -e ".[dev]")
 #   make env-all  ... plus the geo + SWMM stack      (pip install -e ".[all]")
+#   make env-ml   ... plus Role C ML stack, CPU torch (pip install -e ".[all,ml]" --extra-index-url ...)
 #   make lint     ruff + black --check + mypy (common/)
 #   make test     pytest with coverage
 #   make registry rebuild/refresh the run registry index from results/**/manifest.json
@@ -14,13 +15,16 @@
 PY ?= python
 export PYTHONPATH := src
 
-.PHONY: api registry env env-all data lint format test validate toy slice calibrate report web all
+.PHONY: api registry env env-all env-ml data lint format test validate toy slice calibrate report web all
 
 env:
 	$(PY) -m pip install -e ".[dev]"
 
 env-all:
 	$(PY) -m pip install -e ".[all]"
+
+env-ml:
+	$(PY) -m pip install -e ".[all,ml]" --extra-index-url https://download.pytorch.org/whl/cpu
 
 data:
 	@echo "data/MANIFEST.yaml is the source of truth; geo.fetch recreates raw inputs (Role A):"
