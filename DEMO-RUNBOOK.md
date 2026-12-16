@@ -63,6 +63,26 @@ It also rewrites the tracked file `reports/tables/b_synthetic_verification.json`
 
 **If it fails or you are short of time, skip it.** Everything else on the page works without it (the baseline and counterfactual numbers come from the tracked JSON); the Run registry table is simply empty and the map has no discs. Say so rather than hiding it.
 
+## Real-rainfall replay (class C, plausibility check only)
+
+The **Real-rainfall replay** panel on `#/domlur` is served from the tracked `reports/tables/real_rain_replay.json`, so it works on a fresh clone with no extra step. To regenerate it (about 90 seconds on Windows; also adds the two class C runs to the registry):
+
+```powershell
+.\.venv\Scripts\python.exe -m floodtwin.replay.real_rain
+git checkout reports/tables/real_rain_replay.json   # optional: it rewrites a timestamp
+```
+
+What it does: the baseline (mapped-only) network, untuned, midpoint parameters, seed 20261217, forced with **hourly Open-Meteo reanalysis rainfall** (CC BY 4.0, "Weather data by Open-Meteo.com"; reanalysis, not a gauge; provenance ESTIMATED) for the two historical events that have a flood report inside the catchment: 2022-09-05 and 2025-05-18, each with the 24 h before. The held-out event 20261005_bengaluru is refused in code and tests and was never fetched.
+
+What it showed (node flooding from SWMM, not a flood map):
+
+| Event | Rain in window + 24 h before | Peak hour | Flooded nodes | Node flooding volume | Reported locality |
+|---|---|---|---|---|---|
+| 2022-09-05 | 22.6 mm | 7.1 mm | 36 of 69 | 329,272 m³ | Indiranagar, 2 reports: 9 of 11 nodes within 1 km flood; nearest flooded node 90 m |
+| 2025-05-18 | 30.0 mm | 3.3 mm | 25 of 69 | 428,243 m³ | Indiranagar, 1 report: 6 of 11 nodes within 1 km flood; nearest flooded node 615 m |
+
+**How to say it:** this is a plausibility check, not validation. No skill score, no calibration, no tuning. The model floods a third to a half of its nodes even for this modest hourly rainfall, so "flooding near a report" is close to certain and does not tell us the model is right. Hourly reanalysis smooths sub-hourly bursts, so the real peak intensities were probably higher. Reports are low-confidence news items geocoded to a locality, not to the flooded spot. Do not call this a validated reproduction of either event.
+
 ## If the 3D scene is slow or the GPU is weak
 
 Add `?lite` to the landing page: **http://localhost:4173/?lite**. It swaps the 3D scene for a flat contour background. The data view (`#/domlur`) looks the same with or without it.
@@ -75,6 +95,7 @@ Landing page: "Prototype / synthetic demo data". Data view `#/domlur`, network_v
 - 80 mm design storm: 1,346,724 m³ node flooding on the mapped network (52 of 69 nodes), 1,425,369 m³ with the proposed connectors (57 of 69); max ponded depth 2.91 m and 3.01 m; spread area 77.0 ha; routing continuity error 0.019 %.
 - Counterfactuals (3 sampled scenarios, few samples): rainfall -25 %: 917,762 m³ less flooding (median); doubling disputed capacity: 5,787 m³ less, downstream worse by 6,605 m³.
 - Official vs reconciled network, held-out synthetic storm (circular, not validation): CSI 0.910 vs 0.985, F1 0.953 vs 0.992, depth MAE 0.346 m vs 0.240 m.
+- **Real-rainfall replay:** see the table in its own section above (class C, plausibility only).
 - **Interactions (n = 8 members):** switching on the 5 proposed connectors made flooding worse in 8 of 8 members (median 99,640 m³ more; downstream nodes worse in 8 of 8 members, 37 nodes). Other single changes: clear blockage 6,553 m³ less, restore capacity 4,474 m³ less, clean conduits 16,658 m³ less, rainfall back to reference 4,309 m³ less (flooding fell in 50 % of members). Sum of single effects -34,472 m³, interaction -29,391 m³, combined -63,863 m³: the factors interact. No single dominant cause is named.
 - **GNN benchmark (screening only):** median error on total flood volume 3.7 % on seen storms and **33.3 % on a storm it has not seen**; 3,098× faster per scenario (0.56 s SWMM vs 0.18 ms GNN); break-even 2,307 to 2,631 scenarios (training data 1,007 s, training 272 s); 20 screened scenarios re-checked in SWMM agreed in 75 %.
 

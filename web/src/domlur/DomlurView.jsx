@@ -6,6 +6,7 @@ import {
   ScenarioBars, Stat, fmt,
 } from './panels.jsx'
 import { GnnPanel, InteractionsPanel } from './results.jsx'
+import { ReplayPanel } from './replay.jsx'
 
 const CID = 'domlur_a25_b13'
 const MODES = { mapped_only: 'Mapped network only', with_all_connectors: 'With proposed connectors' }
@@ -37,6 +38,7 @@ export default function DomlurView() {
   const cal = useApi('/v1/calibration')
   const inter = useApi('/v1/interactions')
   const gnn = useApi('/v1/gnn-benchmark')
+  const replay = useApi('/v1/real-rain-replay')
   const runs = useApi('/v1/runs?limit=12')
   const runId = scen.env?.data.scenarios?.[mode]?.run_id
   const runNodes = useApi(runId ? `/v1/runs/${runId}/nodes?flooded_only=true` : null)
@@ -164,6 +166,7 @@ export default function DomlurView() {
 
           {inter.env ? <InteractionsPanel env={inter.env} /> : !loading && (<Pending title="Interactions and ensemble summary" planned="scenario-ensemble envelopes and a full-factorial interaction analysis, in the format fixed in data-and-contracts.md §6.7 (D-008, proposed)." />)}
           {gnn.env ? <GnnPanel env={gnn.env} /> : !loading && (<Pending title="GNN benchmark" planned="a GNN speed-up benchmark with runtime, error and break-even count (§6.8, D-008, proposed); it only screens scenarios, SWMM decides." />)}
+          {replay.env && <ReplayPanel env={replay.env} />}
 
           {runs.env && (
             <Panel className="dl-col-12" title="Run registry (latest 12)" envs={[runs.env]}
