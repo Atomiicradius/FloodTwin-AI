@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { prefersReducedMotion } from '../motion/index.js'
 import { CLASS_LABEL } from '../api/client.js'
 import { CountUp } from '../motion/primitives.jsx'
 import { EVIDENCE_LABEL, fmt } from '../domlur/panels.jsx'
@@ -10,11 +11,11 @@ import { inferredHelp } from '../copy/index.js'
 export const EVIDENCE_COLOR = { VERIFIED: '#a78bfa', SUPPORTED: '#34d399', DISPUTED: '#fbbf24', UNVERIFIED: '#94a3b8' }
 
 /* ---- one big number: animated count-up + a plain label ---- */
-export function BigNum({ value, decimals = 0, unit, label, tone }) {
+export function BigNum({ value, decimals = 0, unit, label, tone, duration }) {
   return (
     <div className={`pr-big pr-anim ${tone ?? ''}`}>
       <div className="pr-num">
-        <CountUp value={value} decimals={decimals} />
+        <CountUp value={value} decimals={decimals} {...(duration ? { duration } : {})} />
         {unit && <span className="pr-unit">{unit}</span>}
       </div>
       <div className="pr-lbl">{label}</div>
@@ -101,13 +102,49 @@ export const pathOf = (geom, pr) => {
   return ''
 }
 
-export function PresentMap({ nodes, links, connectors, boundary, floodByNode, showConnectors = false, showFlood = false, byEvidence = true }) {
+/* The flooding animation is illustrative: it only reveals each drain point's final volume, upstream to downstream.
+   There is no time series behind it. Static final state for prefers-reduced-motion and ?lite. */
+export const isLite = () => typeof window !== 'undefined' && /[?&]lite\b/.test(window.location.search + window.location.hash)
+
+/* distance along the drain network to the outlet, so the animation can run upstream to downstream */
+function upstreamRank(nodes, links, floodByNode) {
+  const next = new Map()
+  const len = new Map()
+  links.forEach((f) => { next.set(f.properties.from_node, f.properties.to_node); len.set(f.properties.from_node, f.properties.length_m ?? 0) })
+  const memo = new Map()
+  const dist = (id, depth = 0) => {
+    if (memo.has(id)) return memo.get(id)
+    const n = next.get(id)
+    const v = n == null || depth > 400 ? 0 : (len.get(id) ?? 0) + dist(n, depth + 1)
+    memo.set(id, v)
+    return v
+  }
+  const ids = nodes.map((f) => f.properties.node_id).filter((id) => (floodByNode?.[id] ?? 0) > 0)
+  ids.sort((a, b) => dist(b) - dist(a) || (a < b ? -1 : 1))
+  return new Map(ids.map((id, i) => [id, ids.length > 1 ? i / (ids.length - 1) : 0]))
+}
+
+function RainFx() {
+  const drops = Array.from({ length: 64 }, (_, i) => ({ x: (i * 37.7) % 100, len: 5 + ((i * 13) % 7), delay: ((i * 0.137) % 0.7).toFixed(2), dur: (0.48 + (i % 5) * 0.05).toFixed(2) }))
+  return (
+    <svg className="pr-rainfx" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {drops.map((d, i) => (
+        <line key={i} x1={d.x} x2={d.x - 1} y1="0" y2={d.len} style={{ animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s` }} />
+      ))}
+    </svg>
+  )
+}
+
+export function PresentMap({ nodes, links, connectors, boundary, floodByNode, showConnectors = false, showFlood = false, byEvidence = true, animate = false, visit = 0 }) {
   const W = 760
   const H = 520
   const pr = useMemo(() => project([...(boundary ?? []), ...links], W, H), [boundary, links])
   const maxVol = Math.max(1, ...Object.values(floodByNode ?? {}))
+  const play = animate && showFlood && visit > 0 && !prefersReducedMotion() && !isLite()
+  const rank = useMemo(() => (animate && showFlood ? upstreamRank(nodes, links, floodByNode) : new Map()), [animate, showFlood, nodes, links, floodByNode])
   return (
     <div className="pr-map">
+      {play && <RainFx key={`rain-${visit}`} />}
       <svg viewBox={`0 0 ${W} ${H}`} role="img" preserveAspectRatio="xMidYMid meet"
         aria-label={showFlood ? 'Domlur drainage network with simulated flooding at drain points as discs' : 'Domlur drainage network coloured by evidence status'}>
         {boundary?.map((f, i) => (
@@ -131,8 +168,9 @@ export function PresentMap({ nodes, links, connectors, boundary, floodByNode, sh
           const [x, y] = pr(f.geometry.coordinates)
           const out = f.properties.node_type === 'outfall'
           return (
-            <g key={id}>
-              {v > 0 && <circle cx={x} cy={y} r={4 + 26 * Math.sqrt(v / maxVol)} fill="rgba(56,189,248,.30)" stroke="#7dd3fc" strokeWidth="1.2" />}
+            <g key={`${id}-${play ? visit : 0}`}>
+              {v > 0 && <circle className={play ? 'pr-disc play' : 'pr-disc'} style={play ? { animationDelay: `${(0.35 + (rank.get(id) ?? 0) * 1.3).toFixed(2)}s` } : undefined}
+                cx={x} cy={y} r={4 + 26 * Math.sqrt(v / maxVol)} fill="rgba(56,189,248,.30)" stroke="#7dd3fc" strokeWidth="1.2" />}
               <circle cx={x} cy={y} r={out ? 5 : 2.6} fill={out ? '#04070d' : '#e9eff9'} stroke={out ? '#fff' : 'none'} strokeWidth="2" />
             </g>
           )

@@ -29,18 +29,15 @@ export default function PresentView() {
   const inter = useApi('/v1/interactions')
   const gnn = useApi('/v1/gnn-benchmark')
   const replay = useApi('/v1/real-rain-replay')
-  const runId = scen.env?.data.scenarios?.mapped_only?.run_id
-  const runNodes = useApi(runId ? `/v1/runs/${runId}/nodes?flooded_only=true` : null)
+  // the same source as the Explorer: reports/tables/scenario_library.json, so a fresh clone (no results/ registry) still shows the discs
+  const lib = useApi('/v1/scenario-library/d080_mapped_none')
 
   const floodByNode = useMemo(() => {
-    const m = {}
-    runNodes.env?.data.forEach((r) => {
-      m[r.node_id] = r.flood_volume_m3
-    })
-    return m
-  }, [runNodes.env])
+    return lib.env?.data.scenario?.node_flood_volume_m3 ?? {}
+  }, [lib.env])
+  const [stormVisit, setStormVisit] = useState(0)
 
-  const d = { cat, nodes, links, conns, bound, scen, cal, inter, gnn, replay, runNodes, floodByNode }
+  const d = { cat, nodes, links, conns, bound, scen, cal, inter, gnn, replay, lib, floodByNode, stormVisit }
   const unreachable = [cat, scen].find((r) => r.status === 'error' && r.error.status === 0)
 
   // The replay screen is hidden cleanly unless the endpoint answered, or a validator refused its file (HTTP 502).
@@ -51,6 +48,11 @@ export default function PresentView() {
     ['identifiability', IdentifiabilityScreen], ['gnn', GnnScreen], ...(showReplay ? [['replay', ReplayScreen]] : []),
   ]
   const n = screens.length
+  const stormI = screens.findIndex(([id]) => id === 'storm')
+  // the flooding animation plays once per visit to screen 3, and again whenever it is re-entered
+  useEffect(() => {
+    if (idx === stormI) setStormVisit((v) => v + 1)
+  }, [idx, stormI])
 
   const sections = () => Array.from(root.current?.querySelectorAll('.pr-screen') ?? [])
   const go = useCallback((i) => {

@@ -102,29 +102,30 @@ export function EvidenceScreen({ d, mode, setMode, ...p }) {
 
 /* 3 ─ What an 80 mm storm does */
 export function StormScreen({ d, ...p }) {
-  const sc = d.scen.env?.data.scenarios?.mapped_only
+  const sc = d.lib.env?.data.scenario
   const mapOk = d.nodes.env && d.links.env && d.conns.env
   return (
     <Screen id="storm" kicker="What an 80 mm storm does" wide
       headline={sc ? `An 80 mm storm floods ${sc.flooded_node_count} of ${sc.n_nodes ?? 69} drain points in the simulation` : 'An 80 mm storm in the simulation'}
       context="80 mm design storm on the mapped network only. Disc size shows the simulator’s flooding volume at each drain point."
-      envs={[d.scen.env, d.runNodes.env, d.links.env]} state={[d.scen, d.links, d.nodes, d.conns]} {...p}
+      envs={[d.lib.env, d.links.env]} state={[d.lib, d.links, d.nodes, d.conns]} {...p}
       details={(
         <>
           <p className="pr-note">Technical terms: a drain point is a node of the SWMM network; disc size is the SWMM node flooding volume. The extent and depth map needs the separate surface-spreading step; this screen shows node flooding only.</p>
+          <p className="pr-note">Animation is illustrative; it shows final flooding volumes per drain point, not a time sequence.</p>
         </>
       )}>
       <div className="pr-split">
         <div className="pr-visual pr-anim">
           {mapOk && <PresentMap nodes={d.nodes.env.data.features} links={d.links.env.data.features} connectors={d.conns.env.data.features}
-            boundary={d.bound.env?.data.features} floodByNode={d.floodByNode} showFlood byEvidence={false} />}
+            boundary={d.bound.env?.data.features} floodByNode={d.floodByNode} showFlood byEvidence={false} animate visit={d.stormVisit} />}
           <MapLegend flood evidence={false} outfalls />
           <p className="pr-caption">Flooding at drain points, not a flood map.</p>
         </div>
         {sc && (
-          <div className="pr-side">
-            <BigNum value={sc.flooded_node_count} unit={`of ${sc.n_nodes ?? 69}`} label="drain points flooded" />
-            <BigNum value={sc.total_flood_volume_m3 / 1e6} decimals={2} unit="million m³" label="flooding volume at drain points" />
+          <div className="pr-side" key={`storm-nums-${d.stormVisit}`}>
+            <BigNum value={sc.flooded_node_count} unit={`of ${sc.n_nodes ?? 69}`} label="drain points flooded" duration={2.2} />
+            <BigNum value={sc.total_flood_volume_m3 / 1e6} decimals={2} unit="million m³" label="flooding volume at drain points" duration={2.2} />
             <BigNum value={sc.continuity_errors.flow_routing_pct} decimals={3} unit="%" label="continuity error" />
           </div>
         )}

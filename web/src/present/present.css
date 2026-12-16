@@ -43,7 +43,7 @@ html.pr-lock, html.pr-lock body { overflow: hidden; height: 100%; }
 .pr-split { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 440px); gap: clamp(20px, 3vw, 56px); align-items: center; flex: 1 1 0; min-height: 0; }
 .pr-split.gnn { grid-template-columns: minmax(0, 1fr) clamp(300px, 22vw, 420px); }
 .pr-visual { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; height: 100%; }
-.pr-map { flex: 1 1 0; min-height: 0; }
+.pr-map { position: relative; flex: 1 1 0; min-height: 0; }
 .pr-map svg { display: block; width: 100%; height: 100%; }
 .pr-help { font-size: 18px; color: #c3cee0; margin: 0; }
 .pr-caption { font: 500 1em var(--font-sans); color: #fff; }
@@ -182,3 +182,13 @@ html.pr-lock, html.pr-lock body { overflow: hidden; height: 100%; }
   .pr-axis { font-size: 16px; }
   .pr-clabel small { font-size: 14px; }
 }
+
+/* screen 3 flooding animation (illustrative): rain streaks, then discs grow upstream to downstream. About 2.5 s. */
+.pr-disc { transform-box: fill-box; transform-origin: center; }
+.pr-disc.play { animation: pr-grow .8s cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes pr-grow { from { transform: scale(0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+.pr-rainfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: pr-raingone 1.7s ease forwards; }
+.pr-rainfx line { stroke: rgba(186, 230, 253, .6); stroke-width: 1.4px; vector-effect: non-scaling-stroke; animation: pr-drop .5s linear 2 both; }
+@keyframes pr-drop { from { transform: translateY(-14%); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(104%); opacity: .3; } }
+@keyframes pr-raingone { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pr-disc.play { animation: none; } .pr-rainfx { display: none; } }
