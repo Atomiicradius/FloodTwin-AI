@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { CLASS_LABEL } from '../api/client.js'
 import { CountUp } from '../motion/primitives.jsx'
 import { EVIDENCE_LABEL, fmt } from '../domlur/panels.jsx'
+import { inferredHelp } from '../copy/index.js'
 
 /* Presentation view building blocks. Every figure is passed in from an API response; nothing is recomputed here
    except display geometry (scales, projections). */
@@ -108,7 +109,7 @@ export function PresentMap({ nodes, links, connectors, boundary, floodByNode, sh
   return (
     <div className="pr-map">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" preserveAspectRatio="xMidYMid meet"
-        aria-label={showFlood ? 'Domlur drainage network with simulated node flooding as discs' : 'Domlur drainage network coloured by evidence status'}>
+        aria-label={showFlood ? 'Domlur drainage network with simulated flooding at drain points as discs' : 'Domlur drainage network coloured by evidence status'}>
         {boundary?.map((f, i) => (
           <path key={i} d={pathOf(f.geometry, pr)} fill="rgba(56,189,248,.05)" stroke="rgba(148,163,184,.45)" strokeDasharray="5 5" />
         ))}
@@ -121,7 +122,7 @@ export function PresentMap({ nodes, links, connectors, boundary, floodByNode, sh
         ))}
         {showConnectors && connectors.map((f, i) => (
           <path key={i} d={pathOf(f.geometry, pr)} fill="none" stroke="#c4b5fd" strokeWidth="2.6" strokeDasharray="6 5" strokeLinecap="round">
-            <title>{`${f.properties.conn_id ?? 'connector'} · proposed connector (inferred, not a mapped drain)`}</title>
+            <title>{`${f.properties.conn_id ?? 'connection'} · inferred connection (${inferredHelp(connectors.length)})`}</title>
           </path>
         ))}
         {nodes.map((f) => {
@@ -141,14 +142,15 @@ export function PresentMap({ nodes, links, connectors, boundary, floodByNode, sh
   )
 }
 
-export function MapLegend({ connectors, flood, evidence = true }) {
+export function MapLegend({ connectors, flood, outfalls = false, evidence = true }) {
   return (
     <div className="pr-legend">
       {evidence && Object.keys(EVIDENCE_COLOR).filter((k) => k !== 'VERIFIED').map((k) => (
         <span key={k}><i style={{ background: EVIDENCE_COLOR[k] }} />{EVIDENCE_LABEL[k]}</span>
       ))}
-      {connectors && <span><i className="dash" />Proposed connector</span>}
-      {flood && <span><i className="disc" />Node flooding (SWMM)</span>}
+      {connectors && <span title={inferredHelp()}><i className="dash" />Inferred connection</span>}
+      {outfalls && <span><i className="ring" />Outfall (water leaves the network)</span>}
+      {flood && <span><i className="disc" />Flooding at a drain point (simulator)</span>}
     </div>
   )
 }

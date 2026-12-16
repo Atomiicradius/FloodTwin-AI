@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApi } from '../api/client.js'
 import { gsap, prefersReducedMotion } from '../motion/index.js'
+import { FOOTER_NOTE } from '../copy/index.js'
 import './present.css'
 import {
   ChangesScreen, EvidenceScreen, GnnScreen, IdentifiabilityScreen, ReplayScreen, StormScreen, TitleScreen,
@@ -155,6 +156,7 @@ export default function PresentView() {
           <button key={id} aria-label={`Screen ${i + 1} of ${n}`} aria-current={idx === i} onClick={(e) => { e.currentTarget.blur(); go(i) }} />
         ))}
       </nav>
+      <p className="pr-foot">{FOOTER_NOTE}</p>
       <div className="pr-hint">{idx + 1} / {n} · arrow keys, space or PageUp/PageDown · Esc: landing page</div>
     </div>
   )
