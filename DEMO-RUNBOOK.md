@@ -43,6 +43,8 @@ cd web
 npm run preview -- --port 4173 --strictPort
 ```
 
+Running the tests is separate from the demo and needs the `ml` extra (SALib and torch; without it 4 uncertainty tests fail and the GNN tests skip): `.\.venv\Scripts\python.exe -m pip install -e ".[all,ml]" --extra-index-url https://download.pytorch.org/whl/cpu`, then `.\.venv\Scripts\python.exe -m pytest -q -ra tests` (250 passed, 0 skipped).
+
 Open **http://localhost:4173/** (landing) and **http://localhost:4173/#/domlur** (the data view). Use `localhost`, not `127.0.0.1`: the preview server listens on `localhost` only. Stop each terminal with Ctrl+C.
 
 Checked against a fresh clone with `core.autocrlf=true`: `python -m floodtwin.geo.fetch --verify` is clean (17 raw files match the lock) and `python -m floodtwin.geo.validate` gives 74/74.
