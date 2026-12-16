@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "exp_class": "B_synthetic",
+  "catchment_id": "domlur_a25_b13",
+  "network_version": "686ff654f522c87f",
+  "model_version": "role_b_v1",
+  "seed": 20261222,
+  "benchmark_id": "c008_gnn_benchmark",
+  "final_claims_source": "SWMM",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "gpu": "none (CPU only)",
+    "torch_threads": 12,
+    "peak_memory_mb": 790.5,
+    "model_parameters": 118594
+  },
+  "targets": [
+    {
+      "name": "node_flood_volume_m3",
+      "unit": "m3",
+      "variant": "baseline",
+      "mae": 12134.252241699462,
+      "rmse": 24032.01426931069,
+      "relative_error": 0.3326387414710153,
+      "relative_error_definition": "median over test scenarios of |predicted \u2212 SWMM| / SWMM catchment-total flood volume",
+      "n_test": 1000,
+      "split": "heldout_event",
+      "split_detail": "heldout_event:20260102_domlur_syn_ext",
+      "n_train": 812
+    },
+    {
+      "name": "node_flood_volume_m3",
+      "unit": "m3",
+      "variant": "physics",
+      "mae": 11496.004672138137,
+      "rmse": 22402.34059270684,
+      "relative_error": 0.3216326912926569,
+      "relative_error_definition": "median over test scenarios of |predicted \u2212 SWMM| / SWMM catchment-total flood volume",
+      "n_test": 1000,
+      "split": "heldout_event",
+      "split_detail": "heldout_event:20260102_domlur_syn_ext",
+      "n_train": 812
+    },
+    {
+      "name": "node_flood_volume_m3",
+      "unit": "m3",
+      "variant": "baseline",
+      "mae": 3412.238106748941,
+      "rmse": 8571.06883378852,
+      "relative_error": 0.0530817272042563,
+      "relative_error_definition": "median over test scenarios of |predicted \u2212 SWMM| / SWMM catchment-total flood volume",
+      "n_test": 332,
+      "split": "heldout_param_region",
+      "split_detail": "rainfall_scale>1.2",
+      "n_train": 1334
+    },
+    {
+      "name": "node_flood_volume_m3",
+      "unit": "m3",
+      "variant": "physics",
+      "mae": 2924.2075297858546,
+      "rmse": 7473.008487757427,
+      "relative_error": 0.0421153959179941,
+      "relative_error_definition": "median over test scenarios of |predicted \u2212 SWMM| / SWMM catchment-total flood volume",
+      "n_test": 332,
+      "split": "heldout_param_region",
+      "split_detail": "rainfall_scale>1.2",
+      "n_train": 1334
+    }
+  ],
+  "timing": {
+    "t_gen_setup_s": 0.0,
+    "t_single_swmm_s": 0.559681745,
+    "t_training_data_s": 1007.427141,
+    "t_training_s": 271.7312290000009,
+    "t_inference_s_per_scenario": 0.0001806355000007,
+    "t_verification_s": 11.1936349
+  },
+  "timing_model": {
+    "variant": "baseline",
+    "n_train": 1600,
+    "n_val": 200
+  },
+  "tested_n_range": [
+    10,
+    1000000
+  ],
+  "break_even_n": 2307,
+  "break_even_report_n": 2333,
+  "reverification": {
+    "n_sampled": 20,
+    "agreement_fraction": 0.75,
+    "pool_size": 400,
+    "model": "physics/n=1600",
+    "spearman_total_volume": 0.977805861286633
+  },
+  "learning_curve": [
+    {
+      "n_train": 200,
+      "mae": 5116.066456206176,
+      "variant": "baseline",
+      "total_volume_rel_error_median": 0.0780356409104377,
+      "flooded_node_f1": 0.9831310429952684,
+      "n_test": 200
+    },
+    {
+      "n_train": 500,
+      "mae": 3374.0968915493218,
+      "variant": "baseline",
+      "total_volume_rel_error_median": 0.0601048493900544,
+      "flooded_node_f1": 0.9890984241797984,
+      "n_test": 200
+    },
+    {
+      "n_train": 1000,
+      "mae": 2336.56521088038,
+      "variant": "baseline",
+      "total_volume_rel_error_median": 0.0450136118898187,
+      "flooded_node_f1": 0.9926493425820476,
+      "n_test": 200
+    },
+    {
+      "n_train": 1600,
+      "mae": 1918.0221729862308,
+      "variant": "baseline",
+      "total_volume_rel_error_median": 0.0374081479723344,
+      "flooded_node_f1": 0.9933226357471918,
+      "n_test": 200
+    },
+    {
+      "n_train": 200,
+      "mae": 4558.641494303534,
+      "variant": "physics",
+      "total_volume_rel_error_median": 0.0763309486349444,
+      "flooded_node_f1": 0.9845153298234748,
+      "n_test": 200
+    },
+    {
+      "n_train": 500,
+      "mae": 3235.657351618421,
+      "variant": "physics",
+      "total_volume_rel_error_median": 0.0629499901171449,
+      "flooded_node_f1": 0.9894464562855664,
+      "n_test": 200
+    },
+    {
+      "n_train": 1000,
+      "mae": 2057.3821998157,
+      "variant": "physics",
+      "total_volume_rel_error_median": 0.0407004371268107,
+      "flooded_node_f1": 0.9923403374391884,
+      "n_test": 200
+    },
+    {
+      "n_train": 1600,
+      "mae": 2243.711505959887,
+      "variant": "physics",
+      "total_volume_rel_error_median": 0.0446789218682221,
+      "flooded_node_f1": 0.9928578822068108,
+      "n_test": 200
+    }
+  ],
+  "ablation_no_physics": {
+    "compared_at": {
+      "baseline": {
+        "n_train": 1600,
+        "mae": 1918.0221729862308,
+        "total_volume_rel_error_median": 0.0374081479723344
+      },
+      "physics": {
+        "n_train": 1600,
+        "mae": 2243.711505959887,
+        "total_volume_rel_error_median": 0.0446789218682221
+      }
+    },
+    "seeds": 1,
+    "note": "three-seed ablations in c010_gnn_ablation"
+  },
+  "source_git_commit": "9081e1ea0d93cc52f360dcc507fe6001e9b96d09",
+  "source_git_dirty": false,
+  "training_data": {
+    "experiment": "c007_gnn_dataset",
+    "git_commit": "b07f3306f94354f6b15a79ca2c9f66f4750b71b5",
+    "git_dirty": false
+  },
+  "limitations": [
+    "B_synthetic: two synthetic storms and provisional ranges; method test only (P11).",
+    "GNN numbers never replace SWMM for counterfactual or engineering conclusions (P9).",
+    "Fixed topology (connectors off): topology counterfactuals are out of scope.",
+    "targets lists held-out tests only; in-distribution accuracy is in learning_curve.",
+    "t_verification_s is a fixed verify_min SWMM re-runs (schema v1); the report scales verification with N, see break_even_report_n.",
+    "One training seed per learning-curve point; CPU training is not bit-reproducible (about \u00b10.5 percentage points run to run).",
+    "Timings are for one laptop (see hardware)."
+  ]
+}
