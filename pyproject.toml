@@ -57,6 +57,17 @@ dev = [
     "pre-commit>=3.5",
     "floodtwin[api]",
 ]
+# Role C (uncertainty, GNN). Plain PyTorch only (no torch_geometric: the GNN is hand-written message passing,
+# floodtwin/gnn/model.py). psutil is optional (peak memory in GNN manifests). Used together with geo + swmm:
+#   pip install -e ".[all,ml]"
+# Kept out of `all` on purpose: on Linux the default torch wheel is the CUDA build (about 2.5 GB). Install the
+# CPU build with   --extra-index-url https://download.pytorch.org/whl/cpu   as CI does. Role C's runs used
+# torch 2.15 (CPU) and SALib 1.4+; upper bounds are the next major version.
+ml = [
+    "SALib>=1.4,<2",
+    "torch>=2.1,<3",
+    "psutil>=5.9,<8",
+]
 all = ["floodtwin[geo,swmm,dev]"]
 
 [tool.setuptools.packages.find]

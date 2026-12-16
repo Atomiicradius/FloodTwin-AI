@@ -13,6 +13,7 @@ hard rules, reading order) and [`context/code-standards.md`](context/code-standa
 python -m venv .venv ; .venv\Scripts\Activate.ps1      # Python 3.10+ (CI uses 3.11)
 pip install -e ".[dev]"                                 # tooling + common/ (numpy, pyyaml)
 pip install -e ".[all]"                                 # add the geospatial + SWMM stack (Roles A/B)
+pip install -e ".[all,ml]" --extra-index-url https://download.pytorch.org/whl/cpu   # plus SALib/torch/psutil (Role C)
 pre-commit install
 make test        # pytest + coverage          (no make on Windows? run: python -m pytest --cov)
 make lint        # ruff + black --check + mypy

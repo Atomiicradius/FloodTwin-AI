@@ -110,3 +110,23 @@ Reason: P9, P10, P13 become machine-checked, and Role C can build against a fixe
 Impact on scope/claims: none. No result exists yet; the schemas contain no numbers.
 Reversible? Y
 
+
+### D-010: Toy `.inp` runs go through pyswmm, not `run_scenario`   — PROPOSED by Role D, Role B to confirm   (2026-12-16, Role D / Sam)
+Context: `run_scenario(spec, out_dir, network_path=...)` builds its own `.inp` from a network GeoPackage and a `ScenarioSpec` (`build_swmm_inp`); it has no entry point for an existing `.inp`. Role B added `tests/fixtures/toy_network.inp` (6 nodes, 5 conduits, `A_unit`) as the toy SWMM fixture, and Role D wants `make toy` to exercise SWMM and the run registry.
+Options considered: (a) add a run-from-`.inp` entry to `run_scenario` (Role B code, not touched); (b) generate a toy GeoPackage that mirrors the `.inp` and run it through `run_scenario`; (c) run the `.inp` directly in pyswmm in a test, write the manifest with `common.write_manifest`, and index it in the registry.
+Decision (proposed): (c), now. `tests/common/test_toy_swmm.py` (marker `toy`, skipped without pyswmm) runs the `.inp`, checks continuity, writes an `A_unit` manifest (`model_inp_hash` = hash of the `.inp`) and checks that the registry stores runtime, continuity errors, `model_inp_hash`, `param_set_hash` and `git_dirty`. `make toy` also runs Role B's own `run_scenario` toy test (`pytest tests/swmm -k run_scenario`). Role B may still choose (a) or (b); the test then switches to it.
+Reason: keeps Role B's runner unchanged (role boundary) and still tests the manifest-to-registry path with a real SWMM run.
+Impact on scope/claims: none. Class A only, no scientific parameter or claim.
+Reversible? Y
+
+### D-011: Repo cleanup plan: tracked data, result summaries, branch bases   — PROPOSED by Role D, needs team agreement   (2026-12-16, Role D / Sam)
+Context: (1) At `d/scaffold` 57 files (263 MB: `data/raw` 161 MB, `data/interim` 85 MB, `data/processed` 17 MB) and 3 `.pyc` files are tracked although `.gitignore` already excludes them (they came in with the first import); the pack is about 178 MiB. code-standards says data files are never committed. (2) `results/` is ignored, so no experiment output of any role except Role B's report tables is in the repo; Role C's numbers and D-008 files cannot be checked or read by the API from a clone. (3) `Person-C` is built on `d/dashboard-api`, so its pull request needs a deliberate base.
+Options considered: untrack forward only; rewrite history with `git filter-repo`; do nothing.
+Decision (proposed), in this order, none done yet:
+1. One forward-only PR: `git rm --cached` for every tracked path that `.gitignore` already excludes (data rasters, KMLs, `.hgt`, large GeoPackages, `.pyc`), keeping `data/MANIFEST*.yaml`, `data/curated/`, READMEs, `manifest.json` and `network_v*_validation.json`. Role A first confirms that `make data` (`geo.fetch --verify`) and the processing stages recreate everything removed, in particular `network_city_v1.gpkg` and `network_v1.gpkg`.
+2. Tracked result summaries: each role writes small summaries (JSON/CSV, under 1 MB) to `reports/tables/`; `results/` stays ignored. Role C's `ensemble_summary_*.json`, `gnn_benchmark.json` and break-even/metric tables go there.
+3. Merge order: `d/scaffold` first, then the role branches on top of it (merge commits, no rebase of pushed branches). `d/dashboard-api` (web) is merged after `d/scaffold` and is not a base for other roles.
+4. History rewrite (`git filter-repo`) only if the team wants smaller clones. It needs a force push to every shared branch and a fresh clone for everyone, so it waits for a freeze window after the open branches are merged. Role D does not force push; a rewrite is run by whoever the team names, from a fresh mirror clone.
+Reason: removes data from the working tree without touching shared history, makes results checkable (P6, P11 need reviewable evidence), and avoids a rewrite that affects everyone.
+Impact on scope/claims: none.
+Reversible? Steps 1 to 3 Y; step 4 N (rewrites commit ids).

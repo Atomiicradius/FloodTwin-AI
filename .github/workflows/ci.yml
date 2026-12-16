@@ -42,8 +42,8 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install full stack
-        run: python -m pip install -e ".[all]"
+      - name: Install full stack (CPU-only torch)
+        run: python -m pip install -e ".[all,ml]" --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Tests
         run: pytest -q -ra
 
