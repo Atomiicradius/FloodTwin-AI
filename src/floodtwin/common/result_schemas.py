@@ -40,6 +40,9 @@ TIMING_KEYS = (
     "t_inference_s_per_scenario",
     "t_verification_s",
 )
+# Optional: verification that grows with N, T_verification(N) = max(verify_min_runs, verify_fraction * N)
+# * t_single_swmm_s (P9: a share of GNN-screened scenarios is re-run in SWMM). Both keys or neither.
+VERIFY_KEYS = ("verify_fraction", "verify_min_runs")
 NO_BREAK_EVEN_PHRASE = "no break-even in tested range"
 
 
@@ -268,23 +271,66 @@ def validate_ensemble_summary(d: dict[str, Any]) -> list[str]:
 
 
 # ---------------------------------------------------------------------------------- GNN benchmark
+def _verification_cost(timing: dict[str, float]) -> tuple[float, float]:
+    """``(fixed_s, per_scenario_s)``: ``T_verification(N) = max(fixed_s, per_scenario_s * N)``."""
+    t = timing["t_single_swmm_s"]
+    if any(k in timing for k in VERIFY_KEYS):
+        return timing["verify_min_runs"] * t, timing["verify_fraction"] * t
+    return timing["t_verification_s"], 0.0
+
+
 def compute_break_even(timing: dict[str, float]) -> int | None:
-    """Smallest integer N with ``T_GNN(N) <= T_SWMM(N)`` (technical-specs 5.9), else ``None``.
+    """Smallest integer ``N >= 1`` with ``T_GNN(N) < T_SWMM(N)`` (project-context 21), else ``None``.
 
     ``T_SWMM(N) = t_gen_setup + N * t_single_swmm`` and
-    ``T_GNN(N) = t_training_data + t_training + N * t_inference + t_verification``.
-    ``None`` means the GNN is never faster (per-scenario inference is not cheaper than SWMM).
+    ``T_GNN(N) = t_training_data + t_training + N * t_inference + T_verification(N)``.
+
+    Without ``verify_fraction`` / ``verify_min_runs`` the verification cost is the constant
+    ``t_verification_s``. With them it is ``max(verify_min_runs, verify_fraction * N) * t_single_swmm``,
+    so ``D(N) = T_SWMM - T_GNN`` is piecewise linear with a kink at ``N_k = verify_min_runs /
+    verify_fraction``; each piece is solved exactly (same logic as ``floodtwin.gnn.benchmark``, copied
+    because ``common`` must not import ``gnn``). ``None`` means no break-even exists.
     """
-    per_gain = timing["t_single_swmm_s"] - timing["t_inference_s_per_scenario"]
-    if per_gain <= 0:
+    t = timing["t_single_swmm_s"]
+    slope1 = t - timing["t_inference_s_per_scenario"]
+    if slope1 <= 0:
+        return None  # inference is not cheaper than a SWMM run: never
+    base = timing["t_training_data_s"] + timing["t_training_s"]
+    setup = timing["t_gen_setup_s"]
+    v_fixed, v_per = _verification_cost(timing)
+    n_k = v_fixed / v_per if v_per > 0 else math.inf
+    # piece 1, N <= N_k: verification is the constant v_fixed
+    n1 = max(1, math.floor((base + v_fixed - setup) / slope1) + 1)
+    if n1 <= n_k:
+        return n1
+    # piece 2, N > N_k: verification grows as v_per * N
+    slope2 = slope1 - v_per
+    if slope2 <= 0:
         return None
-    fixed = (
-        timing["t_training_data_s"]
-        + timing["t_training_s"]
-        + timing["t_verification_s"]
-        - timing["t_gen_setup_s"]
-    )
-    return max(1, math.ceil(fixed / per_gain))
+    return max(1, math.floor((base - setup) / slope2) + 1, math.floor(n_k) + 1)
+
+
+def _check_verification(tm: dict[str, Any]) -> list[str]:
+    """The optional ``verify_fraction`` / ``verify_min_runs`` keys of ``timing`` (both or neither)."""
+    present = [k for k in VERIFY_KEYS if k in tm]
+    if not present:
+        return []
+    if len(present) != len(VERIFY_KEYS):
+        return [f"timing: give both {list(VERIFY_KEYS)} or neither"]
+    frac, runs = tm["verify_fraction"], tm["verify_min_runs"]
+    problems = []
+    if not (_num(frac) and 0 <= frac < 1):
+        problems.append("timing.verify_fraction must be a number in [0, 1)")
+    if isinstance(runs, bool) or not isinstance(runs, int) or runs < 0:
+        problems.append("timing.verify_min_runs must be a non-negative integer")
+    if not problems and _num(tm.get("t_verification_s")) and _num(tm.get("t_single_swmm_s")):
+        expect = runs * tm["t_single_swmm_s"]
+        if abs(tm["t_verification_s"] - expect) > 1e-6 * max(1.0, abs(expect)):
+            problems.append(
+                "timing.t_verification_s must equal verify_min_runs * t_single_swmm_s "
+                f"(the cost at the smallest N; expected {expect!r})"
+            )
+    return problems
 
 
 def validate_gnn_benchmark(d: dict[str, Any]) -> list[str]:
@@ -343,6 +389,8 @@ def validate_gnn_benchmark(d: dict[str, Any]) -> list[str]:
         if bad:
             problems.append(f"timing: {bad} must be non-negative numbers (seconds)")
         else:
+            vprob = _check_verification(tm)
+            problems += vprob
             lo_hi = d["tested_n_range"]
             if not (
                 isinstance(lo_hi, list)
@@ -353,7 +401,7 @@ def validate_gnn_benchmark(d: dict[str, Any]) -> list[str]:
                 problems.append(
                     "tested_n_range must be [min_n, max_n] integers with 1 <= min_n <= max_n"
                 )
-            else:
+            elif not vprob:
                 expected = compute_break_even(tm)
                 if expected is not None and expected > lo_hi[1]:
                     expected = None  # break-even exists but lies outside the tested range
