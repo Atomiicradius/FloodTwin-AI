@@ -234,7 +234,7 @@ Press the **right arrow** or scroll to continue.
 
 ## 8. AI scalability, about 1 minute
 
-**Say this first, before anything else:** *"Everything on this page is placeholder numbers. We have not trained any AI yet. This page shows the shape of the test we will do."* (There is an amber banner that says the same.)
+**Say this first, before anything else:** *"Everything on this page is placeholder numbers. We have not trained any AI yet. This page shows the shape of the test we will do."* (The opening screen is labelled "Prototype · Synthetic demo data", and the closing screen says "Synthetic today".)
 
 **On screen:** a big **≈ 2,246 scenarios**, a chart with a red line and a blue line crossing, and three sliders.
 
@@ -278,7 +278,7 @@ Press the **right arrow** or scroll to continue.
 ## Likely questions and short answers
 
 **"Is this real data?"**
-*"No. It is all synthetic, and the banner says so. We built it to show the workflow before we collect real data."*
+*"No. It is all synthetic, and the opening and closing screens say so. We built it to show the workflow before we collect real data."*
 
 **"Then what is actually working?"**
 *"The logic and the interface. The model runs and responds live. The sliders, the 300-world test and the interaction test are real calculations. They are run on made-up inputs."*

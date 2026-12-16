@@ -1,0 +1,39 @@
+# FloodTwin-AI - project-wide settings. Owner: Role D. Read through floodtwin.common.paths.
+# No scientific parameter ranges live here (see configs/params/ranges.yaml) and no scientific
+# threshold is set here without a Decision Log entry.
+
+project:
+  name: floodtwin
+  default_catchment_id: domlur_a25_b13   # PROVISIONAL (D-002 proposed; Gate 1 not met)
+
+crs:
+  storage: "EPSG:32643"   # WGS 84 / UTM 43N, all computation (data-and-contracts "Geospatial and unit conventions")
+  web: "EPSG:4326"        # converted only at the API boundary
+
+time:
+  storage_tz: "UTC"
+  display_tz: "Asia/Kolkata"   # IST, UTC+05:30, dashboard display only
+
+paths:               # relative to the repository root
+  data_raw: data/raw
+  data_interim: data/interim
+  data_processed: data/processed
+  data_curated: data/curated
+  data_manifest: data/MANIFEST.yaml
+  results: results
+  registry_db: results/registry.sqlite   # run registry index (rebuildable from manifests)
+  reports: reports
+  configs: configs
+
+outputs:             # repo outputs the read-only API serves (repo-relative)
+  synthetic_verification: reports/tables/b_synthetic_verification.json   # Role B, class B
+
+catchments:          # display metadata only; the data themselves come from data/processed/<id>/
+  domlur_a25_b13:
+    label: "Domlur"
+    status: PROPOSED   # D-002 proposed by Role A; Gate 1 not met
+    decision: D-002
+
+logging:
+  level: INFO
+  format: "%(asctime)s %(levelname)s %(name)s: %(message)s"

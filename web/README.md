@@ -34,6 +34,23 @@ Sections: 1 Event & location - 2 Infrastructure evidence - 3 Baseline simulation
 Keys: `<-` `->` previous/next section, `1`-`7` jump, `0` intro, `P` presenter mode (narration captions).
 Each section has a "Limitations & assumptions" sheet.
 
+## Domlur data view (reads the API)
+
+`http://localhost:5173/#/domlur` (button "Domlur data (API)" in the top bar) shows the **Domlur class B outputs**
+(proposed catchment, synthetic design storms) read from the read-only API: network coloured by evidence status,
+SWMM node flooding for the mapped-only and with-connectors scenarios, single-factor counterfactual envelopes, the
+official-vs-reconciled comparison and identifiability, and the run registry. Every panel carries the `exp_class`
+and a "synthetic, not validation" badge from the API response, plus the API's own limitations.
+
+```bash
+make api                     # repo root: API on :8000 (needs `pip install -e ".[api]"` and generated outputs)
+cd web && npm run dev        # /v1 is proxied to FLOODTWIN_API (default http://127.0.0.1:8000)
+```
+
+For a static build set `VITE_API_URL` at build time. The story view stays fully offline and uses an invented
+network; it is separate from the Domlur view and says so. Interactions and the GNN benchmark have no API data
+yet (Role C, D-008) and show an explicit "No data yet" card rather than invented numbers.
+
 ## How the demo numbers are produced
 
 | Piece | What it is | Replaced by (real project) |

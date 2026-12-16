@@ -209,6 +209,9 @@ export default function App() {
               {ev.id} · {ev.role === 'held-out' ? 'held out' : 'calibration'}
             </button>
           </div>
+          <a className="pill" href="#/domlur" title="Class B outputs for the proposed Domlur catchment, read from the API">
+            Domlur data (API)
+          </a>
           <label className="toggle-switch" style={{ marginLeft: 8 }}>
             <input type="checkbox" checked={presenter} onChange={(e) => setPresenter(e.target.checked)} />
             <span className="track" />

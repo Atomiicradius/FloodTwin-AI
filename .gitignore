@@ -16,6 +16,7 @@ data/processed/**
 
 # results are regenerated; reports/ (markdown, figures, tables, evidence json) is tracked
 results/
+!tests/fixtures/**/results/
 
 # python / tooling
 __pycache__/
@@ -27,7 +28,7 @@ htmlcov/
 .venv/
 venv/
 
-# web dashboard (web/)
+# dashboard (web/) build output and local tooling
 node_modules/
 dist/
 .claude/
