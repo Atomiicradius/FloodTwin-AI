@@ -133,10 +133,6 @@ export default function PresentView() {
 
   return (
     <div className="pr-root pr-js" ref={root} tabIndex={-1}>
-      <header className="pr-top">
-        <span className="pr-banner">Synthetic experiments · not validated against real floods</span>
-      </header>
-
       {unreachable ? (
         <section className="pr-screen seen">
           <div className="pr-inner">

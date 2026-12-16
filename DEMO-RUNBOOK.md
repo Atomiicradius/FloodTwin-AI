@@ -89,7 +89,7 @@ What it showed (node flooding from SWMM, not a flood map):
 
 **http://localhost:4173/#/present** is the projector-ready story: eight full-screen sections (seven if the real-rainfall endpoint is unavailable), each with one headline, one main visual, at most three big numbers and one line of context. Every number comes from the read-only API; nothing is recomputed or typed in. **`#/domlur` is the audit view** and stays as it was; the two views link to each other (top right). The run registry and file hashes live only in the audit view.
 
-A fixed chip on every screen says "Synthetic experiments · not validated against real floods". Each screen has a **Details** button (bottom right) that reveals the class and provenance badges, limitations, `network_version` and source files for that screen, plus any table.
+Each screen has a **Details** button (bottom right) that reveals the class and provenance badges, limitations, `network_version` and source files for that screen, plus any table.
 
 | Key | Action |
 |---|---|
@@ -114,7 +114,7 @@ Every URL (use port 4173, or the port you chose for `npm run preview`):
 | `http://localhost:4173/#/domlur` | Audit view (run registry, file hashes) | unchanged default |
 | `http://localhost:4173/?lite` | Flat background instead of the 3D water, for the landing page and for `#/explore`, `#/data`, `#/present?fx` | optional |
 
-The five views share one top bar (Story, Present, Explore, Data, Audit) and the chip "Synthetic scenarios · not validated against real floods". Reduced-motion settings in the operating system turn the transitions and animations off.
+The five views share one top bar (Story, Present, Explore, Data, Audit). Reduced-motion settings in the operating system turn the transitions and animations off.
 
 **Explorer.** The 36 scenarios are precomputed, so nothing runs while you click. They come from `reports/tables/scenario_library.json` (class B, midpoint parameters that are not calibrated, network_v2, seed 20261213). Left and right arrow keys step the storm depth. Discs show SWMM node flooding volumes, not a flood map. To regenerate the library (about 90 seconds), run `.\.venv\Scripts\python.exe -m floodtwin.scenarios.library`; the 80 mm / mapped only / no action scenario must reproduce 1,346,724 m3 and 52 of 69 nodes (a test checks it).
 
