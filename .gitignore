@@ -12,6 +12,11 @@ data/processed/**
 !data/processed/**/README.md
 !data/processed/**/manifest.json
 !data/processed/**/network_v2_validation.json
+# Role B handoff (small, ~0.3 MB): the network itself and the Phase 4/5 tables
+!data/processed/**/network_v2.gpkg
+!data/processed/**/candidate_factors.csv
+!data/processed/**/gnn_node_features.parquet
+!data/processed/**/gnn_edge_features.parquet
 *.part
 
 # results are regenerated; reports/ (markdown, figures, tables, evidence json) is tracked
