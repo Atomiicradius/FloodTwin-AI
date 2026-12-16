@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CLASS_LABEL } from '../api/client.js'
 
-export const DOMLUR_LABEL = 'Domlur (proposed catchment, synthetic experiments, class B)'
+export const DOMLUR_LABEL = 'Domlur: synthetic experiments (class B)'
 
 const EVIDENCE_COLOR = { VERIFIED: '#a78bfa', SUPPORTED: '#34d399', DISPUTED: '#fbbf24', UNVERIFIED: '#94a3b8' }
 const EVIDENCE_LABEL = { VERIFIED: 'Observed / verified', SUPPORTED: 'Supported', DISPUTED: 'Disputed', UNVERIFIED: 'Unverified' }
