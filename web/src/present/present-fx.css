@@ -1,0 +1,4 @@
+/* Only active under html.pr-fx (set by PresentFx). Plain #/present is untouched. */
+html.pr-fx .pr-root { background: transparent; }
+html.pr-fx .pr-screen { background: radial-gradient(90% 70% at 50% 50%, rgba(4, 7, 13, 0.55), transparent 80%); }
+html.pr-fx .stage { z-index: 0; }

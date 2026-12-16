@@ -8,6 +8,7 @@ import './index.css'
 import App from './App.jsx'
 import DomlurView from './domlur/DomlurView.jsx'
 import PresentView from './present/PresentView.jsx'
+import PresentFx from './present/PresentFx.jsx'
 import ExploreView from './explore/ExploreView.jsx'
 import DataView from './data/DataView.jsx'
 
@@ -19,7 +20,7 @@ function Root() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  if (hash.startsWith('#/present')) return <PresentView />
+  if (hash.startsWith('#/present')) return /[?&]fx\b/.test(hash) ? <PresentFx /> : <PresentView />
   if (hash.startsWith('#/explore')) return <ExploreView />
   if (hash.startsWith('#/data')) return <DataView />
   return hash.startsWith('#/domlur') ? <DomlurView /> : <App />

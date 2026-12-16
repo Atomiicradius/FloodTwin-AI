@@ -3,6 +3,7 @@ import { apiGet, useApi } from '../api/client.js'
 import { gsap, prefersReducedMotion } from '../motion/index.js'
 import { project, pathOf } from '../present/parts.jsx'
 import { BigNumber, Card, Chip, DetailsDrawer, NavBar, SectionHeading, StatusBadge, statusColor } from '../design/index.jsx'
+import { Backdrop, useEntrance } from '../design/fx.jsx'
 import './explore.css'
 
 const CID = 'domlur_a25_b13'
@@ -87,6 +88,8 @@ function ExploreMap({ nodes, links, connectors, boundary, values, diff, maxAbs, 
 }
 
 export default function ExploreView() {
+  const mainRef = useRef(null)
+  useEntrance(mainRef, '.ds-heading, .ex-col > .ds-card, .ex-centre > .glass', [])
   const lib = useApi('/v1/scenario-library')
   const rows = lib.env?.data.scenarios
   const { map: detail, err: detErr } = useLibraryDetails(rows)
@@ -153,8 +156,9 @@ export default function ExploreView() {
 
   return (
     <div className="ds-root" aria-live="off">
+      <Backdrop />
       <NavBar current="Explore" />
-      <main className="ex-main">
+      <main className="ex-main" ref={mainRef}>
         <div className="ex-col" tabIndex={0}>
           <SectionHeading kicker="Synthetic scenarios" title="Domlur Flood Explorer" level={1} />
           <Card title="Scenario">

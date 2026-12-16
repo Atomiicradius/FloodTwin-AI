@@ -1,7 +1,7 @@
 /* Shared components for #/explore and #/data. Only landing-page tokens (see TOKENS.md); this file adds layout
    and the projector-size scale. Colours, fonts and radii come from index.css variables. */
 .ds-root {
-  position: fixed; inset: 0; overflow: hidden auto; background: var(--background); color: var(--foreground);
+  position: fixed; inset: 0; overflow: hidden auto; background: transparent; color: var(--foreground);
   font-family: var(--font-sans); font-size: clamp(20px, 1.2vw, 24px); line-height: 1.45;
 }
 .ds-root > .ds-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
@@ -47,7 +47,7 @@
 .ds-hint { font-size: clamp(15px, .95vw, 18px); color: var(--muted-foreground); }
 
 /* table */
-.ds-tablewrap { overflow: auto; border: 1px solid var(--hairline); border-radius: 18px; background: var(--glass); }
+.ds-tablewrap { overflow: auto; border: 1px solid var(--hairline); border-radius: 18px; background: var(--glass-strong); backdrop-filter: blur(14px); }
 .ds-table { width: 100%; border-collapse: collapse; font-size: .8em; }
 .ds-table th { text-align: left; font-family: var(--font-mono); font-size: .7em; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; color: var(--muted-foreground); padding: 12px 14px; border-bottom: 1px solid var(--hairline-2); position: sticky; top: 0; background: var(--glass-strong); backdrop-filter: blur(14px); white-space: nowrap; }
 .ds-table th button { all: unset; cursor: pointer; }
@@ -67,6 +67,11 @@
 .ds-nav .pill { height: 32px; font-size: 14px; }
 .ds-table td { overflow-wrap: break-word; }
 .ds-table.break-all td { overflow-wrap: anywhere; }
-.ds-table th { white-space: normal; }
-.ds-table th { font-size: clamp(13px, .85vw, 16px); }
+.ds-table th { font-size: clamp(13px, .85vw, 16px); white-space: nowrap; }
 .ds-root .status-badge { font-size: clamp(13px, .9vw, 16px); }
+
+.ds-veil { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.ds-root > .stage { z-index: 0; }
+.ds-enter { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.ds-table td.nowrap { white-space: nowrap; }
+.dr-search, .ds-select { background: rgba(9, 16, 30, 0.7); }

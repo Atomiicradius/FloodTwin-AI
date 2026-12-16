@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Info } from 'lucide-react'
 import { CountUp } from '../motion/primitives.jsx'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet.jsx'
+import { goWithTransition } from './fx.jsx'
 import './design.css'
 
 /* Shared components. They render the landing page's own classes (index.css) so the look cannot drift. */
@@ -106,7 +107,7 @@ export function NavBar({ current }) {
         </a>
         <nav aria-label="Views">
           {NAV.map(([label, href]) => (
-            <a key={href} className="pill pill-live" href={href} aria-current={current === label ? 'page' : undefined}>{label}</a>
+            <a key={href} className="pill pill-live" href={href} aria-current={current === label ? 'page' : undefined} onClick={(e) => goWithTransition(e, href)}>{label}</a>
           ))}
         </nav>
         <Banner />
@@ -144,7 +145,7 @@ export function DataTable({ columns, rows, initialSort, caption, breakAll }) {
         <tbody>
           {sorted.map((r, i) => (
             <tr key={r.id ?? i}>
-              {columns.map((c) => <td key={c.key} className={c.num ? 'num' : ''}>{c.render ? c.render(r) : r[c.key]}</td>)}
+              {columns.map((c) => <td key={c.key} className={`${c.num ? 'num' : ''} ${c.nowrap ? 'nowrap' : ''}`}>{c.render ? c.render(r) : r[c.key]}</td>)}
             </tr>
           ))}
         </tbody>

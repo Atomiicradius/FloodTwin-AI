@@ -3,6 +3,7 @@ import { Download } from 'lucide-react'
 import { useApi } from '../api/client.js'
 import { project, pathOf } from '../present/parts.jsx'
 import { Card, DataTable, DetailsDrawer, NavBar, SectionHeading, StatusBadge, TableTag, downloadCsv } from '../design/index.jsx'
+import { Backdrop, Enter, useEntrance } from '../design/fx.jsx'
 import './data.css'
 
 const CID = 'domlur_a25_b13'
@@ -79,7 +80,7 @@ function Rainfall() {
   if (!r.env) return <Failure r={r} />
   const d = r.env.data
   return (
-    <>
+    <Enter>
       {d.events.map((e) => {
         const rep = e.reported
         const cols = [{ key: 't_start_utc', label: 'Interval start (UTC)' }, { key: 'mm', label: 'Rain (mm)', num: true }]
@@ -109,7 +110,7 @@ function Rainfall() {
         )
       })}
       <ul className="dr-notes" style={{ paddingLeft: 20, listStyle: 'disc' }}>{d.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
-    </>
+    </Enter>
   )
 }
 
@@ -142,7 +143,7 @@ function Stations() {
   const cols = [{ key: 'sl_no', label: 'No.', num: true }, { key: 'location', label: 'Location' }, { key: 'hobli', label: 'Hobli' }, { key: 'taluk', label: 'Taluk' }, { key: 'district', label: 'District' }, { key: 'commissioned', label: 'Commissioned' }]
   const lcols = [{ key: 'station_id', label: 'Station id' }, { key: 'name', label: 'Name' }, { key: 'lat', label: 'Lat', num: true }, { key: 'lon', label: 'Lon', num: true }]
   return (
-    <>
+    <Enter>
       <div className="dr-bar">
         <input className="dr-search" type="search" placeholder="Search stations…" aria-label="Search stations" value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="ds-hint">Searching highlights matching located gauges on the map.</span>
@@ -155,7 +156,7 @@ function Stations() {
         </Card>
       </div>
       <TableBlock id="located" title="Located gauges" tag="REAL INPUT" source="data/processed/bengaluru/rain_stations.gpkg" columns={lcols} rows={located} csv="ksndmc_located_gauges.csv" />
-    </>
+    </Enter>
   )
 }
 
@@ -191,11 +192,11 @@ function Network() {
     </label>
   )
   return (
-    <>
+    <Enter>
       <p className="note note-warn">Evidence status is a category from terrain, imagery and report checks. A terrain mismatch means “inconsistent, worth investigating”, never “this drain is missing or blocked”.</p>
       <TableBlock id="links" title="Links (drains)" tag="DERIVED" source={`${links.env.provenance.source} · network_version ${links.env.provenance.network_version}`} columns={lcols} rows={lshown} searchKeys={['link_id', 'from_node', 'to_node']} extra={filter} csv="network_links.csv" initialSort={{ key: 'link_id', dir: 'asc' }} />
       <TableBlock id="nodes" title="Nodes" tag="DERIVED" source={`${nodes.env.provenance.source} · network_version ${nodes.env.provenance.network_version}`} columns={ncols} rows={nrows} searchKeys={['node_id', 'node_type']} csv="network_nodes.csv" initialSort={{ key: 'node_id', dir: 'asc' }} />
-    </>
+    </Enter>
   )
 }
 
@@ -205,18 +206,18 @@ function Reports() {
   if (!r.env) return <Failure r={r} />
   const d = r.env.data
   const cols = [
-    { key: 'event_ref', label: 'Event' }, { key: 'place', label: 'Place (as quoted)' }, { key: 'timestamp_ist', label: 'Published (IST)' },
+    { key: 'event_ref', label: 'Event', nowrap: true }, { key: 'place', label: 'Place (as quoted)' }, { key: 'timestamp_ist', label: 'Published (IST)', nowrap: true },
     { key: 'depth_m_reported', label: 'Depth reported (m)', num: true, render: (x) => (x.depth_m_reported == null ? '–' : x.depth_m_reported) },
     { key: 'depth_note', label: 'Note' },
     { key: 'source_url', label: 'Source', render: (x) => <Link href={x.source_url}>link</Link> },
   ]
-  const icols = [{ key: 'obs_id', label: 'Observation' }, { key: 'event_id', label: 'Event' }, { key: 'place', label: 'Place' }, { key: 'confidence', label: 'Confidence' }, { key: 'timestamp_utc', label: 'Time (UTC)' }]
+  const icols = [{ key: 'obs_id', label: 'Observation', nowrap: true }, { key: 'event_id', label: 'Event', nowrap: true }, { key: 'place', label: 'Place' }, { key: 'confidence', label: 'Confidence' }, { key: 'timestamp_utc', label: 'Time (UTC)' }]
   return (
-    <>
+    <Enter>
       <p className="note">{d.note}</p>
-      <TableBlock id="reports" title="Press reports" tag="REAL INPUT" source="data/curated/news_flood_reports.yaml (hand-curated, quoted from the cited article)" columns={cols} rows={d.reports} breakAll searchKeys={['place', 'event_ref', 'depth_note']} csv="flood_reports.csv" />
+      <TableBlock id="reports" title="Press reports" tag="REAL INPUT" source="data/curated/news_flood_reports.yaml (hand-curated, quoted from the cited article)" columns={cols} rows={d.reports} searchKeys={['place', 'event_ref', 'depth_note']} csv="flood_reports.csv" />
       <TableBlock id="inside" title="Reports located inside the catchment" tag="REAL INPUT" source="data/processed/domlur_a25_b13/flood_observations.parquet" columns={icols} rows={d.inside_catchment} csv="flood_reports_in_catchment.csv" />
-    </>
+    </Enter>
   )
 }
 
@@ -235,10 +236,10 @@ function Library() {
     { key: 'continuity', label: 'Routing continuity (%)', num: true },
   ]
   return (
-    <>
+    <Enter>
       <p className="note note-warn">{d.parameters_note} Synthetic experiment (class B): not validation, and node flooding is not a flood map.</p>
       <TableBlock id="library" title="Explorer scenarios" tag="SYNTHETIC RESULT" source={`${r.env.provenance.source} · network_version ${d.network_version} · seed ${d.seed}`} columns={cols} rows={rows} searchKeys={['scenario_id', 'capacity_action']} csv="scenario_library.csv" />
-    </>
+    </Enter>
   )
 }
 
@@ -248,13 +249,13 @@ function Provenance() {
   if (!r.env) return <Failure r={r} />
   const d = r.env.data
   const cols = [
-    { key: 'id', label: 'Source id' }, { key: 'title', label: 'Title' }, { key: 'publisher', label: 'Publisher' }, { key: 'licence', label: 'Licence' },
-    { key: 'retrieved_utc', label: 'Retrieved (UTC)', render: (x) => fmtDate(x.retrieved_utc) },
+    { key: 'id', label: 'Source id', nowrap: true }, { key: 'title', label: 'Title' }, { key: 'publisher', label: 'Publisher' }, { key: 'licence', label: 'Licence' },
+    { key: 'retrieved_utc', label: 'Retrieved (UTC)', nowrap: true, render: (x) => fmtDate(x.retrieved_utc) },
     { key: 'sha256', label: 'sha256', render: (x) => <span className="dr-hash" title={x.sha256}>{short(x.sha256)}</span> },
     { key: 'bytes', label: 'Bytes', num: true }, { key: 'producing_role', label: 'Produced by' },
     { key: 'dataset_page', label: 'Page', render: (x) => <Link href={x.dataset_page}>link</Link> },
   ]
-  return <TableBlock id="prov" title="Every data source" tag="REAL INPUT" source="data/MANIFEST.yaml with hashes and dates from data/MANIFEST.lock.yaml" columns={cols} rows={d.sources} breakAll searchKeys={['id', 'title', 'publisher', 'licence']} csv="data_provenance.csv" />
+  return <Enter><TableBlock id="prov" title="Every data source" tag="REAL INPUT" source="data/MANIFEST.yaml with hashes and dates from data/MANIFEST.lock.yaml" columns={cols} rows={d.sources} breakAll searchKeys={['id', 'title', 'publisher', 'licence']} csv="data_provenance.csv" /></Enter>
 }
 
 const PANELS = { rainfall: Rainfall, stations: Stations, network: Network, reports: Reports, library: Library, provenance: Provenance }
@@ -262,6 +263,8 @@ const PANELS = { rainfall: Rainfall, stations: Stations, network: Network, repor
 export default function DataView() {
   const [tab, setTab] = useState(() => (new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') ?? 'rainfall'))
   const refs = useRef({})
+  const mainRef = useRef(null)
+  useEntrance(mainRef, '.dr-head, .dr-tabs', [])
   const Panel = PANELS[tab] ?? Rainfall
   const onKey = (e) => {
     const i = TABS.findIndex(([k]) => k === tab)
@@ -270,8 +273,9 @@ export default function DataView() {
   }
   return (
     <div className="ds-root">
+      <Backdrop />
       <NavBar current="Data" />
-      <main className="dr-main">
+      <main className="dr-main" ref={mainRef}>
         <div className="dr-head">
           <SectionHeading kicker="Data room" title="What goes in, and where it came from" level={1} />
           <DetailsDrawer title="About these tables">
