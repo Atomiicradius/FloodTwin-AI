@@ -53,6 +53,8 @@ def test_interactions_connectors_worsened_in_all_members(client):
     assert (
         c["delta_flood_m3_median"] < 0 and c["delta_flood_m3_envelope_max"] < 0
     )  # worse in every member
+    # the baseline the deltas are measured against (same 8-member ensemble), used for the percentage on the dashboard
+    assert d["baseline_total_flood_m3"]["n"] == 8 and d["baseline_total_flood_m3"]["median"] > 0
     assert d["interactions"] and "member_results" not in json.dumps(d)
     assert all(
         "downstream_worsened_nodes" not in x for x in d["counterfactuals"]

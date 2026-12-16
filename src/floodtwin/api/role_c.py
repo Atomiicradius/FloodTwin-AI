@@ -52,10 +52,22 @@ def interactions_view(path: Path) -> dict[str, Any]:
                 "n_downstream_worsened_nodes": len(c.get("downstream_worsened_nodes", [])),
             }
         )
+    # the same ensemble's total flood volume (the baseline each delta is measured against), for percentage displays
+    base = next(
+        (
+            o
+            for o in d.get("outputs", [])
+            if o.get("name") == "total_flood_volume_m3" and o.get("scope") == "total"
+        ),
+        None,
+    )
     return {
         "event_id": d.get("event_id"),
         "ensemble_id": d.get("ensemble_id"),
         "n_scenarios": d.get("n_scenarios"),
+        "baseline_total_flood_m3": (
+            {"median": base.get("median"), "n": base.get("n")} if base else None
+        ),
         "delta_convention": "delta_flood = baseline - counterfactual: positive means the change reduced flood volume, "
         "negative means it increased it",
         "counterfactuals": cfs,

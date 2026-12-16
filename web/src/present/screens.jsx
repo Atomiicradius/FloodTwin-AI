@@ -152,12 +152,14 @@ export function ChangesScreen({ d, ...p }) {
   const small = cf.filter((c) => c.factor !== 'connectors_on')
   const ix = (dd?.interactions ?? [])[0]
   const nConn = d.conns.env?.data.features.length ?? d.cat.env?.data.layers.inferred_connections
-  const base = d.scen.env?.data.scenarios?.mapped_only?.total_flood_volume_m3
+  // percentage = median change / baseline total flood volume of the SAME 8-run ensemble (never the single midpoint run)
+  const base = dd?.baseline_total_flood_m3?.n === con?.n ? dd?.baseline_total_flood_m3?.median : null
   const lim = Math.max(1, ...cf.flatMap((c) => [c.delta_flood_m3_p05, c.delta_flood_m3_p95, c.delta_flood_m3_median].map((v) => Math.abs(v ?? 0)))) * 1.08
   const x = (v) => `${50 + (v / lim) * 50}%`
   const worseN = con ? Math.round((1 - (con.fraction_decreased ?? 0)) * con.n) : 0
   const conWorse = con && con.delta_flood_m3_envelope_max < 0
   const conPct = con && base ? (Math.abs(con.delta_flood_m3_median) / base) * 100 : null
+  const conPctText = conPct == null ? null : conPct.toFixed(1)
   const smallMax = base ? Math.max(0, ...small.map((c) => (Math.abs(c.delta_flood_m3_median) / base) * 100)) : null
   const smallCap = smallMax == null ? 'Small effects' : `Small effects (each under ${Math.max(2, Math.ceil(smallMax))}%)`
   const row = (c, hero) => {
@@ -180,7 +182,7 @@ export function ChangesScreen({ d, ...p }) {
   return (
     <Screen id="changes" kicker="What changes the flooding" wide
       headline={conWorse
-        ? `Gaps in the map change the answer: ${WORD[nConn] ?? nConn} possibly missing links add ${conPct != null ? `about ${Math.round(conPct)}% more flooding` : 'more flooding'} in ${worseN === con.n ? 'every run' : 'most runs'}`
+        ? `Gaps in the map change the answer: ${WORD[nConn] ?? nConn} possibly missing links add ${conPctText != null ? `about ${conPctText}% more flooding` : 'more flooding'} in ${worseN === con.n ? 'every run' : 'most runs'}`
         : 'Each single change moves the simulated flood volume by a different amount'}
       envs={[d.inter.env]} state={[d.inter]} {...p}
       details={dd && (
@@ -216,8 +218,12 @@ export function ChangesScreen({ d, ...p }) {
         <>
           {conWorse && (
             <div className="pr-key lead pr-anim" role="note">
-              <strong>If the real network contains these {nConn} links, flooding is higher in {worseN} of {con.n} runs (median +{fmt(Math.abs(con.delta_flood_m3_median))} m³).</strong>{' '}
-              Completing the map matters.
+              {conPctText != null && <div className="pr-leadnum" aria-label={`plus ${conPctText} percent`}>+{conPctText}%</div>}
+              <div className="pr-leadtext">
+                <strong>If the real network contains these {nConn} links, flooding is higher in {worseN} of {con.n} runs.</strong>{' '}
+                Completing the map matters.
+                <span className="pr-leadsub">Median +{fmt(Math.abs(con.delta_flood_m3_median))} m³ across {con.n} runs{conPctText != null ? `, ${conPctText}% of the ${fmt(base)} m³ baseline for the same runs` : ''}.</span>
+              </div>
             </div>
           )}
           <div className="pr-chart pr-anim" role="img" aria-label="Median change in total flood volume for each action, with the range across runs">
