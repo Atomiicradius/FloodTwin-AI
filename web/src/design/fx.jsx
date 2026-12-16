@@ -41,15 +41,6 @@ export function useEntrance(rootRef, selector, deps = []) {
   }, deps)
 }
 
-/* Page transition out, then navigate. Used by the shared top bar so views hand over smoothly. */
-export function goWithTransition(e, href) {
-  if (prefersReducedMotion() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-  const root = document.querySelector('.ds-root, .pr-root')
-  if (!root) return
-  e.preventDefault()
-  gsap.to(root, { opacity: 0, y: -8, duration: 0.28, ease: 'power3.in', onComplete: () => { window.location.hash = href.replace(/^#/, '') } })
-}
-
 /* Wrap content that appears after data arrives: its direct children reveal in sequence. */
 export function Enter({ children, className = '' }) {
   const ref = useRef(null)

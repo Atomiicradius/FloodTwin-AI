@@ -8,15 +8,6 @@
 .ds-root > main { z-index: 1; }
 .ds-root .kicker { font-size: clamp(14px, .85vw, 16px); }
 
-/* top bar: the landing .topbar, with the nav and banner added (same bar on every new view) */
-.ds-nav { gap: 18px; }
-.ds-nav .brandmark { color: var(--foreground); text-decoration: none; }
-.ds-nav nav { display: flex; gap: 6px; align-items: center; }
-.ds-nav .pill { height: 32px; font-size: 14px; }
-.ds-nav .pill[aria-current='page'] { color: var(--foreground); border-color: var(--primary); background: rgba(56, 189, 248, 0.1); }
-.ds-nav .pill-amber { font-size: 14px; }
-.ds-nav a.pill { text-decoration: none; }
-.ds-nav .ds-banner { white-space: nowrap; }
 
 /* cards: the landing .glass; denser padding for panels */
 .ds-card { padding: 20px 22px; border-radius: 24px; }
@@ -64,7 +55,6 @@
 .ds-card .pill { height: clamp(30px, 1.9vw, 36px); font-size: clamp(15px, .95vw, 18px); }
 .ds-card .status-badge { font-size: clamp(14px, .9vw, 17px); }
 .ds-root .pill { height: clamp(30px, 1.9vw, 36px); font-size: clamp(14px, .9vw, 17px); }
-.ds-nav .pill { height: 32px; font-size: 14px; }
 .ds-table td { overflow-wrap: break-word; }
 .ds-table.break-all td { overflow-wrap: anywhere; }
 .ds-table th { font-size: clamp(13px, .85vw, 16px); white-space: nowrap; }

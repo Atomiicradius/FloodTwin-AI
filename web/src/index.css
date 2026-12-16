@@ -127,37 +127,6 @@ html[data-stage='wide'] .stage-vignette {
     radial-gradient(130% 100% at 30% 50%, transparent 60%, rgba(4, 7, 13, 0.5));
   transition: opacity 0.6s;
 }
-.topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  height: 58px;
-  padding: 0 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-  transition: background 0.4s, border-color 0.4s;
-  border-bottom: 1px solid transparent;
-}
-.topbar > * {
-  pointer-events: auto;
-}
-.topbar.solid {
-  background: linear-gradient(180deg, rgba(4, 7, 13, 0.86), rgba(4, 7, 13, 0.55));
-  backdrop-filter: blur(14px);
-  border-bottom-color: var(--hairline);
-}
-.brandmark {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  font-size: 15px;
-}
 .pill {
   display: inline-flex;
   align-items: center;
@@ -199,17 +168,6 @@ html[data-stage='wide'] .stage-vignette {
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
 }
 
-.top-pills {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.top-pills.is-hero {
-  opacity: 0;
-  transform: translateY(-8px);
-  pointer-events: none;
-}
 .toggle-switch {
   display: inline-flex;
   align-items: center;

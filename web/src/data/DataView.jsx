@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
 import { useApi } from '../api/client.js'
 import { project, pathOf } from '../present/parts.jsx'
-import { Card, DataTable, DetailsDrawer, NavBar, SectionHeading, StatusBadge, TableTag, downloadCsv } from '../design/index.jsx'
+import { Card, DataTable, DetailsDrawer, SectionHeading, StatusBadge, TableTag, downloadCsv } from '../design/index.jsx'
 import { Backdrop, Enter, useEntrance } from '../design/fx.jsx'
 import './data.css'
 
@@ -274,7 +274,6 @@ export default function DataView() {
   return (
     <div className="ds-root">
       <Backdrop />
-      <NavBar current="Data" />
       <main className="dr-main" ref={mainRef}>
         <div className="dr-head">
           <SectionHeading kicker="Data room" title="What goes in, and where it came from" level={1} />

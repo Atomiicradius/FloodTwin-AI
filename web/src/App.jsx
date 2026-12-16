@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom'
+import { useNavSlot } from './design/AppNav.jsx'
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { buildNetwork } from './data/network.js'
 import { buildEvents } from './data/events.js'
@@ -47,6 +49,7 @@ export default function App() {
   const [cf, setCf] = useState({ cap: 1, block: 0, rain: 1 })
   const [bench, setBench] = useState({ ...BENCH_DEFAULTS })
   const [presenter, setPresenter] = useState(false)
+  const navSlot = useNavSlot()
   const timers = useRef([])
   const heroRef = useRef(null)
   const simStarted = useRef(false)
@@ -193,32 +196,14 @@ export default function App() {
 
   return (
     <TooltipProvider delayDuration={120}>
-      <header className={`topbar ${active > 0 ? 'solid' : ''}`}>
-        <div className="brandmark">
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-            <rect width="32" height="32" rx="9" fill="#0b1424" stroke="rgba(255,255,255,.18)" />
-            <path d="M6 19c3-4 5 4 8 0s5 4 8 0 3-2 4-1" stroke="#38bdf8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-            <path d="M6 12c3-4 5 4 8 0s5 4 8 0 3-2 4-1" stroke="#6366f1" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".75" />
-          </svg>
-          FloodTwin-AI
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div className={`top-pills ${active === 0 ? 'is-hero' : ''}`}>
-          <button className="pill pill-live" onClick={() => goTo(1)} title="Change storm event">
-              <span className="dot" style={{ width: 6, height: 6 }} />
-              {ev.id} · {ev.role === 'held-out' ? 'held out' : 'calibration'}
-            </button>
-          </div>
-          <a className="pill" href="#/domlur" title="Class B outputs for the proposed Domlur catchment, read from the API">
-            Domlur data (API)
-          </a>
-          <label className="toggle-switch" style={{ marginLeft: 8 }}>
-            <input type="checkbox" checked={presenter} onChange={(e) => setPresenter(e.target.checked)} />
-            <span className="track" />
-            Presenter
-          </label>
-        </div>
-      </header>
+      {navSlot && createPortal(
+        <label className="toggle-switch">
+          <input type="checkbox" checked={presenter} onChange={(e) => setPresenter(e.target.checked)} />
+          <span className="track" />
+          Presenter
+        </label>,
+        navSlot,
+      )}
 
       <StageHost />
 

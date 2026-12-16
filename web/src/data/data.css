@@ -1,5 +1,5 @@
 /* #/data layout. Landing tokens only (see ../design/TOKENS.md). */
-.dr-main { position: absolute; inset: 58px 0 0 0; display: flex; flex-direction: column; gap: 14px; padding: 18px 28px 22px; min-height: 0; }
+.dr-main { position: absolute; inset: var(--nav-h) 0 0 0; display: flex; flex-direction: column; gap: 14px; padding: 18px 28px 22px; min-height: 0; }
 .dr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
 .dr-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .dr-tabs button { all: unset; cursor: pointer; padding: 9px 18px; border-radius: 99px; border: 1px solid var(--hairline-2); font-weight: 600; font-size: clamp(15px, .95vw, 18px); color: var(--muted-foreground); transition: background 0.2s, color 0.2s; }

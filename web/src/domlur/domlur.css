@@ -34,9 +34,5 @@
 .dl-table td { padding: 6px 8px; border-bottom: 1px solid var(--hairline); }
 .dl-pending { border-style: dashed; }
 .dl-error { max-width: 760px; margin: 40px auto; }
-.dl-back { position: fixed; top: 18px; left: 22px; z-index: 5; background: rgba(4,7,13,.85); backdrop-filter: blur(8px); }
 .dl-svg text { font-family: var(--font-mono); fill: #c7d2e4; }
-.dl-fwd { position: fixed; top: 18px; right: 22px; z-index: 5; background: rgba(4,7,13,.85); backdrop-filter: blur(8px); }
 
-.dl-fwd2 { position: fixed; top: 58px; right: 22px; z-index: 5; display: flex; gap: 8px; }
-.dl-fwd2 .pill { background: rgba(4,7,13,.85); backdrop-filter: blur(8px); text-decoration: none; }

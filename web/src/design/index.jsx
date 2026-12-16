@@ -2,27 +2,14 @@ import { useState } from 'react'
 import { Info } from 'lucide-react'
 import { CountUp } from '../motion/primitives.jsx'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet.jsx'
-import { goWithTransition } from './fx.jsx'
 import './design.css'
 
 /* Shared components. They render the landing page's own classes (index.css) so the look cannot drift. */
 
-export const BANNER_TEXT = 'Synthetic scenarios · not validated against real floods'
-export const NAV = [
-  ['Story', '#/'],
-  ['Present', '#/present'],
-  ['Explore', '#/explore'],
-  ['Data', '#/data'],
-  ['Audit', '#/domlur'],
-]
 
 export function Chip({ tone, as: Tag = 'span', className = '', children, ...rest }) {
   const t = tone === 'amber' ? 'pill-amber' : tone === 'violet' ? 'pill-violet' : ''
   return <Tag className={`pill ${t} ${className}`} {...rest}>{children}</Tag>
-}
-
-export function Banner({ children = BANNER_TEXT, className = '' }) {
-  return <Chip tone="amber" className={`ds-banner ${className}`}>{children}</Chip>
 }
 
 export function Card({ title, aside, className = '', children, ...rest }) {
@@ -89,30 +76,6 @@ export function DetailsDrawer({ title = 'Details', kicker = 'Limitations & prove
         <div style={{ overflowY: 'auto', display: 'grid', gap: 14, fontSize: 15, color: '#c3cfe2', lineHeight: 1.55 }}>{children}</div>
       </SheetContent>
     </Sheet>
-  )
-}
-
-/* The same top bar on every new view: brand, five links, the synthetic banner. */
-export function NavBar({ current }) {
-  return (
-    <>
-      <header className="topbar solid ds-nav">
-        <a className="brandmark" href="#/">
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-            <rect width="32" height="32" rx="9" fill="#0b1424" stroke="rgba(255,255,255,.18)" />
-            <path d="M6 19c3-4 5 4 8 0s5 4 8 0 3-2 4-1" stroke="#38bdf8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-            <path d="M6 12c3-4 5 4 8 0s5 4 8 0 3-2 4-1" stroke="#6366f1" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".75" />
-          </svg>
-          FloodTwin-AI
-        </a>
-        <nav aria-label="Views">
-          {NAV.map(([label, href]) => (
-            <a key={href} className="pill pill-live" href={href} aria-current={current === label ? 'page' : undefined} onClick={(e) => goWithTransition(e, href)}>{label}</a>
-          ))}
-        </nav>
-        <Banner />
-      </header>
-    </>
   )
 }
 
