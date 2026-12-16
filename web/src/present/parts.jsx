@@ -1,0 +1,156 @@
+import { useMemo } from 'react'
+import { CLASS_LABEL } from '../api/client.js'
+import { CountUp } from '../motion/primitives.jsx'
+import { EVIDENCE_LABEL, fmt } from '../domlur/panels.jsx'
+
+/* Presentation view building blocks. Every figure is passed in from an API response; nothing is recomputed here
+   except display geometry (scales, projections). */
+
+export const EVIDENCE_COLOR = { VERIFIED: '#a78bfa', SUPPORTED: '#34d399', DISPUTED: '#fbbf24', UNVERIFIED: '#94a3b8' }
+
+/* ---- one big number: animated count-up + a plain label ---- */
+export function BigNum({ value, decimals = 0, unit, label, tone }) {
+  return (
+    <div className={`pr-big pr-anim ${tone ?? ''}`}>
+      <div className="pr-num">
+        <CountUp value={value} decimals={decimals} />
+        {unit && <span className="pr-unit">{unit}</span>}
+      </div>
+      <div className="pr-lbl">{label}</div>
+    </div>
+  )
+}
+
+/* ---- amber key-finding callout (amber = key finding; red is kept for real errors) ---- */
+export function Key({ children }) {
+  return <div className="pr-key pr-anim" role="note">{children}</div>
+}
+
+/* ---- per-screen state when an endpoint is loading or refused ---- */
+export function ScreenState({ results }) {
+  const bad = results.find((r) => r.status === 'error')
+  if (bad) {
+    const e = bad.error
+    return (
+      <div className="pr-err" role="alert">
+        <strong>{e.status === 502 ? 'This result was refused by its validator (HTTP 502), so it is not shown.' : e.status === 0 ? 'The API is not reachable.' : `The API returned an error (HTTP ${e.status}).`}</strong>
+        <span>{e.message}</span>
+      </div>
+    )
+  }
+  if (results.some((r) => r.status === 'loading' && !r.env)) return <p className="pr-loading">Loading from the API…</p>
+  return null
+}
+
+/* ---- Details: class and provenance badges, limitations, network_version and source files ---- */
+export function DetailsBody({ envs, children }) {
+  const list = envs.filter(Boolean)
+  const classes = [...new Set(list.map((e) => e.exp_class).filter(Boolean))]
+  const versions = [...new Set(list.map((e) => e.provenance?.network_version).filter(Boolean))]
+  const sources = [...new Set(list.map((e) => e.provenance?.source).filter(Boolean))]
+  const status = [...new Set(list.map((e) => e.provenance?.catchment_status).filter(Boolean))]
+  const caveats = [...new Set(list.flatMap((e) => e.provenance?.caveats ?? []))]
+  return (
+    <div className="pr-det-body">
+      <div className="pr-chips">
+        {classes.map((c) => <span key={c} className="pr-chip">{CLASS_LABEL[c] ?? c}</span>)}
+        {status.map((s) => <span key={s} className="pr-chip">Catchment: {s}</span>)}
+        {list.flatMap((e) => (e.provenance?.producer ? [e.provenance.producer] : [])).filter((v, i, a) => a.indexOf(v) === i)
+          .map((p) => <span key={p} className="pr-chip">Produced by: {p}</span>)}
+      </div>
+      <dl>
+        <dt>network_version</dt>
+        <dd>{versions.length ? versions.join(', ') : 'not available'}</dd>
+        <dt>Source files</dt>
+        <dd>{sources.length ? sources.map((s) => <div key={s}>{s}</div>) : 'not available'}</dd>
+      </dl>
+      {caveats.length > 0 && (
+        <>
+          <h4>Limitations</h4>
+          <ul>{caveats.map((c) => <li key={c}>{c}</li>)}</ul>
+        </>
+      )}
+      {children}
+    </div>
+  )
+}
+
+/* ---- network map (own copy of the projection so the audit view's panels stay untouched) ---- */
+function project(features, w, h, pad = 14) {
+  const pts = []
+  const walk = (c) => (typeof c[0] === 'number' ? pts.push(c) : c.forEach(walk))
+  features.forEach((f) => f.geometry && walk(f.geometry.coordinates))
+  const lat0 = pts.reduce((a, p) => a + p[1], 0) / pts.length
+  const k = Math.cos((lat0 * Math.PI) / 180)
+  const xs = pts.map((p) => p[0] * k)
+  const ys = pts.map((p) => p[1])
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const s = Math.min((w - 2 * pad) / (x1 - x0), (h - 2 * pad) / (y1 - y0))
+  const ox = (w - s * (x1 - x0)) / 2
+  const oy = (h - s * (y1 - y0)) / 2
+  return ([lon, lat]) => [ox + (lon * k - x0) * s, h - (oy + (lat - y0) * s)]
+}
+
+const pathOf = (geom, pr) => {
+  const line = (cs) => cs.map((c, i) => `${i ? 'L' : 'M'}${pr(c).map((v) => v.toFixed(1)).join(' ')}`).join('')
+  if (geom.type === 'LineString') return line(geom.coordinates)
+  if (geom.type === 'MultiLineString') return geom.coordinates.map(line).join('')
+  if (geom.type === 'Polygon') return geom.coordinates.map((r) => `${line(r)}Z`).join('')
+  if (geom.type === 'MultiPolygon') return geom.coordinates.flatMap((p) => p.map((r) => `${line(r)}Z`)).join('')
+  return ''
+}
+
+export function PresentMap({ nodes, links, connectors, boundary, floodByNode, showConnectors = false, showFlood = false, byEvidence = true }) {
+  const W = 760
+  const H = 520
+  const pr = useMemo(() => project([...(boundary ?? []), ...links], W, H), [boundary, links])
+  const maxVol = Math.max(1, ...Object.values(floodByNode ?? {}))
+  return (
+    <div className="pr-map">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" preserveAspectRatio="xMidYMid meet"
+        aria-label={showFlood ? 'Domlur drainage network with simulated node flooding as discs' : 'Domlur drainage network coloured by evidence status'}>
+        {boundary?.map((f, i) => (
+          <path key={i} d={pathOf(f.geometry, pr)} fill="rgba(56,189,248,.05)" stroke="rgba(148,163,184,.45)" strokeDasharray="5 5" />
+        ))}
+        {links.map((f) => (
+          <path key={f.properties.link_id} d={pathOf(f.geometry, pr)} fill="none" strokeLinecap="round"
+            stroke={byEvidence ? (EVIDENCE_COLOR[f.properties.evidence_status] ?? '#64748b') : '#5f7390'}
+            strokeWidth={f.properties.hierarchy === 'primary' ? 4 : 2.4} opacity={byEvidence ? 0.95 : 0.75}>
+            <title>{`${f.properties.link_id} · ${EVIDENCE_LABEL[f.properties.evidence_status] ?? f.properties.evidence_status}`}</title>
+          </path>
+        ))}
+        {showConnectors && connectors.map((f, i) => (
+          <path key={i} d={pathOf(f.geometry, pr)} fill="none" stroke="#c4b5fd" strokeWidth="2.6" strokeDasharray="6 5" strokeLinecap="round">
+            <title>{`${f.properties.conn_id ?? 'connector'} · proposed connector (inferred, not a mapped drain)`}</title>
+          </path>
+        ))}
+        {nodes.map((f) => {
+          const id = f.properties.node_id
+          const v = showFlood ? (floodByNode?.[id] ?? 0) : 0
+          const [x, y] = pr(f.geometry.coordinates)
+          const out = f.properties.node_type === 'outfall'
+          return (
+            <g key={id}>
+              {v > 0 && <circle cx={x} cy={y} r={4 + 26 * Math.sqrt(v / maxVol)} fill="rgba(56,189,248,.30)" stroke="#7dd3fc" strokeWidth="1.2" />}
+              <circle cx={x} cy={y} r={out ? 5 : 2.6} fill={out ? '#04070d' : '#e9eff9'} stroke={out ? '#fff' : 'none'} strokeWidth="2" />
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
+export function MapLegend({ connectors, flood, evidence = true }) {
+  return (
+    <div className="pr-legend">
+      {evidence && Object.keys(EVIDENCE_COLOR).filter((k) => k !== 'VERIFIED').map((k) => (
+        <span key={k}><i style={{ background: EVIDENCE_COLOR[k] }} />{EVIDENCE_LABEL[k]}</span>
+      ))}
+      {connectors && <span><i className="dash" />Proposed connector</span>}
+      {flood && <span><i className="disc" />Node flooding (SWMM)</span>}
+    </div>
+  )
+}
+
+export { fmt }

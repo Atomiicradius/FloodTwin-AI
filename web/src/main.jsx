@@ -7,8 +7,9 @@ import '@fontsource/instrument-serif/400-italic.css'
 import './index.css'
 import App from './App.jsx'
 import DomlurView from './domlur/DomlurView.jsx'
+import PresentView from './present/PresentView.jsx'
 
-// '#/domlur' shows the API-backed Domlur data view; anything else is the scrollytelling story
+// '#/domlur' = API-backed audit view; '#/present' = presentation view; anything else is the scrollytelling story
 function Root() {
   const [hash, setHash] = React.useState(window.location.hash)
   React.useEffect(() => {
@@ -16,6 +17,7 @@ function Root() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
+  if (hash.startsWith('#/present')) return <PresentView />
   return hash.startsWith('#/domlur') ? <DomlurView /> : <App />
 }
 
