@@ -104,8 +104,9 @@ html.pr-lock, html.pr-lock body { overflow: hidden; height: 100%; }
 
 /* replay */
 .pr-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: clamp(20px, 3vw, 56px); }
-.pr-event h3 { font: 500 24px/1.2 var(--font-mono); color: #bae6fd; margin-bottom: 8px; }
-.pr-rain svg { display: block; width: 100%; height: clamp(90px, 15vh, 170px); }
+.pr-event h3 { font: 500 22px/1.2 var(--font-mono); color: #bae6fd; margin-bottom: 6px; }
+.pr-events { margin-top: clamp(4px, 1.4vh, 16px); }
+.pr-rain svg { display: block; width: 100%; height: clamp(70px, 12vh, 150px); }
 .pr-rainax { display: flex; justify-content: space-between; font-size: 18px; color: #c3cee0; margin-top: 4px; gap: 8px; }
 .pr-evnums { margin-top: clamp(6px, 1.4vh, 14px); }
 .pr-evline { margin-top: 6px; color: #e6edf8; }

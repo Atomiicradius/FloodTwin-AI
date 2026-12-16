@@ -339,18 +339,19 @@ export function ReplayScreen({ d, ...p }) {
   return (
     <Screen id="replay" kicker="Real-rainfall replay" wide
       headline="We replayed two real events with real hourly rainfall, but coarse reanalysis rainfall captures only part of each event, so this is a plausibility check, not validation"
-      context="Rainfall: Open-Meteo hourly reanalysis (CC BY 4.0), not a gauge. Grey bars are the 24 h before the event window; the dashed line marks its start."
+      context="Bars: Open-Meteo hourly reanalysis (CC BY 4.0); grey is the 24 h before the event window. Reported figures: IMD, as quoted in news."
       envs={[d.replay.env]} state={[d.replay]} {...p}
       details={r && (
         <>
           <h4>Per event</h4>
           <table className="pr-table">
-            <thead><tr><th>Event</th><th>Rain in window</th><th>Peak hour</th><th>Flooded nodes</th><th>Node flooding volume</th><th>Reported localities</th></tr></thead>
+            <thead><tr><th>Event</th><th>Reanalysis rain in window</th><th>Reported rainfall</th><th>Peak hour</th><th>Flooded nodes</th><th>Node flooding volume</th><th>Reported localities</th></tr></thead>
             <tbody>
               {r.events.map((ev) => (
                 <tr key={ev.event_id}>
                   <td>{dayLabel(ev.event_id)}</td>
                   <td>{fmt(ev.rainfall.total_mm_in_window, 1)} mm</td>
+                  <td>{ev.rainfall.reported ? `${fmt(ev.rainfall.reported.headline.mm, ev.rainfall.reported.headline.mm % 1 ? 1 : 0)} mm (${ev.rainfall.reported.headline.label}); ${ev.rainfall.reported.provenance}` : 'none found'}</td>
                   <td>{fmt(ev.rainfall.peak_hourly_mm, 1)} mm</td>
                   <td>{ev.run.flooded_node_count} of {ev.run.n_nodes}</td>
                   <td>{fmt(ev.run.total_flood_volume_m3)} m³</td>
@@ -359,7 +360,7 @@ export function ReplayScreen({ d, ...p }) {
               ))}
             </tbody>
           </table>
-          {r.events.map((ev) => <p className="pr-note" key={ev.event_id}>{dayLabel(ev.event_id)}: {ev.statement}</p>)}
+          {r.events.map((ev) => <p className="pr-note" key={ev.event_id}>{dayLabel(ev.event_id)}: {ev.statement}{ev.rainfall.reported && <> Reported rainfall source: {ev.rainfall.reported.source_name}, {ev.rainfall.reported.source_url}. {ev.rainfall.reported.note}</>}</p>)}
           <p className="pr-note">Weather data by Open-Meteo.com (CC BY 4.0), reanalysis, provenance ESTIMATED. No skill score, no calibration, and the held-out event is not used.</p>
         </>
       )}>
@@ -367,7 +368,7 @@ export function ReplayScreen({ d, ...p }) {
         <div className="pr-events">
           {r.events.map((ev) => {
             const loc = localities(ev)
-            const reported = ev.rainfall.reported_mm ?? ev.reported_rainfall_mm
+            const rep = ev.rainfall.reported
             return (
               <div className="pr-event pr-anim" key={ev.event_id}>
                 <h3>{dayLabel(ev.event_id)}</h3>
@@ -375,9 +376,13 @@ export function ReplayScreen({ d, ...p }) {
                 <div className="pr-evnums">
                   <div className="pr-big"><div className="pr-num">{ev.run.flooded_node_count}<span className="pr-unit">of {ev.run.n_nodes}</span></div><div className="pr-lbl">nodes flooded in the simulation</div></div>
                 </div>
+                <p className="pr-evline">{fmt(ev.run.total_flood_volume_m3)} m³ node flooding</p>
                 <p className="pr-evline">
-                  {fmt(ev.run.total_flood_volume_m3)} m³ node flooding · reanalysis rainfall {fmt(ev.rainfall.total_mm_in_window, 1)} mm
-                  {reported != null && <> · reported rainfall {fmt(reported, 1)} mm</>}
+                  {rep ? (
+                    <>Same 24 h: reanalysis {fmt(rep.reanalysis_same_24h_mm, 1)} mm, reported {fmt(rep.headline.mm, rep.headline.mm % 1 ? 1 : 0)} mm ({rep.headline.label}); reanalysis captured about {fmt(rep.headline.reanalysis_pct_of_reported)} %.</>
+                  ) : (
+                    <>Reanalysis rainfall {fmt(ev.rainfall.total_mm_in_window, 1)} mm in the event window.</>
+                  )}
                 </p>
                 <p className="pr-evline dim">
                   Reported locality: {loc.length ? loc.map((l) => `${l.locality} (${l.n} low-confidence report${l.n > 1 ? 's' : ''})`).join(', ') : 'none'}
