@@ -1,0 +1,872 @@
+{
+ "schema": "real_rain_replay/1",
+ "exp_class": "C_historical",
+ "catchment_id": "domlur_a25_b13",
+ "network_version": "686ff654f522c87f",
+ "model_version": "role_b_v1",
+ "seed": 20261217,
+ "plausibility_check_only": true,
+ "validation": false,
+ "near_distance_m": 1000.0,
+ "excluded_event_ids": [
+  "20261005_bengaluru"
+ ],
+ "caveats": [
+  "Plausibility check, not validation: no skill score, no calibration, no tuning (P6, P11).",
+  "Rainfall is hourly reanalysis (Open-Meteo, grid cell of about 10 km or coarser), not a gauge. Sub-hourly bursts are smoothed, so simulated flooding is likely underestimated.",
+  "Reported localities are low-confidence news reports geocoded to a locality, not to the exact flooded spot.",
+  "Baseline network (mapped drains only), midpoint parameters; node flooding volumes are SWMM outputs, not a flood map (P5)."
+ ],
+ "events": [
+  {
+   "event_id": "20220905_bengaluru",
+   "event_window_utc": [
+    "2022-09-04T12:30:00+00:00",
+    "2022-09-05T06:00:00+00:00"
+   ],
+   "rainfall": {
+    "interval_min": 60,
+    "station": "openmeteo_reanalysis_12.97N_77.645E",
+    "total_mm_in_window": 22.6,
+    "peak_hourly_mm": 7.1,
+    "hourly": [
+     {
+      "t_start_utc": "2022-09-03T12:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-03T13:00:00+00:00",
+      "mm": 0.4
+     },
+     {
+      "t_start_utc": "2022-09-03T14:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T15:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T16:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T17:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T18:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T19:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T20:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T21:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T22:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-03T23:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T00:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T01:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T02:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T03:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T04:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T05:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T06:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T07:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T08:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T09:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T10:00:00+00:00",
+      "mm": 2.1
+     },
+     {
+      "t_start_utc": "2022-09-04T11:00:00+00:00",
+      "mm": 4.4
+     },
+     {
+      "t_start_utc": "2022-09-04T12:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T13:00:00+00:00",
+      "mm": 3.3
+     },
+     {
+      "t_start_utc": "2022-09-04T14:00:00+00:00",
+      "mm": 7.1
+     },
+     {
+      "t_start_utc": "2022-09-04T15:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T16:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T17:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T18:00:00+00:00",
+      "mm": 2.3
+     },
+     {
+      "t_start_utc": "2022-09-04T19:00:00+00:00",
+      "mm": 1.4
+     },
+     {
+      "t_start_utc": "2022-09-04T20:00:00+00:00",
+      "mm": 0.7
+     },
+     {
+      "t_start_utc": "2022-09-04T21:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2022-09-04T22:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-04T23:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-05T00:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-05T01:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-05T02:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-05T03:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-05T04:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2022-09-05T05:00:00+00:00",
+      "mm": 0.0
+     }
+    ]
+   },
+   "run": {
+    "run_id": "20220904T123000Z_01353235",
+    "status": "ok",
+    "manifest": "results/real_rain_replay/20220905_bengaluru/manifest.json",
+    "continuity_errors_pct": {
+     "runoff_pct": -0.002,
+     "flow_routing_pct": -0.014
+    },
+    "total_flood_volume_m3": 329271.9,
+    "flooded_node_count": 36,
+    "n_nodes": 69,
+    "flooded_nodes": [
+     {
+      "node_id": "N784270_1436955",
+      "flood_volume_m3": 55581.6,
+      "max_depth_m": 2.0,
+      "lon": 77.62043,
+      "lat": 12.98515
+     },
+     {
+      "node_id": "N785857_1435133",
+      "flood_volume_m3": 27952.4,
+      "max_depth_m": 2.0,
+      "lon": 77.63488,
+      "lat": 12.96854
+     },
+     {
+      "node_id": "N783379_1438649",
+      "flood_volume_m3": 25169.7,
+      "max_depth_m": 2.0,
+      "lon": 77.61239,
+      "lat": 13.00053
+     },
+     {
+      "node_id": "N785542_1435955",
+      "flood_volume_m3": 24035.2,
+      "max_depth_m": 2.0,
+      "lon": 77.63206,
+      "lat": 12.976
+     },
+     {
+      "node_id": "N783759_1438323",
+      "flood_volume_m3": 22745.1,
+      "max_depth_m": 2.0,
+      "lon": 77.61585,
+      "lat": 12.99755
+     },
+     {
+      "node_id": "N781276_1439690",
+      "flood_volume_m3": 18102.4,
+      "max_depth_m": 2.0,
+      "lon": 77.59312,
+      "lat": 13.01014
+     },
+     {
+      "node_id": "N783900_1438112",
+      "flood_volume_m3": 16895.2,
+      "max_depth_m": 2.0,
+      "lon": 77.61714,
+      "lat": 12.99564
+     },
+     {
+      "node_id": "N787313_1435160",
+      "flood_volume_m3": 16736.3,
+      "max_depth_m": 2.0,
+      "lon": 77.64829,
+      "lat": 12.96865
+     },
+     {
+      "node_id": "N787117_1434955",
+      "flood_volume_m3": 15960.8,
+      "max_depth_m": 2.0,
+      "lon": 77.64647,
+      "lat": 12.96682
+     },
+     {
+      "node_id": "N786170_1437362",
+      "flood_volume_m3": 15256.6,
+      "max_depth_m": 2.0,
+      "lon": 77.63797,
+      "lat": 12.98865
+     },
+     {
+      "node_id": "N785738_1435406",
+      "flood_volume_m3": 13850.8,
+      "max_depth_m": 2.0,
+      "lon": 77.63381,
+      "lat": 12.97102
+     },
+     {
+      "node_id": "N783671_1438017",
+      "flood_volume_m3": 11992.6,
+      "max_depth_m": 2.0,
+      "lon": 77.61501,
+      "lat": 12.9948
+     },
+     {
+      "node_id": "N786758_1437450",
+      "flood_volume_m3": 9651.6,
+      "max_depth_m": 2.0,
+      "lon": 77.64339,
+      "lat": 12.98939
+     },
+     {
+      "node_id": "N787073_1435698",
+      "flood_volume_m3": 9177.5,
+      "max_depth_m": 2.0,
+      "lon": 77.64613,
+      "lat": 12.97353
+     },
+     {
+      "node_id": "N785590_1435065",
+      "flood_volume_m3": 7002.5,
+      "max_depth_m": 2.0,
+      "lon": 77.63241,
+      "lat": 12.96795
+     },
+     {
+      "node_id": "N785687_1436523",
+      "flood_volume_m3": 6965.7,
+      "max_depth_m": 2.0,
+      "lon": 77.63344,
+      "lat": 12.98111
+     },
+     {
+      "node_id": "N783397_1438539",
+      "flood_volume_m3": 5512.3,
+      "max_depth_m": 2.0,
+      "lon": 77.61254,
+      "lat": 12.99954
+     },
+     {
+      "node_id": "N783504_1438960",
+      "flood_volume_m3": 5205.2,
+      "max_depth_m": 2.0,
+      "lon": 77.61356,
+      "lat": 13.00333
+     },
+     {
+      "node_id": "N787686_1435490",
+      "flood_volume_m3": 4698.7,
+      "max_depth_m": 2.0,
+      "lon": 77.65175,
+      "lat": 12.9716
+     },
+     {
+      "node_id": "N786725_1434285",
+      "flood_volume_m3": 4225.1,
+      "max_depth_m": 2.0,
+      "lon": 77.6428,
+      "lat": 12.9608
+     },
+     {
+      "node_id": "N786249_1438037",
+      "flood_volume_m3": 2857.5,
+      "max_depth_m": 2.0,
+      "lon": 77.63877,
+      "lat": 12.99474
+     },
+     {
+      "node_id": "N786688_1434261",
+      "flood_volume_m3": 2624.2,
+      "max_depth_m": 2.0,
+      "lon": 77.64245,
+      "lat": 12.96059
+     },
+     {
+      "node_id": "N786478_1438036",
+      "flood_volume_m3": 2589.6,
+      "max_depth_m": 2.0,
+      "lon": 77.64087,
+      "lat": 12.99471
+     },
+     {
+      "node_id": "N785133_1437455",
+      "flood_volume_m3": 1096.6,
+      "max_depth_m": 2.0,
+      "lon": 77.62843,
+      "lat": 12.98958
+     },
+     {
+      "node_id": "N787141_1437319",
+      "flood_volume_m3": 822.1,
+      "max_depth_m": 2.0,
+      "lon": 77.64691,
+      "lat": 12.98817
+     },
+     {
+      "node_id": "N784879_1437573",
+      "flood_volume_m3": 717.6,
+      "max_depth_m": 2.0,
+      "lon": 77.6261,
+      "lat": 12.99068
+     },
+     {
+      "node_id": "N786244_1438441",
+      "flood_volume_m3": 647.0,
+      "max_depth_m": 2.0,
+      "lon": 77.63875,
+      "lat": 12.99839
+     },
+     {
+      "node_id": "N786661_1438460",
+      "flood_volume_m3": 364.4,
+      "max_depth_m": 2.0,
+      "lon": 77.6426,
+      "lat": 12.99852
+     },
+     {
+      "node_id": "N784431_1437977",
+      "flood_volume_m3": 187.5,
+      "max_depth_m": 2.0,
+      "lon": 77.62201,
+      "lat": 12.99437
+     },
+     {
+      "node_id": "N786780_1435153",
+      "flood_volume_m3": 176.7,
+      "max_depth_m": 2.0,
+      "lon": 77.64338,
+      "lat": 12.96864
+     }
+    ]
+   },
+   "reported_localities": [
+    {
+     "obs_id": "news_20220905_008",
+     "locality": "Indiranagar",
+     "source_url": "https://www.thenewsminute.com/article/bengaluru-flooded-again-after-rains-marathahalli-orr-under-water-167535",
+     "confidence": "low",
+     "published_utc": "2022-09-04T22:58:00+00:00",
+     "lon": 77.64047,
+     "lat": 12.97329,
+     "nodes_within_near_m": 11,
+     "flooded_nodes_within_near_m": 9,
+     "flooded_fraction_within_near": 0.82,
+     "nearest_flooded_node_m": 90.0,
+     "flooding_in_or_near_report": true
+    },
+    {
+     "obs_id": "news_20220905_027",
+     "locality": "Indiranagar",
+     "source_url": "https://www.tribuneindia.com/news/nation/rain-havoc-in-bengaluru-brings-it-hub-to-its-knees-428870",
+     "confidence": "low",
+     "published_utc": "2022-09-05T22:24:00+00:00",
+     "lon": 77.64047,
+     "lat": 12.97329,
+     "nodes_within_near_m": 11,
+     "flooded_nodes_within_near_m": 9,
+     "flooded_fraction_within_near": 0.82,
+     "nearest_flooded_node_m": 90.0,
+     "flooding_in_or_near_report": true
+    }
+   ],
+   "flooded_fraction_catchment": 0.52,
+   "statement": "The model floods 36 of 69 nodes (329,272 m³ in total); flooded nodes lie within 1,000 m of 2 of 2 reported locality point(s). Because a large share of the network floods anyway, 'flooding near a report' is close to certain and does not discriminate: it says little about whether the model is right. Plausibility check only, not validation. The rainfall is coarse hourly reanalysis, so the real event was probably more intense than this forcing.",
+   "provenance": {
+    "rainfall_source_id": "openmeteo_archive_20220905",
+    "rainfall_file_sha256": "32b7298d1f7b4ae0b676f183f403c2809572fb469737d74e027b8c62774b1cc5",
+    "rainfall_provenance": "ESTIMATED",
+    "forcing_note": "hourly reanalysis (Open-Meteo), not a gauge; sub-hourly bursts smoothed",
+    "timestamp_convention": "Open-Meteo stamps the hour END; shifted back 1 h to the SWMM interval start",
+    "network_version": "686ff654f522c87f",
+    "seed": 20261217,
+    "parameters": "midpoint of configs/params/ranges.yaml, diameter 0.85 m, burial 2.0 m (no calibration)"
+   }
+  },
+  {
+   "event_id": "20250518_bengaluru",
+   "event_window_utc": [
+    "2025-05-18T12:30:00+00:00",
+    "2025-05-19T06:00:00+00:00"
+   ],
+   "rainfall": {
+    "interval_min": 60,
+    "station": "openmeteo_reanalysis_12.97N_77.645E",
+    "total_mm_in_window": 30.0,
+    "peak_hourly_mm": 3.3,
+    "hourly": [
+     {
+      "t_start_utc": "2025-05-17T12:00:00+00:00",
+      "mm": 1.6
+     },
+     {
+      "t_start_utc": "2025-05-17T13:00:00+00:00",
+      "mm": 2.3
+     },
+     {
+      "t_start_utc": "2025-05-17T14:00:00+00:00",
+      "mm": 1.3
+     },
+     {
+      "t_start_utc": "2025-05-17T15:00:00+00:00",
+      "mm": 1.6
+     },
+     {
+      "t_start_utc": "2025-05-17T16:00:00+00:00",
+      "mm": 1.4
+     },
+     {
+      "t_start_utc": "2025-05-17T17:00:00+00:00",
+      "mm": 0.9
+     },
+     {
+      "t_start_utc": "2025-05-17T18:00:00+00:00",
+      "mm": 2.5
+     },
+     {
+      "t_start_utc": "2025-05-17T19:00:00+00:00",
+      "mm": 3.3
+     },
+     {
+      "t_start_utc": "2025-05-17T20:00:00+00:00",
+      "mm": 2.2
+     },
+     {
+      "t_start_utc": "2025-05-17T21:00:00+00:00",
+      "mm": 0.2
+     },
+     {
+      "t_start_utc": "2025-05-17T22:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-17T23:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T00:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T01:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T02:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T03:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T04:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T05:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T06:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T07:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T08:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T09:00:00+00:00",
+      "mm": 1.9
+     },
+     {
+      "t_start_utc": "2025-05-18T10:00:00+00:00",
+      "mm": 0.5
+     },
+     {
+      "t_start_utc": "2025-05-18T11:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T12:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T13:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T14:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T15:00:00+00:00",
+      "mm": 0.6
+     },
+     {
+      "t_start_utc": "2025-05-18T16:00:00+00:00",
+      "mm": 2.2
+     },
+     {
+      "t_start_utc": "2025-05-18T17:00:00+00:00",
+      "mm": 1.2
+     },
+     {
+      "t_start_utc": "2025-05-18T18:00:00+00:00",
+      "mm": 1.2
+     },
+     {
+      "t_start_utc": "2025-05-18T19:00:00+00:00",
+      "mm": 1.9
+     },
+     {
+      "t_start_utc": "2025-05-18T20:00:00+00:00",
+      "mm": 2.2
+     },
+     {
+      "t_start_utc": "2025-05-18T21:00:00+00:00",
+      "mm": 0.5
+     },
+     {
+      "t_start_utc": "2025-05-18T22:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-18T23:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2025-05-19T00:00:00+00:00",
+      "mm": 0.3
+     },
+     {
+      "t_start_utc": "2025-05-19T01:00:00+00:00",
+      "mm": 0.1
+     },
+     {
+      "t_start_utc": "2025-05-19T02:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-19T03:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-19T04:00:00+00:00",
+      "mm": 0.0
+     },
+     {
+      "t_start_utc": "2025-05-19T05:00:00+00:00",
+      "mm": 0.0
+     }
+    ]
+   },
+   "run": {
+    "run_id": "20250518T123000Z_4433ae7d",
+    "status": "ok",
+    "manifest": "results/real_rain_replay/20250518_bengaluru/manifest.json",
+    "continuity_errors_pct": {
+     "runoff_pct": -0.001,
+     "flow_routing_pct": -0.022
+    },
+    "total_flood_volume_m3": 428242.6,
+    "flooded_node_count": 25,
+    "n_nodes": 69,
+    "flooded_nodes": [
+     {
+      "node_id": "N784270_1436955",
+      "flood_volume_m3": 79377.1,
+      "max_depth_m": 2.0,
+      "lon": 77.62043,
+      "lat": 12.98515
+     },
+     {
+      "node_id": "N785857_1435133",
+      "flood_volume_m3": 51124.6,
+      "max_depth_m": 2.0,
+      "lon": 77.63488,
+      "lat": 12.96854
+     },
+     {
+      "node_id": "N783379_1438649",
+      "flood_volume_m3": 39838.8,
+      "max_depth_m": 2.0,
+      "lon": 77.61239,
+      "lat": 13.00053
+     },
+     {
+      "node_id": "N783759_1438323",
+      "flood_volume_m3": 39602.1,
+      "max_depth_m": 2.0,
+      "lon": 77.61585,
+      "lat": 12.99755
+     },
+     {
+      "node_id": "N785542_1435955",
+      "flood_volume_m3": 35942.7,
+      "max_depth_m": 2.0,
+      "lon": 77.63206,
+      "lat": 12.976
+     },
+     {
+      "node_id": "N787313_1435160",
+      "flood_volume_m3": 27324.1,
+      "max_depth_m": 2.0,
+      "lon": 77.64829,
+      "lat": 12.96865
+     },
+     {
+      "node_id": "N787117_1434955",
+      "flood_volume_m3": 26194.7,
+      "max_depth_m": 2.0,
+      "lon": 77.64647,
+      "lat": 12.96682
+     },
+     {
+      "node_id": "N786170_1437362",
+      "flood_volume_m3": 24402.6,
+      "max_depth_m": 2.0,
+      "lon": 77.63797,
+      "lat": 12.98865
+     },
+     {
+      "node_id": "N785738_1435406",
+      "flood_volume_m3": 24253.0,
+      "max_depth_m": 2.0,
+      "lon": 77.63381,
+      "lat": 12.97102
+     },
+     {
+      "node_id": "N783900_1438112",
+      "flood_volume_m3": 23951.1,
+      "max_depth_m": 2.0,
+      "lon": 77.61714,
+      "lat": 12.99564
+     },
+     {
+      "node_id": "N781276_1439690",
+      "flood_volume_m3": 10843.2,
+      "max_depth_m": 2.0,
+      "lon": 77.59312,
+      "lat": 13.01014
+     },
+     {
+      "node_id": "N786758_1437450",
+      "flood_volume_m3": 9449.8,
+      "max_depth_m": 2.0,
+      "lon": 77.64339,
+      "lat": 12.98939
+     },
+     {
+      "node_id": "N787073_1435698",
+      "flood_volume_m3": 7994.6,
+      "max_depth_m": 2.0,
+      "lon": 77.64613,
+      "lat": 12.97353
+     },
+     {
+      "node_id": "N783671_1438017",
+      "flood_volume_m3": 5554.3,
+      "max_depth_m": 2.0,
+      "lon": 77.61501,
+      "lat": 12.9948
+     },
+     {
+      "node_id": "N786725_1434285",
+      "flood_volume_m3": 5187.4,
+      "max_depth_m": 2.0,
+      "lon": 77.6428,
+      "lat": 12.9608
+     },
+     {
+      "node_id": "N785687_1436523",
+      "flood_volume_m3": 3537.8,
+      "max_depth_m": 2.0,
+      "lon": 77.63344,
+      "lat": 12.98111
+     },
+     {
+      "node_id": "N783504_1438960",
+      "flood_volume_m3": 3520.1,
+      "max_depth_m": 2.0,
+      "lon": 77.61356,
+      "lat": 13.00333
+     },
+     {
+      "node_id": "N785590_1435065",
+      "flood_volume_m3": 2662.7,
+      "max_depth_m": 2.0,
+      "lon": 77.63241,
+      "lat": 12.96795
+     },
+     {
+      "node_id": "N786478_1438036",
+      "flood_volume_m3": 2230.6,
+      "max_depth_m": 2.0,
+      "lon": 77.64087,
+      "lat": 12.99471
+     },
+     {
+      "node_id": "N787686_1435490",
+      "flood_volume_m3": 1516.5,
+      "max_depth_m": 2.0,
+      "lon": 77.65175,
+      "lat": 12.9716
+     },
+     {
+      "node_id": "N783397_1438539",
+      "flood_volume_m3": 1322.4,
+      "max_depth_m": 2.0,
+      "lon": 77.61254,
+      "lat": 12.99954
+     },
+     {
+      "node_id": "N786688_1434261",
+      "flood_volume_m3": 1239.9,
+      "max_depth_m": 2.0,
+      "lon": 77.64245,
+      "lat": 12.96059
+     },
+     {
+      "node_id": "N786249_1438037",
+      "flood_volume_m3": 1079.7,
+      "max_depth_m": 2.0,
+      "lon": 77.63877,
+      "lat": 12.99474
+     },
+     {
+      "node_id": "N785133_1437455",
+      "flood_volume_m3": 89.8,
+      "max_depth_m": 2.0,
+      "lon": 77.62843,
+      "lat": 12.98958
+     },
+     {
+      "node_id": "N783444_1438516",
+      "flood_volume_m3": 3.0,
+      "max_depth_m": 2.0,
+      "lon": 77.61297,
+      "lat": 12.99933
+     }
+    ]
+   },
+   "reported_localities": [
+    {
+     "obs_id": "news_20250518_021",
+     "locality": "Indiranagar",
+     "source_url": "https://www.thenewsminute.com/karnataka/bengaluru-waterlogged-after-heavy-rains-commuters-face-traffic-disruptions",
+     "confidence": "low",
+     "published_utc": "2025-05-19T02:13:00+00:00",
+     "lon": 77.64047,
+     "lat": 12.97329,
+     "nodes_within_near_m": 11,
+     "flooded_nodes_within_near_m": 6,
+     "flooded_fraction_within_near": 0.55,
+     "nearest_flooded_node_m": 615.0,
+     "flooding_in_or_near_report": true
+    }
+   ],
+   "flooded_fraction_catchment": 0.36,
+   "statement": "The model floods 25 of 69 nodes (428,243 m³ in total); flooded nodes lie within 1,000 m of 1 of 1 reported locality point(s). Because a large share of the network floods anyway, 'flooding near a report' is close to certain and does not discriminate: it says little about whether the model is right. Plausibility check only, not validation. The rainfall is coarse hourly reanalysis, so the real event was probably more intense than this forcing.",
+   "provenance": {
+    "rainfall_source_id": "openmeteo_archive_20250518",
+    "rainfall_file_sha256": "64534e7192e8eb660e5efe56bcacc99d415109339e78441d95fce72649bb1ef5",
+    "rainfall_provenance": "ESTIMATED",
+    "forcing_note": "hourly reanalysis (Open-Meteo), not a gauge; sub-hourly bursts smoothed",
+    "timestamp_convention": "Open-Meteo stamps the hour END; shifted back 1 h to the SWMM interval start",
+    "network_version": "686ff654f522c87f",
+    "seed": 20261217,
+    "parameters": "midpoint of configs/params/ranges.yaml, diameter 0.85 m, burial 2.0 m (no calibration)"
+   }
+  }
+ ],
+ "generated_utc": "2026-12-16T12:27:33+00:00"
+}

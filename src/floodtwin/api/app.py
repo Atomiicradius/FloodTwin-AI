@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from floodtwin.api import envelope as env
-from floodtwin.api import role_c
+from floodtwin.api import replay, role_c
 from floodtwin.api.envelope import Envelope, Provenance, wrap
 from floodtwin.api.repo import NotFound, Repo
 from floodtwin.common import vocab
@@ -382,6 +382,33 @@ def create_app(root: Path | str | None = None) -> FastAPI:
                 "The GNN only screens scenarios; SWMM decides every counterfactual and engineering conclusion (P9, P10). "
                 "Error on an unseen storm is about 8 times the error on seen storms.",
             ],
+        )
+
+    @app.get("/v1/real-rain-replay", response_model=Envelope, tags=["results"])
+    def real_rain_replay() -> dict[str, Any]:
+        """Baseline network forced with hourly reanalysis rainfall for historical events. Class C, plausibility only."""
+        path = repo.root / "reports" / "tables" / "real_rain_replay.json"
+        if not path.is_file():
+            raise NotFound(
+                f"{repo.rel(path)} not found; run `python -m floodtwin.replay.real_rain`"
+            )
+        try:
+            data = replay.replay_view(path)
+        except replay.InvalidReplay as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+        return wrap(
+            data,
+            str(data["exp_class"]),
+            prov(
+                source=repo.rel(path),
+                sha256=repo.sha(path),
+                producer="Role D (floodtwin.replay.real_rain, via Role B run_scenario)",
+                run_ids=[e["run"]["run_id"] for e in data["events"]],
+                network_version=data.get("network_version"),
+                catchment_id=data.get("catchment_id"),
+                catchment_status=repo.catchment_meta(str(data.get("catchment_id"))).get("status"),
+                caveats=[env.CAVEAT_PROPOSED, *data["caveats"]],
+            ),
         )
 
     return app
