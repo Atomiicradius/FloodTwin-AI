@@ -42,13 +42,33 @@ function RainBars({ hourly, windowStart }) {
 
 function EventBlock({ ev, nearM }) {
   const r = ev.run
+  const rep = ev.rainfall.reported
   return (
     <div style={{ border: '1px solid var(--hairline)', borderRadius: 14, padding: '12px 14px', background: 'rgba(255,255,255,.02)' }}>
       <h3 style={{ margin: '0 0 2px', font: '600 14px/1.3 var(--font-sans)' }}>Event {dayLabel(ev.event_id)} <span className="sub" style={{ margin: 0 }}>({ev.event_id})</span></h3>
       <p className="sub" style={{ margin: '0 0 6px' }}>
-        Hourly rainfall: window plus the 24 h before. Total {fmt(ev.rainfall.total_mm_in_window, 1)} mm, peak {fmt(ev.rainfall.peak_hourly_mm, 1)} mm in one hour.
+        Hourly rainfall: event window plus the 24 h before ({fmt(ev.rainfall.total_mm_in_window, 1)} mm in all), peak {fmt(ev.rainfall.peak_hourly_mm, 1)} mm in one hour.
       </p>
       <RainBars hourly={ev.rainfall.hourly} windowStart={ev.event_window_utc[0].replace('+00:00', '')} />
+      {rep && (
+        <div className="dl-stats">
+          <div className="dl-stat" title="Open-Meteo reanalysis, provenance ESTIMATED">
+            <div className="l">Reanalysis, same 24 h</div>
+            <div className="v">{fmt(rep.reanalysis_same_24h_mm, 1)}<small>mm</small></div>
+          </div>
+          <div className="dl-stat" title={rep.headline.as_quoted}>
+            <div className="l">Reported ({rep.headline.label}) · DOCUMENTED</div>
+            <div className="v">{fmt(rep.headline.mm, 1)}<small>mm</small></div>
+          </div>
+        </div>
+      )}
+      {rep && (
+        <p className="sub" style={{ margin: '6px 0 0' }}>
+          Reanalysis captured about <strong>{fmt(rep.headline.reanalysis_pct_of_reported)} %</strong> of the reported rainfall
+          {rep.others.map((o) => `; ${fmt(o.reanalysis_pct_of_reported)} % of ${o.label} (${fmt(o.mm, 1)} mm)`)}.
+          The replay is a plausibility check only. Source: <a href={rep.source_url} target="_blank" rel="noreferrer">{rep.source_name}</a>. {rep.note}
+        </p>
+      )}
       <div className="dl-stats">
         <div className="dl-stat"><div className="l">Flooded nodes (simulated)</div><div className="v">{r.flooded_node_count}<small>of {r.n_nodes}</small></div></div>
         <div className="dl-stat"><div className="l">Node flooding volume</div><div className="v">{fmt(r.total_flood_volume_m3)}<small>m³</small></div></div>
@@ -91,7 +111,7 @@ export function ReplayPanel({ env }) {
       </div>
       <p className="sub">
         The baseline (mapped-only) network, untuned, forced with real hourly rainfall from the Open-Meteo reanalysis for {d.events.length} past events
-        with a flood report inside the catchment. This is a plausibility check: it shows what the model does with real weather, not that it is right.
+        with a flood report inside the catchment. This is a plausibility check only: it shows what the model does with real weather, not that it is right. Where a reported rainfall total could be found it is shown next to the reanalysis total.
       </p>
       <div className="dl-note" role="note" style={{ border: '1px solid rgba(251,191,36,.5)', borderRadius: 12, padding: '10px 14px', margin: '4px 0 12px' }}>
         <strong>Sub-hourly bursts are smoothed in hourly data, so real peak intensities were probably higher and flooding is likely underestimated.</strong>{' '}
