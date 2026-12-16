@@ -1,0 +1,16 @@
+# c002: scenario envelope across Role B's provisional ranges (B_synthetic; method test, not validation)
+generator:
+  exp_id: c002_envelope
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f   # network_v2 (Role A, network_v2_validation.json)
+  event_ids: [20260101_domlur_syn_mod, 20260102_domlur_syn_ext]
+  method: lhs
+  n_samples: 64
+  seed: 20261214
+runner:
+  apply_evidence_status: true      # reconciled model (status_capacity_factor on DISPUTED/UNVERIFIED)
+analysis:
+  type: envelope
+  n_workers: 12

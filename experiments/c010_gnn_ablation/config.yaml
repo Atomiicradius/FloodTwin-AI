@@ -1,0 +1,31 @@
+# c010: GNN ablations over 3 seeds (technical-specs §5.9). B_synthetic. No SWMM runs.
+# Same data and split as c008. Each run changes one thing against the baseline:
+#   physics           both physics terms (as in c008)
+#   consistency_only  flooded => surcharged term only
+#   monotone_only     "less rain must not raise the total" term only
+#   no_graph          n_layers: 0, i.e. a per-node MLP that never sees the drains
+#   $env:PYTHONPATH="src"; python -m floodtwin.gnn.ablation --config experiments/c010_gnn_ablation/config.yaml
+ablation:
+  exp_id: c010_gnn_ablation
+  dataset_dir: results/c007_gnn_dataset
+  catchment_dir: data/processed/domlur_a25_b13
+  split_seed: 20261221
+  n_test: 200
+  n_val: 200
+  seeds: [20261222, 20261224, 20261225]
+  train:
+    hidden: 64
+    n_layers: 4
+    lr: 0.002
+    batch_size: 32
+    max_epochs: 300
+    patience: 30
+    threads: 12
+  loss:
+    surcharge: 0.5
+  runs:
+    - {name: baseline, n_train: 1000}
+    - {name: physics, n_train: 1000, physics: {consistency: 1.0, monotone_rain: 1.0}}
+    - {name: consistency_only, n_train: 1000, physics: {consistency: 1.0}}
+    - {name: monotone_only, n_train: 1000, physics: {monotone_rain: 1.0}}
+    - {name: no_graph, n_train: 1000, train: {n_layers: 0}}

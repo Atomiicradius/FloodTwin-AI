@@ -1,0 +1,154 @@
+{
+  "exp_id": "c002_envelope",
+  "exp_class": "B_synthetic",
+  "exp_class_note": "B_synthetic results test the method only; they are not validation (P11)",
+  "config_hash": "df5742f610f25ad7980b20a9eb9bad29a5ea2b6cd10fb6906e2143736ea05529",
+  "config": {
+    "generator": {
+      "exp_id": "c002_envelope",
+      "exp_class": "B_synthetic",
+      "catchment_id": "domlur_a25_b13",
+      "model_version": "role_b_v1",
+      "network_version": "686ff654f522c87f",
+      "event_ids": [
+        "20260101_domlur_syn_mod",
+        "20260102_domlur_syn_ext"
+      ],
+      "method": "lhs",
+      "n_samples": 64,
+      "seed": 20261214
+    },
+    "runner": {
+      "apply_evidence_status": true
+    },
+    "analysis": {
+      "type": "envelope",
+      "n_workers": 12
+    }
+  },
+  "git_commit": "b07f3306f94354f6b15a79ca2c9f66f4750b71b5",
+  "git_dirty": false,
+  "network_version": "686ff654f522c87f",
+  "model_version": "role_b_v1",
+  "input_file_hashes": {
+    "configs\\params\\ranges.yaml": "bd22233370c3861a1a0d0e947a2f19bb281fed1797ea20fff53d0cc188d04f40",
+    "configs\\events.yaml": "1f890c531189bdb17113e1ef0bfea10e5448a0f20071bdb0148b1d58155e6a7b",
+    "configs/uncertainty.yaml": "34f903f11817fb18db3d36c8672df7aadbe76d51c41cef9d6d15698d2b76fe80"
+  },
+  "seed": 20261214,
+  "n_base_scenarios": 128,
+  "n_runs": 128,
+  "run_status_counts": {
+    "ok": 128
+  },
+  "failed_fraction": 0.0,
+  "continuity_warnings_included": false,
+  "median_run_time_s": 6.94820505000007,
+  "summary": {
+    "analysis": "envelope",
+    "outputs": [
+      "total_flood_volume_m3",
+      "flooded_nodes",
+      "max_node_depth_m"
+    ],
+    "robustness_counts": {
+      "20260101_domlur_syn_mod": {
+        "ROBUST_DRY": 7,
+        "ROBUST_FLOODED": 24,
+        "UNCERTAIN": 38
+      },
+      "20260102_domlur_syn_ext": {
+        "ROBUST_DRY": 6,
+        "ROBUST_FLOODED": 32,
+        "UNCERTAIN": 31
+      }
+    },
+    "catchment_totals": [
+      {
+        "event_id": "20260101_domlur_syn_mod",
+        "variable": "flooded_nodes",
+        "n_scenarios": 64,
+        "median": 45.0,
+        "mean": 43.953125,
+        "q_lower": 22.3,
+        "q_upper": 62.0,
+        "min": 17.0,
+        "max": 63.0
+      },
+      {
+        "event_id": "20260101_domlur_syn_mod",
+        "variable": "max_node_depth_m",
+        "n_scenarios": 64,
+        "median": 2.2795,
+        "mean": 2.302550625,
+        "q_lower": 1.211089,
+        "q_upper": 3.3464,
+        "min": 1.007,
+        "max": 3.499
+      },
+      {
+        "event_id": "20260101_domlur_syn_mod",
+        "variable": "total_flood_volume_m3",
+        "n_scenarios": 64,
+        "median": 1381674.14885,
+        "mean": 1407150.1286421875,
+        "q_lower": 695259.7083050001,
+        "q_upper": 2136923.2214049995,
+        "min": 531538.2644,
+        "max": 2396252.0223
+      },
+      {
+        "event_id": "20260102_domlur_syn_ext",
+        "variable": "flooded_nodes",
+        "n_scenarios": 64,
+        "median": 51.0,
+        "mean": 49.234375,
+        "q_lower": 26.6,
+        "q_upper": 63.0,
+        "min": 24.0,
+        "max": 63.0
+      },
+      {
+        "event_id": "20260102_domlur_syn_ext",
+        "variable": "max_node_depth_m",
+        "n_scenarios": 64,
+        "median": 2.2795,
+        "mean": 2.307601875,
+        "q_lower": 1.2109020000000001,
+        "q_upper": 3.3464,
+        "min": 1.007,
+        "max": 3.499
+      },
+      {
+        "event_id": "20260102_domlur_syn_ext",
+        "variable": "total_flood_volume_m3",
+        "n_scenarios": 64,
+        "median": 2450770.68575,
+        "mean": 2526032.9349375,
+        "q_lower": 1372036.31428,
+        "q_upper": 3766646.0688699996,
+        "min": 910999.6303,
+        "max": 4041950.7477
+      }
+    ]
+  },
+  "software_versions": {
+    "python": "3.12.6",
+    "pyswmm": "2.2.0",
+    "swmm.toolkit": "0.17.0",
+    "geopandas": "1.1.4",
+    "rasterio": "1.4.4",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "SALib": "1.6.0"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "workers": 12
+  },
+  "start_time_utc": "2026-12-13T12:20:59.541419+00:00",
+  "end_time_utc": "2026-12-13T12:22:18.628328+00:00",
+  "runtime_s": 79.09
+}

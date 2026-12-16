@@ -1,0 +1,13 @@
+parameter,mu_star,mu_star_conf,mu,sigma,mu_star_rank,output
+conduit_diameter_m,40.5,3.939549647254817,-40.5,7.728342171984411,1,flooded_nodes
+status_capacity_factor,9.875,3.591122954541097,-9.875,6.990659352437235,2,flooded_nodes
+conduit_manning_n,6.75,2.611423983281318,6.75,5.096790433917479,3,flooded_nodes
+imperviousness,5.375,2.114567334714041,5.375,4.167651398787833,4,flooded_nodes
+rainfall_scale,3.5,1.9177487560687354,3.5,3.58024884863913,5,flooded_nodes
+blockage_fraction,2.875,1.3343993622598491,2.875,2.5947937385184483,6,flooded_nodes
+infiltration_green_ampt_conductivity_mm_per_hr,2.75,1.647716730155019,-2.75,3.4344511272479252,7,flooded_nodes
+burial_depth_m,1.0,0.6268759660683594,0.5,1.4770978917519928,8,flooded_nodes
+outlet_condition_stage_m,0.5,0.4169579127627554,0.25,0.8660254037844386,9,flooded_nodes
+infiltration_green_ampt_initial_deficit,0.125,0.21606572007234282,-0.125,0.4330127018922193,10,flooded_nodes
+infiltration_green_ampt_suction_mm,0.125,0.2839553134535921,-0.125,0.4330127018922193,10,flooded_nodes
+invert_elevation_offset_m,0.0,0.0,0.0,0.0,12,flooded_nodes

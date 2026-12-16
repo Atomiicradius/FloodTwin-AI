@@ -9,13 +9,13 @@
 | Gate 1 — Data go/no-go | End of week 2 | Audit done; criteria NOT met | See reports/01_data_audit.md §5.3 and D-002 (proposed) |
 | Gate 2 — Vertical slice works | End of week 5 | Synthetic (`B_synthetic`) verified; `C_historical` pending Gate 1 | Role B pipeline runs end-to-end on `domlur_a25_b13` `network_v2` (see `reports/b_role_b_completion.md`) |
 | Gate 3 — Validated physical core | End of week 8 | Not started | |
-| Gate 4 — GNN verdict | End of week 12 | Not started | |
+| Gate 4 — GNN verdict | End of week 12 | `B_synthetic` benchmark done; verdict provisional | Conditional keep as optional screening tool, see `reports/05_gnn_benchmark.md` and D-009 (proposed); `C_historical` re-check pending Gate 1 |
 
 | Role | Owner | Current focus | Blockers |
 |---|---|---|---|
 | A — GIS & Data | TBD | Role A deliverables complete (reports 01–03): network_v2, evidence v1, observations, Sentinel-1 verdict, Phase 4/5 handoffs | No open KSNDMC 15-min series; too few event observations for Gate 1; imagery labels await human re-check |
 | B — Hydraulic Modelling | Suhas | Role B code & `B_synthetic` verification complete (`swmm/`, `surface/`, `calib/`, `cf/`, `ranges.yaml` v1, `events.yaml`, `reports/b_role_b_completion.md`) | Gate 1 not met (no KSNDMC 15-min rainfall series; too few catchment flood observations for Class C calibration/validation); Role D `common/` pending |
-| C — ML, Uncertainty & Experiments | TBD | | |
+| C — ML, Uncertainty & Experiments | TBD | Phases 3–5 toolchain and `B_synthetic` method tests complete (`uncertainty/`, `gnn/`, experiments c001–c013, `reports/c_phase3_uncertainty_synthetic.md`, `reports/05_gnn_benchmark.md`, `reports/c_ranges_review.md`) | Gate 1 not met (no `C_historical` ensembles); real counterfactual factor set and target locations need agreeing with Role B; `ranges.yaml` review awaits Role B |
 | D — Platform & Dashboard | Sam | Repo scaffold: `pyproject.toml`, Makefile, pre-commit, CI, PR template, `configs/project.yaml`, `common/` v0 + validators + toy-network fixture (D-007); dashboard prototype in `web/` (synthetic data, separate branch) | Role C absent; ~250 MB of data files and `.pyc` are tracked in git despite the rule (see D-007) |
 
 ## Decision Log
@@ -157,3 +157,14 @@ Decision (proposed): add those six paths to the hook's `exclude` as **exact path
 Reason: keep the guard that stops data from drifting into git while letting two specific, small, reviewed cases through.
 Impact on scope/claims: none.
 Reversible? Y (remove the lines; the files stay tracked)
+
+### D-009: Role C Phase 3–5 results on `B_synthetic` runs, GNN verdict, and skipping Phase 6 — PROPOSED by Role C, needs team review   (2026-12-13, Role C)
+Context: Gate 1 is not met, so every Role C experiment uses Role B's synthetic storms (`20260101_domlur_syn_mod`, `20260102_domlur_syn_ext`) and provisional `ranges.yaml` v1 (class `B_synthetic`, P11). Role C built the scenario generator, ensemble runner, envelopes, Morris/Sobol sensitivity, monotonicity sweeps, 2^k factorial interactions with Shapley values, and the GNN surrogate with its break-even benchmark. Every experiment was re-run from a clean commit; c002–c007 and c009 reproduced bit for bit.
+Options considered: (a) keep the GNN as a core component; (b) drop the GNN now; (c) keep it only as an optional screening tool for large single-storm, fixed-topology studies, with every result re-checked in SWMM (P9). For Phase 6: (i) start intervention optimization; (ii) skip Phase 6 as team-plan §8 requires when Gates 1–3 are not passed.
+Decision (proposed):
+- GNN: option (c). On `B_synthetic` data it reaches about 4 % median error on total flood volume (1.5 % with 4,600 single-storm training scenarios), about 3,000× faster than SWMM per scenario. Break-even is about 2,300 scenarios at 4 % error and about 6,300 at 1.5 %, including training-data cost. It fails on an unseen storm (about 33 % error), and it cannot represent topology counterfactuals (connectors, unblocking). Physics-loss terms give no accuracy gain beyond seed-to-seed spread. Message passing clearly beats a per-node model.
+- Phase 6: option (ii), skip. Gates 1 and 3 are not passed, so team-plan §8 says skip it entirely.
+- Role C findings for Role B to review (not acted on): `reports/c_ranges_review.md` (the invert offset has no effect; `status_capacity_factor` and `blockage_fraction` are confounded; conductivity should be log-uniform; `max_depth_m` saturates). Switching on the inferred connectors increased total flooding in 8 of 8 factorial members (affects P8 framing).
+Reason: P10 (the GNN must earn its place with measured costs), P9, P16, and the team-plan §8 gate.
+Impact on scope/claims: No `C_historical` or predictive claims. The GNN is never used for counterfactual conclusions. Every Role C number must be re-run on the calibrated ensemble once Gate 1 and Gate 3 pass.
+Reversible? Y

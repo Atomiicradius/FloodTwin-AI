@@ -1,0 +1,20 @@
+# c009: independent pool of 400 scenarios (moderate storm, new seed) for two jobs (B_synthetic):
+#  1. SWMM truth for re-verifying GNN-screened scenarios (P9);
+#  2. clean SWMM timing: run with nothing else on the machine; c008 takes t_swmm from it.
+generator:
+  exp_id: c009_gnn_screen_pool
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f
+  event_ids: [20260101_domlur_syn_mod]
+  method: lhs
+  n_samples: 400
+  seed: 20261220
+  fixed_topology: true
+runner:
+  use_connectors: false
+  apply_evidence_status: true
+analysis:
+  type: envelope
+  n_workers: 12

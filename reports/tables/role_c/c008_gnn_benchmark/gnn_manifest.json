@@ -1,0 +1,261 @@
+{
+  "exp_id": "c008_gnn_benchmark",
+  "run_id": "c008_gnn_benchmark",
+  "exp_class": "B_synthetic",
+  "exp_class_note": "B_synthetic: synthetic storms and provisional ranges; tests the method only, not validation (P11). GNN numbers never replace SWMM (P9).",
+  "config": {
+    "gnn": {
+      "exp_id": "c008_gnn_benchmark",
+      "dataset_dir": "results/c007_gnn_dataset",
+      "swmm_timing_dir": "results/c009_gnn_screen_pool",
+      "catchment_dir": "data/processed/domlur_a25_b13",
+      "split_seed": 20261221,
+      "n_test": 200,
+      "n_val": 200,
+      "learning_curve_sizes": [
+        200,
+        500,
+        1000,
+        1600
+      ],
+      "train": {
+        "hidden": 64,
+        "n_layers": 4,
+        "lr": 0.002,
+        "batch_size": 32,
+        "max_epochs": 300,
+        "patience": 30,
+        "seed": 20261222,
+        "threads": 12
+      },
+      "loss": {
+        "surcharge": 0.5
+      },
+      "physics_weights": {
+        "consistency": 1.0,
+        "monotone_rain": 1.0
+      },
+      "extrapolation": {
+        "heldout_event": "20260102_domlur_syn_ext",
+        "rainfall_scale_above": 1.2
+      },
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "screening": {
+        "pool_dir": "results/c009_gnn_screen_pool",
+        "top_k": 20,
+        "variant": "physics"
+      }
+    }
+  },
+  "config_hash": "33876a74e3e2ef02185d858c612856edf7dac8bdb2df928cabd7d82d194631a5",
+  "network_version": "686ff654f522c87f",
+  "model_version": "role_b_v1",
+  "seed": {
+    "split": 20261221,
+    "train": 20261222
+  },
+  "graph": {
+    "nodes": 69,
+    "directed_edges": 124,
+    "topology": "network_v2 mapped links only (fixed)"
+  },
+  "model_parameters": 118594,
+  "dataset": {
+    "dir": "results/c007_gnn_dataset",
+    "scenarios": 2000,
+    "swmm_cost": {
+      "wall_s_per_run": 0.530600553,
+      "median_single_run_s": 6.722624500000165,
+      "workers": 12.0,
+      "n_runs": 2000.0,
+      "exp_class": "B_synthetic"
+    },
+    "provenance": {
+      "exp_id": "c007_gnn_dataset",
+      "exp_class": "B_synthetic",
+      "network_version": "686ff654f522c87f",
+      "model_version": "role_b_v1",
+      "seed": 20261219,
+      "git_commit": "b07f3306f94354f6b15a79ca2c9f66f4750b71b5",
+      "git_dirty": false,
+      "config_hash": "79447ff3a022859bf2ca45600dba6d98ea556cfc63636574815e8cd0e6da8a1a"
+    }
+  },
+  "swmm_timing": {
+    "dir": "results/c009_gnn_screen_pool",
+    "wall_s_per_run": 0.559681745,
+    "median_single_run_s": 6.919082200000048,
+    "workers": 12.0,
+    "n_runs": 400.0,
+    "exp_class": "B_synthetic"
+  },
+  "splits": {
+    "test": 200,
+    "val": 200,
+    "pool": 1600,
+    "seed": 20261221
+  },
+  "break_even": [
+    {
+      "variant": "baseline",
+      "n_train": 200,
+      "node_volume_mae_m3": 5116.0665,
+      "total_volume_rel_error_median": 0.078,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 223.8727,
+      "t_training": 26.3624,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 468,
+      "speedup_per_scenario": 3220.7265
+    },
+    {
+      "variant": "physics",
+      "n_train": 200,
+      "node_volume_mae_m3": 4558.6415,
+      "total_volume_rel_error_median": 0.0763,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 223.8727,
+      "t_training": 77.0762,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 558,
+      "speedup_per_scenario": 3074.1947
+    },
+    {
+      "variant": "baseline",
+      "n_train": 500,
+      "node_volume_mae_m3": 3374.0969,
+      "total_volume_rel_error_median": 0.0601,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 391.7772,
+      "t_training": 93.4233,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 888,
+      "speedup_per_scenario": 3209.4051
+    },
+    {
+      "variant": "physics",
+      "n_train": 500,
+      "node_volume_mae_m3": 3235.6574,
+      "total_volume_rel_error_median": 0.0629,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 391.7772,
+      "t_training": 136.3389,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 964,
+      "speedup_per_scenario": 3081.8631
+    },
+    {
+      "variant": "baseline",
+      "n_train": 1000,
+      "node_volume_mae_m3": 2336.5652,
+      "total_volume_rel_error_median": 0.045,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 671.6181,
+      "t_training": 212.7856,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 1613,
+      "speedup_per_scenario": 3284.5366
+    },
+    {
+      "variant": "physics",
+      "n_train": 1000,
+      "node_volume_mae_m3": 2057.3822,
+      "total_volume_rel_error_median": 0.0407,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 671.6181,
+      "t_training": 347.9682,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 1860,
+      "speedup_per_scenario": 3031.6979
+    },
+    {
+      "variant": "baseline",
+      "n_train": 1600,
+      "node_volume_mae_m3": 1918.0222,
+      "total_volume_rel_error_median": 0.0374,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 1007.4271,
+      "t_training": 271.7312,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 2333,
+      "speedup_per_scenario": 3098.4039
+    },
+    {
+      "variant": "physics",
+      "n_train": 1600,
+      "node_volume_mae_m3": 2243.7115,
+      "total_volume_rel_error_median": 0.0447,
+      "t_swmm": 0.5597,
+      "t_inference": 0.0002,
+      "t_training_data": 1007.4271,
+      "t_training": 434.8497,
+      "t_setup": 0.0,
+      "verify_fraction": 0.02,
+      "verify_min": 20,
+      "break_even_n": 2631,
+      "speedup_per_scenario": 3081.6679
+    }
+  ],
+  "screening": {
+    "pool_size": 400,
+    "top_k": 20,
+    "model": "physics/n=1600",
+    "top_k_overlap": 0.75,
+    "spearman_total_volume": 0.977805861286633,
+    "screened_rel_error_median": 0.03407891650735446,
+    "gnn_screen_seconds": 0.08476890000019921,
+    "pool_exp_class": "B_synthetic"
+  },
+  "git_commit": "9081e1ea0d93cc52f360dcc507fe6001e9b96d09",
+  "git_dirty": false,
+  "input_file_hashes": {
+    "data\\processed\\domlur_a25_b13\\gnn_node_features.parquet": "399b2fce9f992ba499d8934a21fa597efa3382c628ab9f9ac73028cb2a2d3292",
+    "data\\processed\\domlur_a25_b13\\gnn_edge_features.parquet": "4c2487d3930838488978e5445e58332b876784c3fc8591649d5a9817ff19d9ae",
+    "results/c007_gnn_dataset/nodes.parquet": "68ef1a0856430701cd54196d3e2e479d97b6ba0b0c8b937ef45be95861f7e88e",
+    "results/c007_gnn_dataset/run_specs.csv": "7e0e729bef14c8d26e6ff2cd5b2bbbf6122a0096e473ee58fccdbc3e56442ce2"
+  },
+  "software_versions": {
+    "python": "3.12.6",
+    "pyswmm": "2.2.0",
+    "swmm.toolkit": "0.17.0",
+    "geopandas": "1.1.4",
+    "rasterio": "1.4.4",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "torch": "2.15.0+cpu"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "gpu": "none (CPU only)",
+    "torch_threads": 12,
+    "peak_memory_mb": 790.5
+  },
+  "start_time_utc": "2026-12-13T13:46:40.475806+00:00",
+  "end_time_utc": "2026-12-13T14:29:53.367562+00:00",
+  "runtime_s": 2592.9
+}
