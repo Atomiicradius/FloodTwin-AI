@@ -45,7 +45,7 @@ npm run preview -- --port 4173 --strictPort
 
 Running the tests is separate from the demo and needs the `ml` extra (SALib and torch; without it 4 uncertainty tests fail and the GNN tests skip): `.\.venv\Scripts\python.exe -m pip install -e ".[all,ml]" --extra-index-url https://download.pytorch.org/whl/cpu`, then `.\.venv\Scripts\python.exe -m pytest -q -ra tests` (250 passed, 0 skipped).
 
-Open **http://localhost:4173/** (landing) and **http://localhost:4173/#/domlur** (the data view). Use `localhost`, not `127.0.0.1`: the preview server listens on `localhost` only. Stop each terminal with Ctrl+C.
+Open **http://localhost:4173/** (landing), **http://localhost:4173/#/present** (the presentation view, for the talk) and **http://localhost:4173/#/domlur** (the audit view: every panel with its class and provenance badges, the run registry and file hashes). Use `localhost`, not `127.0.0.1`: the preview server listens on `localhost` only. Stop each terminal with Ctrl+C.
 
 Checked against a fresh clone with `core.autocrlf=true`: `python -m floodtwin.geo.fetch --verify` is clean (17 raw files match the lock) and `python -m floodtwin.geo.validate` gives 74/74.
 
@@ -82,6 +82,21 @@ What it showed (node flooding from SWMM, not a flood map):
 | 2025-05-18 | 30.0 mm | 3.3 mm | 25 of 69 | 428,243 m³ | Indiranagar, 1 report: 6 of 11 nodes within 1 km flood; nearest flooded node 615 m |
 
 **How to say it:** this is a plausibility check, not validation. No skill score, no calibration, no tuning. The model floods a third to a half of its nodes even for this modest hourly rainfall, so "flooding near a report" is close to certain and does not tell us the model is right. Hourly reanalysis smooths sub-hourly bursts, so the real peak intensities were probably higher. Reports are low-confidence news items geocoded to a locality, not to the flooded spot. Do not call this a validated reproduction of either event.
+
+## Presentation view (#/present)
+
+**http://localhost:4173/#/present** is the projector-ready story: eight full-screen sections (seven if the real-rainfall endpoint is unavailable), each with one headline, one main visual, at most three big numbers and one line of context. Every number comes from the read-only API; nothing is recomputed or typed in. **`#/domlur` is the audit view** and stays as it was; the two views link to each other (top right). The run registry and file hashes live only in the audit view.
+
+A fixed chip on every screen says "Synthetic experiments · not validated against real floods". Each screen has a **Details** button (bottom right) that reveals the class and provenance badges, limitations, `network_version` and source files for that screen, plus any table.
+
+| Key | Action |
+|---|---|
+| Right arrow, Down arrow, Space, PageDown | Next screen |
+| Left arrow, Up arrow, Shift+Space, PageUp | Previous screen |
+| Home / End | First / last screen |
+| Esc | Close Details if open, otherwise return to the landing page |
+
+The dots on the right edge also jump to a screen. Screens: 1 title, 2 the incomplete map (evidence bar, mapped-only / with-connectors toggle), 3 an 80 mm storm (node flooding, not a flood map), 4 what changes the flooding (counterfactuals and interactions in one chart; the proposed connectors worsen flooding in 8 of 8 members), 5 what the data can pin down, 6 the GNN as a screen, 7 real-rainfall replay (plausibility, not validation), 8 what is next. If a result file is refused by its validator (HTTP 502), that screen says so instead of showing a number. Check the screens at 1920x1080 on the projector before the talk; the page is sized for it (body text 20 px or more, big numbers 56 px or more).
 
 ## If the 3D scene is slow or the GPU is weak
 
