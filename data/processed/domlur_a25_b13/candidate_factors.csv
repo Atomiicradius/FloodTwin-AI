@@ -1,0 +1,91 @@
+target,target_kind,factor,why,evidence_status,priority
+P35_0.5,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.5,link,invert_slope_direction,inferred flow direction runs 1.03 m uphill on the DSM,SUPPORTED,medium
+P35_0.6,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.7.a,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.7.b,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.8.a,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.8.b,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.9,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.10,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.11,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+P35_0.12,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S339_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S341_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S341_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30),DISPUTED,high
+S342_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S355_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S355_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30),DISPUTED,high
+S356_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S356_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30),DISPUTED,high
+S356_0,link,invert_slope_direction,inferred flow direction runs 1.43 m uphill on the DSM,DISPUTED,medium
+S359_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S359_0,link,invert_slope_direction,inferred flow direction runs 3.86 m uphill on the DSM,UNVERIFIED,medium
+S363_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S364_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S364_0,link,invert_slope_direction,inferred flow direction runs 2.14 m uphill on the DSM,UNVERIFIED,medium
+S369_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S370_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S371_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S372_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S373_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S382_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S383_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S385_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S386_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S390_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S390_0,link,blockage,terrain-scale inconsistency (terrain_index=0.00),DISPUTED,high
+S393_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S393_0,link,blockage,no corridor on imagery along the mapped line,DISPUTED,high
+S396_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S396_0,link,blockage,no corridor on imagery along the mapped line,DISPUTED,high
+S399_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S414_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S415_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S435_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S446_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S446_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30),DISPUTED,high
+S447_0.a,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S447_0.b,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S448_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S449_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S450_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S456_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S456_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30),DISPUTED,high
+S457_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S457_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30),DISPUTED,high
+S473_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S473_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30),DISPUTED,high
+S477_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S477_0,link,blockage,terrain-scale inconsistency (terrain_index=0.08),DISPUTED,high
+S477_0,link,invert_slope_direction,inferred flow direction runs 1.22 m uphill on the DSM,DISPUTED,medium
+S478_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S478_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30); no corridor on imagery along the mapped line,DISPUTED,high
+S480_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S481_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S483_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S486_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S488_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S488_0,link,blockage,terrain-scale inconsistency (terrain_index=0.00),DISPUTED,high
+S493_0,link,capacity_factor,no diameter/width/depth in source data (all links),UNVERIFIED,all
+S502_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S503_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S504_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S504_0,link,blockage,terrain-scale inconsistency (terrain_index=0.00); no corridor on imagery along the mapped line,DISPUTED,high
+S507_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S518_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S524_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S528_0,link,capacity_factor,no diameter/width/depth in source data (all links),SUPPORTED,all
+S540_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S540_0,link,blockage,no corridor on imagery along the mapped line,DISPUTED,high
+S543_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S543_0,link,blockage,no corridor on imagery along the mapped line,DISPUTED,high
+S546_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S546_0,link,blockage,terrain-scale inconsistency (terrain_index=0.30); no corridor on imagery along the mapped line,DISPUTED,high
+S548_0,link,capacity_factor,no diameter/width/depth in source data (all links),DISPUTED,all
+S548_0,link,blockage,terrain-scale inconsistency (terrain_index=0.00),DISPUTED,high
+C01_N784451_1437708,inferred_connection,connection,terrain-traced connector (1017 m) not on the official map,INFERRED,high
+C02_N784515_1439015,inferred_connection,connection,terrain-traced connector (204 m) not on the official map,INFERRED,high
+C03_N785411_1438075,inferred_connection,connection,terrain-traced connector (2213 m) not on the official map,INFERRED,high
+C04_N786216_1435596,inferred_connection,connection,terrain-traced connector (602 m) not on the official map,INFERRED,high
+C05_N786564_1438449,inferred_connection,connection,terrain-traced connector (674 m) not on the official map,INFERRED,high

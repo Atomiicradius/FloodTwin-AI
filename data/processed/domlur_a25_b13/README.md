@@ -8,7 +8,7 @@
 
 | Item | Value |
 |---|---|
-| network_version | `686ff654f522c87f` (deterministic; derived from v1 `3216f260ee12d4ee`; evidence v1) |
+| network_version | `686ff654f522c87f` (deterministic; derived from v1 `60466023aaac0ce1`; evidence v1). These are content hashes of the node/link attributes and geometry (`pipeline.content_hash`), **not** file checksums: `sha256sum network_v2.gpkg` gives a different value, because GeoPackage files also store timestamps |
 | CRS / units | EPSG:32643, metres |
 | Catchment | DEM-derived basin, 27.49 km² (Copernicus GLO-30, D8; 25 km² head-cell rule) |
 | `nodes` | 69 (66 from v1 + 3 created where proposed connectors meet a drain) |
