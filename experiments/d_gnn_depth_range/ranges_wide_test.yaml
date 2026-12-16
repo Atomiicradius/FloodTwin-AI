@@ -1,0 +1,173 @@
+# Role B parameter ranges (v1.0-provisional, updated after Role A domlur_a25_b13 network_v2 audit).
+# Cross-role review rule: Role C must review before ensembles, and Role D may add a schema validator.
+# See reports/b_phase1_parameter_ranges.md and reports/b_phase1_hydraulic_feasibility_checklist.md.
+
+_meta:
+  status: PROVISIONAL_V1
+  version: "1.0.0-provisional"
+  owner: Role B (Hydraulic Modelling)
+  created: "2026-11-11"
+  updated: "2026-12-13"
+  catchment_context: "domlur_a25_b13 (network_v2, version 686ff654f522c87f)"
+  schema: "context/reference/technical-specs.md §5.5"
+  provenance_vocabulary: "context/data-and-contracts.md §7.5"
+  review_required:
+    - "Role C: review sampling ranges and interaction with ScenarioSpec"
+    - "Role D: adopt or strip _meta when the ranges schema validator lands"
+  note: >-
+    Provisional v1 ranges updated after Role A's data audit confirmed that public
+    KMLs contain zero hydraulic attributes and nodes.elev_m is conditioned Copernicus
+    GLO-30 DSM surface elevation (ESTIMATED), not invert elevation. Every group
+    carries a provenance tag and a source note. No range is a calibrated posterior.
+
+conduit_diameter_m:
+  unit: "m"
+  min: 0.30
+  max: 2.00
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Public drainage KMLs carry no diameter or capacity attribute (expected per
+    technical-specs §5.1). Range spans small municipal laterals to large trunk
+    drains and is a placeholder to be replaced by Role A's audit, imagery or
+    field measurements. Not a literature value.
+  scope: all_links
+
+invert_elevation_offset_m:
+  unit: "m"
+  min: -0.30
+  max: 0.30
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Invert elevations are absent from the public network; Role A's nodes.elev_m
+    is conditioned Copernicus GLO-30 DSM surface elevation (ESTIMATED). Offset
+    covers DEM vertical error and local invert variation around the assumed
+    burial depth. Replace with surveyed inverts where available and tag MEASURED.
+  scope: all_nodes
+
+burial_depth_m:
+  unit: "m"
+  min: 1.00
+  max: 3.50
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Depth from DSM surface elevation (nodes.elev_m) to conduit invert (and node
+    maximum depth before surface flooding). Role A's audit confirmed zero depth
+    or invert attributes in KSRSAC/OpenCity KMLs; range spans shallow roadside/
+    secondary channels (1.0 m) to deeper primary drains (3.5 m). Replace with
+    surveyed cross-sections and tag MEASURED when available.
+  scope: all_nodes
+
+conduit_manning_n:
+  unit: "s/m^(1/3)"
+  min: 0.013
+  max: 0.035
+  distribution: uniform
+  provenance: ESTIMATED
+  source_note: >-
+    Concrete sewer with manholes 0.013-0.017 and cemented rubble masonry
+    0.018-0.030 (Chow 1959, reproduced in SWMM Reference Manual Vol. 2,
+    Tables G-1 and G-2). Upper bound 0.035 allows for sediment, debris and
+    encroachment in unmaintained drains.
+  scope: all_links
+
+blockage_fraction:
+  unit: "fraction"
+  min: 0.00
+  max: 0.60
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    No blockage inventory exists. Range represents clear to heavily obstructed
+    drains reported in complaints/news; it is not a probability and must not be
+    read as one. Apply conditionally on evidence_status once Role A's
+    reconciliation exists.
+  scope: all_links
+
+imperviousness:
+  unit: "fraction"
+  min: 0.40
+  max: 0.95
+  distribution: uniform
+  provenance: ESTIMATED
+  source_note: >-
+    Land-use guideline values: residential 0.35-0.70, commercial 0.65-0.90,
+    industrial ~0.75 (MHFD Urban Storm Drainage Criteria Manual Vol. 1,
+    2024, Table 6-2). Range 0.40-0.95 covers a dense mixed Bengaluru
+    catchment. Replace with Role A's land-cover or imagery estimate.
+  scope: all_subcatchments
+
+infiltration_green_ampt_conductivity_mm_per_hr:
+  unit: "mm/hr"
+  min: 0.3
+  max: 29.9
+  distribution: uniform
+  provenance: ESTIMATED
+  source_note: >-
+    Saturated hydraulic conductivity ranges from 0.3 mm/hr (clay) to
+    117.8 mm/hr (sand) across USDA soil textures (Rawls, Brakensiek & Miller
+    1983; values read from the TUFLOW wiki reproduction, Table 1). Upper bound
+    trimmed to 29.9 mm/hr (loamy sand) because the study catchments are
+    urbanised and largely compacted.
+  scope: all_subcatchments
+
+infiltration_green_ampt_suction_mm:
+  unit: "mm"
+  min: 49.5
+  max: 316.3
+  distribution: uniform
+  provenance: ESTIMATED
+  source_note: >-
+    Capillary suction head across USDA soil textures, 49.5-316.3 mm (Rawls,
+    Brakensiek & Miller 1983; values read from the TUFLOW wiki reproduction,
+    Table 1).
+  scope: all_subcatchments
+
+infiltration_green_ampt_initial_deficit:
+  unit: "fraction"
+  min: 0.05
+  max: 0.40
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Initial moisture deficit (porosity minus initial moisture). USDA porosity
+    is 0.31-0.49 (Rawls et al. 1983), but antecedent moisture for a specific
+    event is unknown. Bounds are an assumption; replace with local soil data or
+    event antecedent rainfall once available.
+  scope: all_subcatchments
+
+rainfall_scale:
+  unit: "fraction"
+  min: 0.50
+  max: 3.00
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Experiment d_gnn_depth_range only. On the 80 mm storm event, rainfall_scale x 80 mm is the storm depth, so this range spans 40 to 240 mm. It is a depth axis for a method test (class B_synthetic), not a gauge-bias estimate and not a calibrated multiplier.
+  scope: all_events
+
+outlet_condition_stage_m:
+  unit: "m"
+  min: 0.00
+  max: 1.00
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Outfall condition is unknown (free discharge vs partial submergence or
+    backwater). Range 0-1 m above outfall invert spans free to submerged
+    outlet. Verify from an outfall survey and tag MEASURED where observed.
+  scope: all_outfalls
+
+status_capacity_factor:
+  unit: "fraction"
+  min: 0.20
+  max: 1.00
+  distribution: uniform
+  provenance: ASSUMED
+  source_note: >-
+    Capacity multiplier applied conditional on evidence_status (18 DISPUTED and
+    15 UNVERIFIED links in domlur_a25_b13 network_v2; Role A evidence layer v1).
+    Use equal weights or scenario-frequency reporting; do not claim a probability.
+  scope: disputed_links

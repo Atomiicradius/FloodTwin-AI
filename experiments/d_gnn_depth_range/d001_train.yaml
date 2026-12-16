@@ -1,0 +1,19 @@
+generator:
+  exp_id: d001_train
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f
+  method: lhs
+  fixed_topology: true
+  event_ids:
+  - 20260101_domlur_syn_mod
+  n_samples: 1850
+  seed: 20270101
+  ranges_path: experiments/d_gnn_depth_range/ranges_wide_train.yaml
+runner:
+  use_connectors: false
+  apply_evidence_status: true
+analysis:
+  type: envelope
+  n_workers: 18

@@ -1,0 +1,21 @@
+generator:
+  exp_id: d003_ho130eq
+  exp_class: B_synthetic
+  catchment_id: domlur_a25_b13
+  model_version: role_b_v1
+  network_version: 686ff654f522c87f
+  method: lhs
+  fixed_topology: true
+  event_ids:
+  - 20260101_domlur_syn_mod
+  n_samples: 150
+  seed: 20270112
+  ranges_path: experiments/d_gnn_depth_range/ranges_wide_test.yaml
+  fixed:
+    rainfall_scale: 1.625
+runner:
+  use_connectors: false
+  apply_evidence_status: true
+analysis:
+  type: envelope
+  n_workers: 18
