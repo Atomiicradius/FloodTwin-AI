@@ -36,7 +36,7 @@ export function InteractionsPanel({ env }) {
             return (
               <tr key={c.factor}>
                 <td title={c.note}>{FACTOR_LABEL[c.factor] ?? c.factor}</td>
-                <td style={{ color: m < 0 ? '#fda4af' : '#6ee7b7' }}>{m > 0 ? '−' : '+'}{fmt(Math.abs(m))} m³ {m > 0 ? 'less' : 'more'}</td>
+                <td style={{ color: m < 0 ? '#fda4af' : '#6ee7b7' }}>{fmt(Math.abs(m))} m³ {m > 0 ? 'less flooding' : 'more flooding'}</td>
                 <td>{fmt(c.delta_flood_m3_p05)} to {fmt(c.delta_flood_m3_p95)}
                   <div aria-hidden style={{ height: 4, background: 'rgba(255,255,255,.08)', marginTop: 4, position: 'relative' }}>
                     <span style={{ position: 'absolute', top: 0, bottom: 0, left: `${50 + (Math.min(c.delta_flood_m3_p05, c.delta_flood_m3_p95) / lim) * 50}%`, width: `${(Math.abs(c.delta_flood_m3_p95 - c.delta_flood_m3_p05) / lim) * 50}%`, background: '#c4b5fd' }} />
