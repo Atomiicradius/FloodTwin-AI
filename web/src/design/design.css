@@ -63,3 +63,10 @@
 .ds-root .btn-ghost { height: clamp(36px, 2.2vw, 42px); }
 .ds-card .pill { height: clamp(30px, 1.9vw, 36px); font-size: clamp(15px, .95vw, 18px); }
 .ds-card .status-badge { font-size: clamp(14px, .9vw, 17px); }
+.ds-root .pill { height: clamp(30px, 1.9vw, 36px); font-size: clamp(14px, .9vw, 17px); }
+.ds-nav .pill { height: 32px; font-size: 14px; }
+.ds-table td { overflow-wrap: break-word; }
+.ds-table.break-all td { overflow-wrap: anywhere; }
+.ds-table th { white-space: normal; }
+.ds-table th { font-size: clamp(13px, .85vw, 16px); }
+.ds-root .status-badge { font-size: clamp(13px, .9vw, 16px); }

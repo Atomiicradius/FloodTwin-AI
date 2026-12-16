@@ -116,7 +116,7 @@ export function NavBar({ current }) {
 }
 
 /* Sortable table. columns: [{key, label, num, render, sort}] ; rows: array of objects. */
-export function DataTable({ columns, rows, initialSort, caption }) {
+export function DataTable({ columns, rows, initialSort, caption, breakAll }) {
   const [sort, setSort] = useState(initialSort ?? null)
   const sorted = sort
     ? [...rows].sort((a, b) => {
@@ -128,7 +128,7 @@ export function DataTable({ columns, rows, initialSort, caption }) {
     : rows
   return (
     <div className="ds-tablewrap">
-      <table className="ds-table">
+      <table className={`ds-table ${breakAll ? 'break-all' : ''}`}>
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr>
@@ -151,4 +151,29 @@ export function DataTable({ columns, rows, initialSort, caption }) {
       </table>
     </div>
   )
+}
+
+/* Table provenance tag: every Data room table carries exactly one. */
+export const TABLE_TAGS = {
+  'REAL INPUT': { cls: '', hint: 'Taken from a published source, unchanged.' },
+  DERIVED: { cls: 'pill-violet', hint: 'Produced by our pipeline from real inputs.' },
+  'SYNTHETIC RESULT': { cls: 'pill-amber', hint: 'Output of a synthetic experiment (class B); not validation.' },
+}
+export function TableTag({ tag }) {
+  return <Chip tone={tag === 'SYNTHETIC RESULT' ? 'amber' : tag === 'DERIVED' ? 'violet' : undefined} title={TABLE_TAGS[tag]?.hint}>{tag}</Chip>
+}
+
+/* Client-side CSV of exactly the rows and columns shown (no recomputation). */
+export function downloadCsv(name, columns, rows) {
+  const esc = (v) => {
+    const t = v == null ? '' : String(v)
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t
+  }
+  const body = [columns.map((c) => esc(c.label)).join(','), ...rows.map((r) => columns.map((c) => esc(r[c.key])).join(','))].join('\r\n')
+  const url = URL.createObjectURL(new Blob([body], { type: 'text/csv;charset=utf-8' }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
 }
