@@ -306,3 +306,24 @@ html.pr-lock, html.pr-lock body { overflow: hidden; height: 100%; }
 .pr-screen[data-screen='replay'] .pr-num { font-size: clamp(52px, 4vw, 80px); }
 .pr-screen[data-screen='replay'] .pr-context { font-size: 16px; line-height: 1.45; color: #8d9bb3; max-width: 120ch; }
 .pr-screen[data-screen='replay'] .pr-evline { font-size: .9em; }
+
+/* never squeeze the kicker or headline: when a screen is tight, only the body gives way */
+.pr-inner > .pr-kicker, .pr-inner > .pr-head, .pr-inner > .pr-sub, .pr-inner > .pr-context { flex-shrink: 0; }
+.pr-big.inline { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.pr-big.inline .pr-lbl { margin-top: 0; max-width: 26ch; line-height: 1.3; }
+.pr-screen[data-screen='replay'] .pr-events { gap: clamp(20px, 4vw, 80px); }
+.pr-screen[data-screen='replay'] .pr-evline { color: #b9c7dc; }
+@media (max-height: 820px) {
+  .pr-screen[data-screen='replay'] .pr-head { max-width: none; }
+  .pr-screen[data-screen='replay'] .pr-rain svg { height: clamp(60px, 10vh, 110px); }
+  .pr-screen[data-screen='replay'] .pr-num { font-size: 52px; }
+  .pr-screen[data-screen='replay'] .pr-event h3 { font-size: 19px; margin-bottom: 0; }
+  .pr-screen[data-screen='replay'] .pr-context { font-size: 14px; }
+}
+@media (max-height: 820px) {
+  .pr-screen { padding-bottom: 88px; }
+  .pr-changes .pr-chart, .pr-screen[data-screen='identifiability'] .pr-chart { gap: clamp(8px, 1.6vh, 14px); }
+  .pr-changes .pr-crow, .pr-screen[data-screen='identifiability'] .pr-crow { font-size: 19px; }
+  .pr-screen[data-screen='changes'] .pr-track, .pr-screen[data-screen='identifiability'] .pr-track { height: 26px; }
+  .pr-screen[data-screen='changes'] .pr-crow.lead .pr-track { height: 34px; }
+}

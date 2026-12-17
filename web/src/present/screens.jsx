@@ -411,25 +411,20 @@ export function ReplayScreen({ d, ...p }) {
       {r && (
         <div className="pr-events">
           {r.events.map((ev) => {
-            const loc = localities(ev)
             const rep = ev.rainfall.reported
             return (
               <div className="pr-event pr-anim" key={ev.event_id}>
                 <h3>{dayLabel(ev.event_id)}</h3>
                 <RainBars hourly={ev.rainfall.hourly} windowStart={ev.event_window_utc[0].replace('+00:00', '')} />
                 <div className="pr-evnums">
-                  <div className="pr-big"><div className="pr-num">{ev.run.flooded_node_count}<span className="pr-unit">of {ev.run.n_nodes}</span></div><div className="pr-lbl">drain points flooded in the simulation</div></div>
+                  <div className="pr-big inline"><div className="pr-num">{ev.run.flooded_node_count}<span className="pr-unit">of {ev.run.n_nodes}</span></div><div className="pr-lbl">drain points flooded in the simulation, {fmt(ev.run.total_flood_volume_m3)} m³ of flooding</div></div>
                 </div>
-                <p className="pr-evline">{fmt(ev.run.total_flood_volume_m3)} m³ of flooding at drain points</p>
                 <p className="pr-evline">
                   {rep ? (
                     <>Same 24 h: reanalysis {fmt(rep.reanalysis_same_24h_mm, 1)} mm, reported {fmt(rep.headline.mm, rep.headline.mm % 1 ? 1 : 0)} mm ({rep.headline.label}); reanalysis captured about {fmt(rep.headline.reanalysis_pct_of_reported)} %.</>
                   ) : (
                     <>Reanalysis rainfall {fmt(ev.rainfall.total_mm_in_window, 1)} mm in the event window.</>
                   )}
-                </p>
-                <p className="pr-evline dim">
-                  Reported locality: {loc.length ? loc.map((l) => `${l.locality} (${l.n} report${l.n > 1 ? 's' : ''})`).join(', ') : 'none'}
                 </p>
               </div>
             )
