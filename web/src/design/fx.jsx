@@ -9,7 +9,7 @@ import { gsap, prefersReducedMotion } from '../motion/index.js'
 /* The landing page's water stage, behind the content, with a veil so text stays readable, plus a slow aurora glow
    and fine grain so the flat areas never look empty. `veil` is either an opacity or a full CSS background.
    ?lite gives the flat 2D fallback (StageHost handles it); reduced motion freezes the water and the aurora. */
-export function Backdrop({ veil = 0.5, active = 3 }) {
+export function Backdrop({ veil = 0.84, active = 3, stage = true }) {
   useEffect(() => {
     const prev = stageState.active
     stageState.active = active
@@ -22,10 +22,10 @@ export function Backdrop({ veil = 0.5, active = 3 }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const bg = typeof veil === 'number' ? `rgba(4,7,13,${isLite() ? Math.min(veil, 0.5) : veil})` : veil
+  const bg = typeof veil === 'number' ? `rgba(3,6,12,${veil})` : veil
   return (
     <>
-      <StageHost />
+      {stage ? <StageHost /> : <div className="stage ds-calm" />}
       <div className="ds-veil" style={{ background: bg }} aria-hidden="true" />
       <div className="ds-aurora" aria-hidden="true"><i /><i /><i /></div>
       <div className="ds-grain" aria-hidden="true" />

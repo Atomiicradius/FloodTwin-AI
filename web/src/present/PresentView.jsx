@@ -18,7 +18,9 @@ const STAGE = {
   title: { t: 0, a: 0 }, evidence: { t: 0.7, a: 2 }, storm: { t: 3, a: 1 }, changes: { t: 4, a: 3 },
   identifiability: { t: 5, a: 4 }, gnn: { t: 6, a: 6 }, replay: { t: 6.6, a: 1 },
 }
-const VEIL = 'radial-gradient(130% 100% at 40% 50%, rgba(4,7,13,.88) 0%, rgba(4,7,13,.76) 55%, rgba(4,7,13,.58) 100%)'
+const VEIL = 'radial-gradient(130% 100% at 40% 50%, rgba(3,6,12,.93) 0%, rgba(3,6,12,.86) 55%, rgba(3,6,12,.76) 100%)'
+// screens that draw a real map: the decorative stage is covered almost completely, so two maps never overlap
+const MAP_SCREENS = new Set(['evidence', 'storm'])
 
 /* #/present: full-screen, presenter-driven story built only from the read-only API. The audit view (#/domlur)
    keeps the run registry and file hashes. */
@@ -215,6 +217,7 @@ export default function PresentView() {
   return (
     <div className="pr-root pr-js" ref={root} tabIndex={-1}>
       <Backdrop veil={VEIL} active={0} />
+      <div className={`pr-mapveil ${MAP_SCREENS.has(screens[idx]?.[0]) ? 'on' : ''}`} aria-hidden="true" />
       <div className="pr-progress" aria-hidden="true"><span style={{ transform: `scaleX(${(idx + 1) / n})` }} /></div>
       {unreachable ? (
         <section className="pr-screen seen">

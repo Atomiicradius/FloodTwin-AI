@@ -88,3 +88,9 @@
 .ds-heading h1 em, .ds-heading h2 em { font-style: italic; color: var(--primary); -webkit-text-fill-color: var(--primary); }
 .ds-root .kicker { color: #7dd3fc; display: inline-flex; align-items: center; gap: 10px; }
 .ds-root .ds-heading .kicker::before { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .7; }
+
+/* round 3: the stage stays in the background; real content is opaque and in front */
+.ds-aurora { opacity: .32; }
+.ds-root .glass { background: rgba(8, 13, 25, .86); }
+/* pages whose real map fills the screen skip the 3D stage: a quiet gradient instead (saves the GPU for the map) */
+.ds-calm { background: radial-gradient(120% 90% at 50% 0%, #0a1426 0%, #050a14 55%, #03060c 100%); }

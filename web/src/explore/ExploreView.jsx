@@ -156,7 +156,7 @@ export default function ExploreView() {
 
   return (
     <div className="ds-root" aria-live="off">
-      <Backdrop veil="radial-gradient(120% 100% at 50% 45%, rgba(4,7,13,.72) 0%, rgba(4,7,13,.6) 60%, rgba(4,7,13,.45) 100%)" />
+      <Backdrop veil="rgba(3,6,12,.5)" stage={false} />
       <main className="ex-main" ref={mainRef}>
         <div className="ex-col" tabIndex={0}>
           <SectionHeading kicker="Synthetic scenarios" title="Domlur Flood Explorer" level={1} />

@@ -327,3 +327,24 @@ html.pr-lock, html.pr-lock body { overflow: hidden; height: 100%; }
   .pr-screen[data-screen='changes'] .pr-track, .pr-screen[data-screen='identifiability'] .pr-track { height: 26px; }
   .pr-screen[data-screen='changes'] .pr-crow.lead .pr-track { height: 34px; }
 }
+
+/* round 3: a darker, quieter stage; real maps sit on an opaque layer, framed and larger; content pops */
+.pr-root .ds-aurora { opacity: .28; }
+.pr-mapveil { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #03060c; opacity: 0; transition: opacity .9s cubic-bezier(.22,1,.36,1); }
+.pr-mapveil.on { opacity: .96; }
+@media (prefers-reduced-motion: reduce) { .pr-mapveil { transition: none; } }
+
+.pr-panel { background: rgba(7, 12, 23, .88); border-color: rgba(125,211,252,.14); }
+.pr-changes .pr-key.lead { background: radial-gradient(120% 90% at 0% 0%, rgba(251,191,36,.22), rgba(251,191,36,.06) 60%), rgba(7,12,23,.9); }
+
+/* map screens: the map gets most of the width and a framed card */
+.pr-screen[data-screen='evidence'] .pr-split, .pr-screen[data-screen='storm'] .pr-split { grid-template-columns: minmax(0, 1fr) clamp(250px, 19vw, 360px); gap: clamp(18px, 2.2vw, 40px); align-items: stretch; }
+.pr-screen[data-screen='evidence'] .pr-map, .pr-screen[data-screen='storm'] .pr-map {
+  border-radius: 24px; border: 1px solid rgba(125,211,252,.16);
+  background: radial-gradient(70% 70% at 50% 50%, rgba(56,189,248,.07), transparent 70%), #050a14;
+  box-shadow: 0 40px 100px -30px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.05);
+  padding: clamp(6px, 1vh, 14px);
+}
+.pr-screen[data-screen='evidence'] .pr-side, .pr-screen[data-screen='storm'] .pr-side { justify-content: center; }
+.pr-screen[data-screen='evidence'] .pr-inner, .pr-screen[data-screen='storm'] .pr-inner { gap: clamp(8px, 1.2vh, 16px); }
+.pr-screen[data-screen='evidence'] .pr-head, .pr-screen[data-screen='storm'] .pr-head { max-width: none; font-size: clamp(34px, 2.9vw, 56px); }
