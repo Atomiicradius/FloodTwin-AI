@@ -38,3 +38,13 @@
   .ds-step .btn { height: 40px; }
   .ds-step output { font-size: 30px; }
 }
+
+/* refresh: map card with a soft inner glow, calmer hint text, smooth pressed states */
+.ex-centre .glass { background: radial-gradient(80% 70% at 50% 45%, rgba(56,189,248,.07), transparent 70%), rgba(8, 14, 27, .62); }
+.ex-plain { font-size: .95em; line-height: 1.45; color: #cfdaea; }
+.ex-plain b { color: #fff; }
+.ds-root .ds-seg button { transition: background .3s ease, color .3s ease; }
+.ds-root .ds-seg button[aria-pressed='true'] { background: linear-gradient(90deg, rgba(56,189,248,.26), rgba(99,102,241,.22)); }
+.ds-root .ds-step output { font-family: var(--font-sans); font-weight: 300; letter-spacing: -0.03em; }
+.ds-root .bignum .value { font-family: var(--font-sans); font-weight: 250; letter-spacing: -0.035em; }
+.ds-root { font-feature-settings: 'cv11', 'ss01', 'ss03'; }

@@ -2,12 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApi } from '../api/client.js'
 import { gsap, prefersReducedMotion } from '../motion/index.js'
 import { FOOTER_NOTE } from '../copy/index.js'
+import '../design/design.css'
 import './present.css'
+import { Backdrop } from '../design/fx.jsx'
+import { stageState } from '../stage/state.js'
 import {
   ChangesScreen, EvidenceScreen, GnnScreen, IdentifiabilityScreen, ReplayScreen, StormScreen, TitleScreen,
 } from './screens.jsx'
 
 const CID = 'domlur_a25_b13'
+
+/* the landing page's water stage behind each screen: camera pose t (0..7, see stage/CameraRig.jsx) and the chapter whose
+   rain and network styling it borrows (a). Decorative only; every figure on the screens comes from the API. */
+const STAGE = {
+  title: { t: 0, a: 0 }, evidence: { t: 0.7, a: 2 }, storm: { t: 3, a: 1 }, changes: { t: 4, a: 3 },
+  identifiability: { t: 5, a: 4 }, gnn: { t: 6, a: 6 }, replay: { t: 6.6, a: 1 },
+}
+const VEIL = 'radial-gradient(130% 100% at 40% 50%, rgba(4,7,13,.88) 0%, rgba(4,7,13,.76) 55%, rgba(4,7,13,.58) 100%)'
 
 /* #/present: full-screen, presenter-driven story built only from the read-only API. The audit view (#/domlur)
    keeps the run registry and file hashes. */
@@ -17,7 +28,6 @@ export default function PresentView() {
   const [openId, setOpenId] = useState(null)
   const root = useRef(null)
   const idxRef = useRef(0)
-  const seen = useRef(new Set())
 
   const cat = useApi(`/v1/catchments/${CID}`)
   const nodes = useApi(`/v1/catchments/${CID}/layers/nodes`)
@@ -83,19 +93,87 @@ export default function PresentView() {
     return () => io.disconnect()
   }, [n, unreachable])
 
-  // calm entrance: each screen's parts fade up once, the first time it is reached
+  // the stage glides to a new pose for each screen
+  const ids = screens.map(([id]) => id).join(',')
   useEffect(() => {
-    const s = sections()[idx]
-    if (!s || seen.current.has(s.dataset.screen)) return
-    seen.current.add(s.dataset.screen)
-    s.classList.add('seen')
-    if (prefersReducedMotion()) return
-    gsap.fromTo(s.querySelectorAll('.pr-anim'), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, clearProps: 'all' })
-  }, [idx, n])
-  // content that arrives after its screen was first reached must not stay hidden
+    const st = STAGE[screens[idx]?.[0]] ?? STAGE.title
+    stageState.camT = st.t
+    stageState.active = st.a
+    stageState.version++
+    window.dispatchEvent(new Event('stage-update'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, ids])
+
+  // entrance on every visit: parts are reset once a screen has fully left the view, then reveal in sequence as it
+  // comes back (kicker slides in, headline rises out of a blur, bars grow from the zero line)
   useEffect(() => {
-    sections().forEach((s) => seen.current.has(s.dataset.screen) && s.classList.add('seen'))
-  })
+    const el = root.current
+    if (!el) return undefined
+    const reduced = prefersReducedMotion()
+    const vis = new Map()
+    const tls = new Map()
+    const enter = (s) => {
+      s.classList.add('seen')
+      if (reduced) return
+      tls.get(s)?.kill()
+      const kick = s.querySelector('.pr-kicker')
+      const head = s.querySelector('.pr-head')
+      const rest = [...s.querySelectorAll('.pr-anim')].filter((x) => x !== kick && x !== head)
+      const bars = s.querySelectorAll('.pr-track .bar, .pr-track .span, .pr-evbar .ev')
+      const rows = s.querySelectorAll('.pr-crow, .pr-evlist li, .pr-event')
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      if (kick) tl.fromTo(kick, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.8, clearProps: 'transform' }, 0)
+      if (head) tl.fromTo(head, { autoAlpha: 0, y: 34, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.1, clearProps: 'transform,filter' }, 0.08)
+      if (rest.length) tl.fromTo(rest, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.1, clearProps: 'transform' }, 0.28)
+      if (rows.length) tl.from(rows, { opacity: 0, x: -14, duration: 0.7, stagger: 0.06, clearProps: 'opacity,transform' }, 0.42)
+      if (bars.length) {
+        tl.from(bars, {
+          scaleX: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07, clearProps: 'transform',
+          transformOrigin: (i, b) => (b.classList.contains('worse') ? 'right center' : 'left center'),
+        }, 0.55)
+      }
+      tls.set(s, tl)
+    }
+    const hide = (s) => {
+      if (reduced) return
+      tls.get(s)?.kill()
+      gsap.set(s.querySelectorAll('.pr-anim'), { autoAlpha: 0 })
+    }
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        const was = vis.get(e.target) ?? false
+        if (e.isIntersecting && !was) { vis.set(e.target, true); enter(e.target) }
+        else if (!e.isIntersecting && was) { vis.set(e.target, false); hide(e.target) }
+      }),
+      { root: el, threshold: 0.18 },
+    )
+    sections().forEach((s) => io.observe(s))
+    return () => { io.disconnect(); tls.forEach((t) => t.kill()) }
+  }, [n, unreachable])
+
+  // between screens: the outgoing screen drifts up and fades while the next one rises into place
+  useEffect(() => {
+    const el = root.current
+    if (!el || prefersReducedMotion()) return undefined
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const h = el.clientHeight || 1
+      sections().forEach((s) => {
+        const inner = s.querySelector('.pr-inner')
+        if (!inner) return
+        const p = Math.max(-1, Math.min(1, (s.offsetTop - el.scrollTop) / h))
+        const a = Math.abs(p)
+        inner.style.opacity = a < 0.001 ? '' : String(1 - a * 0.9)
+        inner.style.transform = a < 0.001 ? '' : `translate3d(0, ${(p * 80).toFixed(1)}px, 0) scale(${(1 - a * 0.05).toFixed(4)})`
+      })
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(update) }
+    el.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    update()
+    return () => { el.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [n, unreachable])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -136,6 +214,8 @@ export default function PresentView() {
 
   return (
     <div className="pr-root pr-js" ref={root} tabIndex={-1}>
+      <Backdrop veil={VEIL} active={0} />
+      <div className="pr-progress" aria-hidden="true"><span style={{ transform: `scaleX(${(idx + 1) / n})` }} /></div>
       {unreachable ? (
         <section className="pr-screen seen">
           <div className="pr-inner">
@@ -159,7 +239,7 @@ export default function PresentView() {
         ))}
       </nav>
       <p className="pr-foot">{FOOTER_NOTE}</p>
-      <div className="pr-hint">{idx + 1} / {n} · arrow keys, space or PageUp/PageDown · Esc: landing page</div>
+      <div className="pr-hint"><b>{String(idx + 1).padStart(2, '0')}</b><span>/ {String(n).padStart(2, '0')}</span><em>← → or space · Esc: landing page</em></div>
     </div>
   )
 }

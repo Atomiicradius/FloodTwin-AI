@@ -8,6 +8,7 @@ export const stageState = {
   cfVol: null, // counterfactual node flood volumes (m3), follows the sliders
   freqBase: null, // ensemble: share of scenarios flooding each node, baseline
   freqCf: null, // ensemble, with the intervention
+  camT: null, // when set (by #/present), the camera flies to this chapter coordinate instead of following scroll
   version: 0,
 }
 

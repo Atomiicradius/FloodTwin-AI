@@ -6,23 +6,29 @@ import { gsap, prefersReducedMotion } from '../motion/index.js'
 /* Shared motion for the new views. Landing easing and durations: GSAP power3.out, 0.7 to 1 s, stagger 0.09 s.
    Everything is skipped when the visitor prefers reduced motion. */
 
-/* The landing page's water stage, behind the content, with a dark veil so text stays readable.
-   ?lite gives the flat 2D fallback (StageHost handles it); reduced motion freezes the water (the stage honours it). */
-export function Backdrop({ veil = 0.5 }) {
+/* The landing page's water stage, behind the content, with a veil so text stays readable, plus a slow aurora glow
+   and fine grain so the flat areas never look empty. `veil` is either an opacity or a full CSS background.
+   ?lite gives the flat 2D fallback (StageHost handles it); reduced motion freezes the water and the aurora. */
+export function Backdrop({ veil = 0.5, active = 3 }) {
   useEffect(() => {
     const prev = stageState.active
-    stageState.active = 3
+    stageState.active = active
     stageState.version++
     document.documentElement.dataset.stage = 'wide'
     return () => {
       stageState.active = prev
+      stageState.camT = null
       delete document.documentElement.dataset.stage
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  const bg = typeof veil === 'number' ? `rgba(4,7,13,${isLite() ? Math.min(veil, 0.5) : veil})` : veil
   return (
     <>
       <StageHost />
-      <div className="ds-veil" style={{ background: `rgba(4,7,13,${isLite() ? Math.min(veil, 0.5) : veil})` }} aria-hidden="true" />
+      <div className="ds-veil" style={{ background: bg }} aria-hidden="true" />
+      <div className="ds-aurora" aria-hidden="true"><i /><i /><i /></div>
+      <div className="ds-grain" aria-hidden="true" />
     </>
   )
 }

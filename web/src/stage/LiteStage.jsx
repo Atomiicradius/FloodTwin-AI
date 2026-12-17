@@ -156,8 +156,9 @@ export default function LiteStage() {
       ctx.fillRect(0, 0, W, H)
 
       // ----- camera -----
-      const target = reduced ? 6 : chapterT(camBus.scrollY, camBus.anchors, camBus.vh)
-      st.t = reduced ? target : damp(st.t, target, 5.5, dt)
+      const fly = S.camT != null
+      const target = reduced ? 6 : fly ? S.camT : chapterT(camBus.scrollY, camBus.anchors, camBus.vh)
+      st.t = reduced ? target : damp(st.t, target, fly ? 1.6 : 5.5, dt)
       const t = st.t
       const sel = S.selSeg ?? net.hotSeg
       const sg = net.segs[sel]

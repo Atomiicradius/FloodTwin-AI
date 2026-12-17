@@ -108,12 +108,13 @@ export function StormScreen({ d, ...p }) {
   return (
     <Screen id="storm" kicker="What an 80 mm storm does" wide
       headline={sc ? `An 80 mm storm floods ${sc.flooded_node_count} of ${sc.n_nodes ?? 69} drain points in the simulation` : 'An 80 mm storm in the simulation'}
-      context="80 mm design storm on the mapped network only. Disc size shows the simulator’s flooding volume at each drain point."
       envs={[d.lib.env, d.links.env]} state={[d.lib, d.links, d.nodes, d.conns]} {...p}
       details={(
         <>
+          <p className="pr-note">80 mm design storm on the mapped network only. Disc size shows the simulator’s flooding volume at each drain point.</p>
           <p className="pr-note">Technical terms: a drain point is a node of the SWMM network; disc size is the SWMM node flooding volume. The extent and depth map needs the separate surface-spreading step; this screen shows node flooding only.</p>
           <p className="pr-note">Animation is illustrative; it shows final flooding volumes per drain point, not a time sequence.</p>
+          {sc && <p className="pr-note">Flow routing continuity error of this run: {fmt(sc.continuity_errors.flow_routing_pct, 3)} %.</p>}
         </>
       )}>
       <div className="pr-split">
@@ -127,7 +128,6 @@ export function StormScreen({ d, ...p }) {
           <div className="pr-side" key={`storm-nums-${d.stormVisit}`}>
             <BigNum value={sc.flooded_node_count} unit={`of ${sc.n_nodes ?? 69}`} label="drain points flooded" duration={2.2} />
             <BigNum value={sc.total_flood_volume_m3 / 1e6} decimals={2} unit="million m³" label="flooding volume at drain points" duration={2.2} />
-            <BigNum value={sc.continuity_errors.flow_routing_pct} decimals={3} unit="%" label="continuity error" />
           </div>
         )}
       </div>
@@ -162,6 +162,7 @@ export function ChangesScreen({ d, ...p }) {
   const conPctText = conPct == null ? null : conPct.toFixed(1)
   const smallMax = base ? Math.max(0, ...small.map((c) => (Math.abs(c.delta_flood_m3_median) / base) * 100)) : null
   const smallCap = smallMax == null ? 'Small effects' : `Small effects (each under ${Math.max(2, Math.ceil(smallMax))}%)`
+  const sameN = cf.length > 0 && cf.every((c) => c.n === cf[0].n)
   const row = (c, hero) => {
     const m = c.delta_flood_m3_median
     const lo = Math.min(c.delta_flood_m3_p05, c.delta_flood_m3_p95)
@@ -169,7 +170,7 @@ export function ChangesScreen({ d, ...p }) {
     const worse = m < 0
     return (
       <div className={`pr-crow ${hero ? "lead" : ""}`} key={c.factor}>
-        <div className="pr-clabel">{FACTOR_LABEL[c.factor] ?? c.factor}<small>n = {c.n}</small></div>
+        <div className="pr-clabel">{FACTOR_LABEL[c.factor] ?? c.factor}{!sameN && <small>n = {c.n}</small>}</div>
         <div className="pr-track">
           <span className="zero" />
           <span className={`bar ${worse ? 'worse' : 'better'}`} style={worse ? { left: x(m), right: '50%' } : { left: '50%', right: `${100 - parseFloat(x(m))}%` }} />
@@ -181,9 +182,7 @@ export function ChangesScreen({ d, ...p }) {
   }
   return (
     <Screen id="changes" kicker="What changes the flooding" wide
-      headline={conWorse
-        ? `Gaps in the map change the answer: ${WORD[nConn] ?? nConn} possibly missing links add ${conPctText != null ? `about ${conPctText}% more flooding` : 'more flooding'} in ${worseN === con.n ? 'every run' : 'most runs'}`
-        : 'Each single change moves the simulated flood volume by a different amount'}
+      headline={conWorse ? 'Gaps in the map change the answer' : 'Each single change moves the simulated flood volume by a different amount'}
       envs={[d.inter.env]} state={[d.inter]} {...p}
       details={dd && (
         <>
@@ -202,6 +201,7 @@ export function ChangesScreen({ d, ...p }) {
               ))}
             </tbody>
           </table>
+          {con && <p className="pr-note">Inferred connections: median +{fmt(Math.abs(con.delta_flood_m3_median))} m³ across {con.n} runs{conPctText != null ? `, ${conPctText}% of the ${fmt(base)} m³ baseline for the same runs` : ''}.</p>}
           <p className="pr-note">The factors interact, so no single cause is named.</p>
           <p className="pr-note">On the face, “range across runs” is the p05 to p95 envelope across ensemble members. The inferred connections are {inferredHelp(nConn)}.</p>
           {ix && (
@@ -215,25 +215,24 @@ export function ChangesScreen({ d, ...p }) {
         </>
       )}>
       {dd && (
-        <>
+        <div className={`pr-changes ${conWorse ? '' : 'solo'}`}>
           {conWorse && (
             <div className="pr-key lead pr-anim" role="note">
               {conPctText != null && <div className="pr-leadnum" aria-label={`plus ${conPctText} percent`}>+{conPctText}%</div>}
               <div className="pr-leadtext">
-                <strong>If the real network contains these {nConn} links, flooding is higher in {worseN} of {con.n} runs.</strong>{' '}
-                Completing the map matters.
-                <span className="pr-leadsub">Median +{fmt(Math.abs(con.delta_flood_m3_median))} m³ across {con.n} runs{conPctText != null ? `, ${conPctText}% of the ${fmt(base)} m³ baseline for the same runs` : ''}.</span>
+                <strong>If the real network contains these {WORD[nConn] ?? nConn} possibly missing links, flooding is higher in {worseN} of {con.n} runs.</strong>
+                <span className="pr-leadsub">Completing the map matters.</span>
               </div>
             </div>
           )}
-          <div className="pr-chart pr-anim" role="img" aria-label="Median change in total flood volume for each action, with the range across runs">
+          <div className="pr-panel pr-chart pr-anim" role="img" aria-label="Median change in total flood volume for each action, with the range across runs">
             <div className="pr-axis"><span>← more flooding</span><span>less flooding →</span></div>
             {con && row(con, true)}
             <div className="pr-group">{smallCap}</div>
             {small.map((c) => row(c, false))}
-            <div className="pr-axis foot">bar = typical (median) change in total flooding · thin line = range across runs</div>
+            <div className="pr-axis foot">bar = typical (median) change · thin line = range across runs{sameN ? ` · ${cf[0].n} runs each` : ''}</div>
           </div>
-        </>
+        </div>
       )}
     </Screen>
   )
@@ -275,7 +274,7 @@ export function IdentifiabilityScreen({ d, ...p }) {
           <Identifiability rows={rows} />
         </>
       )}>
-      <div className="pr-chart pr-anim" role="img" aria-label="Range of values still consistent with the tests, as a share of the plausible range, per parameter">
+      <div className="pr-panel pr-chart pr-anim" role="img" aria-label="Range of values still consistent with the tests, as a share of the plausible range, per parameter">
         <div className="pr-axis"><span>plausible range, low</span><span>plausible range, high</span></div>
         {sorted.map((r) => {
           const span = r.prior_max - r.prior_min
@@ -290,11 +289,11 @@ export function IdentifiabilityScreen({ d, ...p }) {
                 <span className={`span ${strongRow ? 'strong' : 'weak'}`} style={{ left: `${left}%`, width: `${Math.max(1.2, right - left)}%` }} />
                 <span className={`dot ${strongRow ? 'strong' : 'weak'}`} style={{ left: `${med}%` }} />
               </div>
-              <div className={`pr-cval ${strongRow ? 'better' : 'weak'}`}>{strongRow ? 'data can pin this down' : 'needs real flood measurements'}</div>
+              <div className={`pr-cval ${strongRow ? 'better' : 'weak'}`}>{strongRow ? 'data can pin this down' : ''}</div>
             </div>
           )
         })}
-        <div className="pr-axis foot">each track is the parameter’s plausible range · filled span = values that still fit the tests · dot = typical value</div>
+        <div className="pr-axis foot">track = plausible range · filled span = values that still fit the tests · dot = typical value ·{' '}<span className="pr-grey">grey = needs real flood measurements</span></div>
       </div>
     </Screen>
   )

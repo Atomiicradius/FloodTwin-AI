@@ -156,7 +156,7 @@ export default function ExploreView() {
 
   return (
     <div className="ds-root" aria-live="off">
-      <Backdrop />
+      <Backdrop veil="radial-gradient(120% 100% at 50% 45%, rgba(4,7,13,.72) 0%, rgba(4,7,13,.6) 60%, rgba(4,7,13,.45) 100%)" />
       <main className="ex-main" ref={mainRef}>
         <div className="ex-col" tabIndex={0}>
           <SectionHeading kicker="Synthetic scenarios" title="Domlur Flood Explorer" level={1} />
@@ -201,6 +201,7 @@ export default function ExploreView() {
                 <p>{lib.env.data.parameters_note}</p>
                 <p>network_version {lib.env.provenance.network_version} · seed {lib.env.data.seed} · {lib.env.exp_class}</p>
                 <p>Source: {lib.env.provenance.source}</p>
+                {cur && <p>Routing continuity error of the scenario shown: {fmt(cur.continuity_errors.flow_routing_pct, 3)} %.</p>}
                 <ul style={{ margin: 0, paddingLeft: 22, listStyle: 'disc', display: 'grid', gap: 8 }}>{lib.env.provenance.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
               </>
             )}
@@ -236,11 +237,13 @@ export default function ExploreView() {
           {ready && (
             <Card title={comparing ? 'B compared with A' : 'Result'}>
               <div className="ex-stats">
-                <p className="ex-plain">
-                  <b>{cur.flooded_node_count} of {cur.n_nodes} nodes flood, {fmt(cur.total_flood_volume_m3 / 1e6, 2)} million m³</b> ({depths[di]} mm, {connectors ? 'with' : 'without'} the proposed connectors, {ACTION_LABEL[action].toLowerCase()}).
-                  {!comparing && curId !== baselineId && <> That is {fmt(Math.abs(dTotal))} m³ {more(dTotal)} than the baseline{base.total_flood_volume_m3 ? ` (${fmt(Math.abs(pct))} %)` : ''}, and {Math.abs(cur.flooded_node_count - base.flooded_node_count)} {cur.flooded_node_count >= base.flooded_node_count ? 'more' : 'fewer'} nodes.</>}
-                  {!comparing && curId === baselineId && <> This is the baseline ({lib.env.data.base_depth_mm} mm, mapped drains only, no action).</>}
-                </p>
+                {!comparing && (
+                  <p className="ex-plain">
+                    {curId === baselineId ? <>The <b>baseline</b>: {lib.env.data.base_depth_mm} mm, mapped drains only, no action.</> : (
+                      <><b>{fmt(Math.abs(dTotal))} m³ {more(dTotal)}</b> than the baseline{base.total_flood_volume_m3 ? ` (${fmt(Math.abs(pct))} %)` : ''}, {Math.abs(cur.flooded_node_count - base.flooded_node_count)} {cur.flooded_node_count >= base.flooded_node_count ? 'more' : 'fewer'} nodes.</>
+                    )}
+                  </p>
+                )}
                 {comparing && (() => {
                   const d = cur.total_flood_volume_m3 - pin.total_flood_volume_m3
                   return (
@@ -252,7 +255,7 @@ export default function ExploreView() {
                 })()}
                 <BigNumber label="Nodes flooded" value={cur.flooded_node_count} unit={`of ${cur.n_nodes}`} />
                 <BigNumber label="Node flooding" value={cur.total_flood_volume_m3 / 1e6} decimals={2} unit="million m³" tone={comparing ? '' : curId === baselineId ? '' : dTotal > 0 ? 'warn' : 'good'} />
-                <p className="ds-hint">Routing continuity error {fmt(cur.continuity_errors.flow_routing_pct, 3)} %. One parameter set and seed, so no uncertainty is shown.</p>
+                <p className="ds-hint">One parameter set and seed, so no uncertainty is shown.</p>
               </div>
             </Card>
           )}

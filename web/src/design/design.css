@@ -65,3 +65,26 @@
 .ds-enter { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .ds-table td.nowrap { white-space: nowrap; }
 .dr-search, .ds-select { background: rgba(9, 16, 30, 0.7); }
+
+/* ───────── ambient layers shared by #/present, #/explore and #/data (Backdrop) ───────── */
+.ds-aurora { position: fixed; inset: -10%; z-index: 0; pointer-events: none; filter: blur(70px); opacity: .55; mix-blend-mode: screen; }
+.ds-aurora i { position: absolute; display: block; border-radius: 50%; will-change: transform; }
+.ds-aurora i:nth-child(1) { width: 46vw; height: 38vw; left: 2%; top: -6%; background: radial-gradient(closest-side, rgba(56,189,248,.30), transparent); animation: ds-drift-a 26s ease-in-out infinite alternate; }
+.ds-aurora i:nth-child(2) { width: 40vw; height: 34vw; right: -4%; top: 30%; background: radial-gradient(closest-side, rgba(99,102,241,.26), transparent); animation: ds-drift-b 32s ease-in-out infinite alternate; }
+.ds-aurora i:nth-child(3) { width: 34vw; height: 28vw; left: 30%; bottom: -12%; background: radial-gradient(closest-side, rgba(45,212,191,.14), transparent); animation: ds-drift-c 38s ease-in-out infinite alternate; }
+@keyframes ds-drift-a { to { transform: translate(8vw, 6vh) scale(1.12); } }
+@keyframes ds-drift-b { to { transform: translate(-10vw, -8vh) scale(.92); } }
+@keyframes ds-drift-c { to { transform: translate(6vw, -10vh) scale(1.18); } }
+.ds-grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .ds-aurora i { animation: none; } }
+
+/* glass panels lift a touch under the pointer */
+.ds-root .glass { transition: border-color .35s ease, box-shadow .35s ease, transform .35s cubic-bezier(.22,1,.36,1); }
+.ds-root .glass:hover { border-color: rgba(125, 211, 252, .22); box-shadow: 0 30px 90px -30px rgba(0,0,0,.75), 0 0 0 1px rgba(56,189,248,.06), inset 0 1px 0 rgba(255,255,255,.07); }
+
+/* headings: the landing hero's serif with a soft white-to-sky gradient */
+.ds-heading h1, .ds-heading h2 { background: linear-gradient(180deg, #fff 35%, #bae6fd 110%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ds-heading h1 em, .ds-heading h2 em { font-style: italic; color: var(--primary); -webkit-text-fill-color: var(--primary); }
+.ds-root .kicker { color: #7dd3fc; display: inline-flex; align-items: center; gap: 10px; }
+.ds-root .ds-heading .kicker::before { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .7; }

@@ -67,9 +67,11 @@ export default function CameraRig({ net }) {
     const time = reduced ? 0 : state.clock.elapsedTime
 
     // scroll -> continuous chapter coordinate t in [0, 7]
-    let target = chapterT(scrollY, anchors, vh)
+    const fly = stageState.camT != null
+    let target = fly ? stageState.camT : chapterT(scrollY, anchors, vh)
     if (reduced) target = 6
-    s.t = s.seeded && !reduced ? s.t + (target - s.t) * (1 - Math.exp(-dt * 5.5)) : target
+    // a slower, calmer glide when a presentation screen sets the pose
+    s.t = s.seeded && !reduced ? s.t + (target - s.t) * (1 - Math.exp(-dt * (fly ? 1.6 : 5.5))) : target
     s.seeded = true
     const t = s.t
 
